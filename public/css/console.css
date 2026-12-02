@@ -179,7 +179,7 @@ html, body { margin: 0; height: 100%; background: var(--c-bg); overflow: hidden;
 .boot-tag { margin: 0; font: 600 24px var(--display); color: var(--muted); }
 .boot-skip { position: absolute; bottom: 28px; margin: 0; font-size: 15px; font-weight: 700; color: var(--muted); }
 
-/* ---------- Channels (Photos, Weather, Video, Timer, On This Day, Music, Present): same bar, same grid, same cards ---------- */
+/* ---------- Channels (Photos, Weather, Video, Timer, Music, Present): same bar, same grid, same cards ---------- */
 .channel { position: absolute; inset: 0; overflow: hidden; color: var(--c-text); background: linear-gradient(170deg, var(--c-bg), var(--c-bg-2)); }
 .channel-head { display: flex; align-items: baseline; gap: var(--sp-5); padding: var(--sp-5) var(--sp-7) var(--sp-2); }
 .channel-head h1 { margin: 0; font: 600 var(--fs-h1) / 1.1 var(--display); }
@@ -216,24 +216,6 @@ html, body { margin: 0; height: 100%; background: var(--c-bg); overflow: hidden;
 @keyframes wx-flash { 0%, 80%, 100% { opacity: 1; } 85%, 95% { opacity: 0.1; } }
 
 
-/* On This Day */
-.otd-main { position: absolute; inset: 6.5rem var(--sp-7) 7.5rem; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-6); }
-.otd-card { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-5); border-radius: var(--r-lg); background: var(--c-surface); box-shadow: var(--sh-1); overflow: hidden; animation: otd-in var(--dur-2) var(--ease-out) both; }
-@keyframes otd-in { from { opacity: 0; translate: 0 10px; } }
-.otd-img { width: 100%; min-height: 0; flex: 1 1 auto; max-height: 30vh; object-fit: cover; border-radius: var(--r-md); background: var(--c-surface-2); }
-.otd-year { font: 600 4rem / 1 var(--display); color: var(--t-violet); font-variant-numeric: tabular-nums; }
-.otd-text p { margin: var(--sp-2) 0 0; font: 600 1.75rem / 1.35 var(--font); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.otd-text .otd-extract { font-size: var(--fs-hint); color: var(--c-muted); -webkit-line-clamp: 3; }
-.otd-text { flex: none; }
-.otd-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--sp-1); overflow: hidden; }
-.otd-list li { display: grid; grid-template-columns: 5.5rem 1fr; gap: var(--sp-3); align-items: baseline; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); font: 700 1.125rem var(--font); color: var(--c-muted); }
-.otd-list li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.otd-list li b { font: 600 1.375rem var(--display); color: var(--c-text); font-variant-numeric: tabular-nums; }
-.otd-list li.on { background: var(--t-violet); color: #fff; }
-.otd-list li.on b { color: #fff; }
-.otd-count { position: absolute; right: var(--sp-7); bottom: 5rem; margin: 0; font-size: 1.125rem; font-weight: 700; color: var(--c-muted); }
-.otd-foot { position: absolute; left: var(--sp-7); right: var(--sp-7); bottom: var(--sp-5); display: flex; justify-content: space-between; gap: var(--sp-5); font-size: 1.125rem; font-weight: 700; color: var(--c-muted); }
-@media (prefers-reduced-motion: reduce) { .otd-card, .tm-laps li:first-child { animation: none; } }
 
 /* Video */
 .video-grid { grid-template-columns: repeat(3, 1fr); }

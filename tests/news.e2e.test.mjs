@@ -1,5 +1,5 @@
 // The News channel in a real (headless) browser, with pretend headlines (no internet needed): the first story, auto-advance,
-// the D-pad, tabs, the ticker, the QR code, the offline state, the settings and the "Today in History" tab. npm test
+// the lead story and cards, the D-pad, the reader with its QR code, tabs, the offline state and the settings. npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findPlaywright, startServer } from './helpers-e2e.mjs';
@@ -10,7 +10,7 @@ const cats = [['top', 'Top'], ['world', 'World'], ['tech', 'Tech']].map(([id, la
 const story = (n, category = 'top') => ({ id: `bbc:${category}${n}`, source: 'bbc', sourceName: 'BBC News', category, title: `Headline number ${n} in ${category}`, summary: `A short summary of story ${n}.`, url: `https://www.bbc.com/news/articles/c${n}`, image: `https://ichef.bbci.co.uk/news/976/p${n}.jpg`, at: Date.now() - n * 60000 });
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
-test('News: stories, tabs, ticker, QR, offline, settings and history', { skip: !pw && 'Playwright is not installed', timeout: 240000 }, async () => {
+test('News: lead story, cards, reader, tabs, offline and settings', { skip: !pw && 'Playwright is not installed', timeout: 240000 }, async () => {
   const server = await startServer(PORT);
   const browser = await pw.chromium.launch();
   try {
@@ -23,7 +23,6 @@ test('News: stories, tabs, ticker, QR, offline, settings and history', { skip: !
       await route.fulfill({ json: online ? { items: [1, 2, 3].map((n) => story(n, category)), errors: [], categories: cats, sources: ['bbc'], lang: u.searchParams.get('lang') } : { items: [], errors: [{ source: 'bbc', error: 'offline' }], categories: cats } });
     });
     await ctx.route('**/api/news/image**', (route) => route.fulfill({ contentType: 'image/png', body: PNG }));
-    await ctx.route('https://en.wikipedia.org/**', (route) => route.abort());
     await ctx.route('**/models/**', (route) => route.abort());
     const tv = await ctx.newPage();
     tv.on('pageerror', (e) => errors.push(e.message));
@@ -36,30 +35,34 @@ test('News: stories, tabs, ticker, QR, offline, settings and history', { skip: !
     await tv.waitForSelector('.menu [data-focus="channels:news"]');
     await click('.menu [data-focus="channels:news"]');
 
-    // the first story: headline, summary, source, a QR code for the article, the ticker
-    await tv.waitForSelector('.nw-story h2', { timeout: 20000 });
-    assert.equal(await tv.textContent('.nw-story h2'), 'Headline number 1 in top');
-    assert.match(await tv.textContent('.nw-story p'), /short summary of story 1/);
-    assert.match(await tv.textContent('.nw-source'), /BBC News/);
-    assert.match(await tv.getAttribute('.nw-qr img', 'src'), /^\/api\/qr\.svg\?text=https%3A%2F%2Fwww\.bbc\.com%2Fnews%2Farticles%2Fc1$/);
-    assert.match(await tv.textContent('.nw-ticker-track'), /Headline number 3 in top/);
+    // the feed: a lead story and cards beside it, with source and time chips
+    await tv.waitForSelector('.nw-lead h2', { timeout: 20000 });
+    assert.equal(await tv.textContent('.nw-lead h2'), 'Headline number 1 in top');
+    assert.equal(await tv.locator('.nw-card').count(), 2);
+    assert.match(await tv.textContent('.nw-lead .nw-chip.src'), /BBC News/);
+    assert.match(await tv.textContent('.nw-card h3'), /Headline number 2/);
     assert.ok(await tv.$('.nw-tab.on'), 'the current tab is marked');
-    // the D-pad: RIGHT = next story, LEFT = back, A = pause
-    await tv.keyboard.press('ArrowRight'); await tv.waitForFunction(() => /number 2/.test(document.querySelector('.nw-story h2')?.textContent || ''));
-    await tv.keyboard.press('ArrowLeft'); await tv.waitForFunction(() => /number 1/.test(document.querySelector('.nw-story h2')?.textContent || ''));
-    await tv.keyboard.press('Enter'); await tv.waitForSelector('.nw-body.paused');
-    await tv.keyboard.press('Enter'); await tv.waitForFunction(() => !document.querySelector('.nw-body.paused'));
+    assert.ok(!(await tv.$('.nw-history, .nw-ticker')), 'no ticker and no Today in History any more');
+    // the D-pad: DOWN / UP walk the cards, LEFT goes back to the lead, exactly one is focused
+    await tv.keyboard.press('ArrowDown'); await tv.waitForSelector('.nw-card.focused');
+    assert.match(await tv.textContent('.nw-card.focused h3'), /number 2/);
+    await tv.keyboard.press('ArrowDown'); await tv.waitForFunction(() => /number 3/.test(document.querySelector('.nw-card.focused h3')?.textContent || ''));
+    await tv.keyboard.press('ArrowLeft'); await tv.waitForSelector('.nw-lead.focused');
+    assert.equal(await tv.locator('.news .focused').count(), 1);
+    // A opens the reader: big story, summary, a QR code for the article; ◀ ▶ = other stories; B closes
+    await tv.keyboard.press('Enter'); await tv.waitForSelector('.nw-reader h2');
+    assert.equal(await tv.textContent('.nw-reader h2'), 'Headline number 1 in top');
+    assert.match(await tv.textContent('.nw-reader p'), /short summary of story 1/);
+    assert.match(await tv.getAttribute('.nw-reader .nw-qr img', 'src'), /^\/api\/qr\.svg\?text=https%3A%2F%2Fwww\.bbc\.com%2Fnews%2Farticles%2Fc1$/);
+    await tv.keyboard.press('ArrowRight'); await tv.waitForFunction(() => /number 2/.test(document.querySelector('.nw-reader h2')?.textContent || ''));
+    await tv.keyboard.press('Escape'); await tv.waitForFunction(() => !document.querySelector('.nw-reader'));
     // a tab (pointer): the other category is asked for
     await click('.nw-tab[data-tab="world"]');
-    await tv.waitForFunction(() => /in world/.test(document.querySelector('.nw-story h2')?.textContent || ''));
+    await tv.waitForFunction(() => /in world/.test(document.querySelector('.nw-lead h2')?.textContent || ''));
     assert.ok(asked.some((q) => /category=world/.test(q)), 'the world feed was asked for');
     // UP goes to the tabs, LEFT / RIGHT change the tab there
     await tv.keyboard.press('ArrowUp'); await tv.keyboard.press('ArrowRight');
-    await tv.waitForFunction(() => /in tech/.test(document.querySelector('.nw-story h2')?.textContent || ''), null, { timeout: 15000 });
-    // Today in History is the last tab (Wikipedia is unreachable here: a friendly message, no crash)
-    await click('.nw-tab[data-tab="history"]');
-    await tv.waitForSelector('.nw-history');
-    await tv.waitForFunction(() => /Could not reach Wikipedia/.test(document.querySelector('.nw-history')?.textContent || ''), null, { timeout: 15000 });
+    await tv.waitForFunction(() => /in tech/.test(document.querySelector('.nw-lead h2')?.textContent || ''), null, { timeout: 15000 });
     // offline: the channel says so calmly
     online = false;
     await click('.nw-tab[data-tab="top"]');
@@ -69,7 +72,7 @@ test('News: stories, tabs, ticker, QR, offline, settings and history', { skip: !
     await tv.evaluate(() => localStorage.setItem('couch.news', JSON.stringify({ lang: 'de', sources: ['dw', 'tagesschau'] })));
     online = true; asked.length = 0;
     await click('.nw-tab[data-tab="world"]');
-    await tv.waitForFunction(() => document.querySelector('.nw-story h2'));
+    await tv.waitForFunction(() => document.querySelector('.nw-lead h2'));
     assert.ok(asked.some((q) => /lang=de/.test(q) && /sources=dw%2Ctagesschau/.test(q)), `asked with the settings (${asked})`);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); server.kill(); }
