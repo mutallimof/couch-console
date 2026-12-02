@@ -396,29 +396,11 @@ img.qr-img:not([src]) { visibility: hidden; }
 #music-dock .md-video { flex: 1; min-height: 0; position: relative; background: #000; }
 #music-dock .md-slot, #music-dock iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 #music-dock .md-title { padding: 5px 10px; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #1d2433; }
-#music-dock.full .md-title { font-size: 22px; padding: 10px 16px; }
+#music-dock.full .md-title { display: none; } /* (the Music screen shows the song itself) */
 #music-dock .md-unlock { position: absolute; inset: 0; border: 0; background: rgba(10, 20, 40, 0.88); color: #fff; font: 900 20px 'Nunito', system-ui, sans-serif; cursor: pointer; z-index: 2; }
 #music-dock.full .md-unlock { font-size: 34px; }
 .fake-yt { position: absolute; inset: 0; display: grid; place-items: center; color: #8f8; font: 700 22px monospace; background: #012; }
 
-/* The Music screen on the TV (Phase 45) */
-.channel.music { position: absolute; inset: 0; display: grid; grid-template-columns: 58% 1fr; gap: var(--sp-6); padding: var(--sp-7); }
-.mu-stage { display: grid; place-items: center; }
-.mu-player { width: 100%; aspect-ratio: 16 / 10; max-height: 70vh; border-radius: var(--r-md); box-shadow: var(--sh-2); }
-.mu-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; }
-.mu-label { margin: 0; font: 600 var(--fs-hint) var(--display); color: var(--c-muted); }
-.mu-now h2 { margin: 2px 0 var(--sp-2); font: 600 var(--fs-h1) / 1.15 var(--display); }
-.mu-by { margin: 0 0 var(--sp-2); font-size: var(--fs-hint); font-weight: 700; }
-.mu-by span, .mu-who { display: inline-block; padding: 2px var(--sp-3); border-radius: var(--r-pill); color: #fff; font: 600 1.125rem var(--display); white-space: nowrap; }
-.mu-queue { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.mu-queue li { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); background: var(--c-surface); box-shadow: var(--sh-1); font: 600 var(--fs-hint) var(--display); }
-.mu-queue img { width: 64px; height: 36px; object-fit: cover; border-radius: 6px; background: #000; flex: none; }
-.mu-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mu-votes { font-size: 18px; }
-.mu-none { color: var(--c-muted); }
-.mu-join { display: flex; align-items: center; gap: var(--sp-4); margin-top: auto; font-size: var(--fs-hint); font-weight: 700; }
-.mu-join img { width: 96px; background: #fff; padding: 5px; border-radius: 10px; }
-.mu-help { margin: 0; font-size: 1.125rem; font-weight: 700; color: var(--c-muted); }
 
 /* Slides on the TV (Phase 46) */
 #slides { position: fixed; inset: 0; z-index: 70; background: #000; color: #fff; }

@@ -78,3 +78,38 @@
 .tm-laps li { display: flex; gap: var(--sp-5); justify-content: space-between; min-width: 19rem; font: 600 var(--fs-body) var(--display); font-variant-numeric: tabular-nums; }
 .tm-laps li span { color: var(--c-muted); }
 @media (prefers-reduced-motion: reduce) { .timer.tm-done { animation-duration: 3s; } .tm-done .tm-state { animation: none; } }
+
+/* ---------- Music ---------- */
+.mu-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--sp-6); }
+.mu-stage { min-height: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.mu-player { flex: none; width: 100%; aspect-ratio: 16 / 9; max-height: 58vh; border-radius: var(--r-lg); box-shadow: var(--sh-3); }
+.mu-meta { position: relative; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.mu-meta h2 { margin: 0; font: 600 var(--fs-title) / 1.15 var(--display); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-right: 12rem; }
+.mu-by { margin: 0; color: var(--c-muted); font: 700 var(--fs-hint) var(--font); }
+.mu-by span, .mu-who { display: inline-block; padding: 0.05em 0.7em; border-radius: var(--r-pill); color: #fff; font: 700 var(--fs-hint) var(--font); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.mu-progress { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-1); color: var(--c-muted); font: 700 var(--fs-hint) var(--font); font-variant-numeric: tabular-nums; }
+.mu-bar { flex: 1; height: 0.7rem; border-radius: var(--r-pill); background: var(--c-surface-3); overflow: hidden; }
+.mu-bar i { display: block; height: 100%; border-radius: inherit; background: var(--c-accent); transform-origin: left; transform: scaleX(0); transition: transform 500ms linear; }
+/* the equaliser: bars that dance while a song plays and rest when it is paused (transform only) */
+.mu-eq { position: absolute; right: 0; top: 0; height: 3.6rem; width: 11rem; display: flex; align-items: flex-end; gap: 3px; }
+.mu-eq i { flex: 1; height: var(--h); border-radius: 2px 2px 0 0; background: var(--c-accent); transform-origin: bottom; animation: mu-bounce 0.9s var(--ease-inout) infinite alternate; animation-delay: var(--d); }
+.music[data-state="paused"] .mu-eq i { animation-play-state: paused; opacity: 0.4; }
+@keyframes mu-bounce { from { transform: scaleY(0.15); } to { transform: scaleY(1); } }
+.mu-side { min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); overflow: hidden; padding: var(--sp-2); margin: calc(var(--sp-2) * -1); }
+.mu-label { margin: 0; color: var(--c-muted); font: 700 var(--fs-hint) var(--font); text-transform: uppercase; letter-spacing: 0.06em; }
+.mu-queue { list-style: none; margin: 0; padding: var(--sp-1); margin: calc(var(--sp-1) * -1); display: flex; flex-direction: column; gap: var(--sp-2); }
+.mu-queue li { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2); border-radius: var(--r-md); background: var(--c-surface); box-shadow: var(--sh-1); }
+.mu-nothumb { flex: none; width: 6.5rem; aspect-ratio: 16 / 9; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--c-surface-3); color: var(--c-muted); font-size: 2rem; }
+.mu-queue img { width: 6.5rem; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-sm); background: var(--c-surface-3); flex: none; }
+.mu-q { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.mu-t { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--fs-body) var(--display); }
+.mu-who { font-size: max(1rem, 18px); }
+.mu-votes { font-size: var(--fs-hint); }
+.mu-none { padding: var(--sp-3); color: var(--c-muted); font: 600 var(--fs-body) var(--font); }
+.mu-more { margin: 0; color: var(--c-muted); font: 700 var(--fs-hint) var(--font); }
+.mu-help { margin: 0; display: flex; gap: var(--sp-4); color: var(--c-muted); font: 700 var(--fs-hint) var(--font); }
+.mu-help span { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.mu-join { display: flex; align-items: center; gap: var(--sp-4); margin-top: auto; color: var(--c-text); font: 700 var(--fs-hint) / 1.25 var(--font); }
+.mu-join img { width: 6rem; background: #fff; padding: 5px; border-radius: var(--r-sm); }
+.mu-join small { color: var(--c-muted); font-size: max(1rem, 18px); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .mu-eq i { animation: none; transform: scaleY(0.6); } }

@@ -26,8 +26,10 @@ class FakePlayer {
     this.events = events; this.el = document.createElement('div'); this.el.className = 'fake-yt'; host.append(this.el);
     queueMicrotask(() => events.onReady?.());
   }
-  loadVideoById(id) { clearTimeout(this.t); this.id = id; this.playing = true; this.el.textContent = `▶ ${id}`; this.t = setTimeout(() => this.events.onEnded?.(), 5000); }
-  pauseVideo() { this.playing = false; this.el.textContent = `⏸ ${this.id}`; }
+  getDuration() { return 5; }
+  getCurrentTime() { return this.playing ? Math.min(5, (performance.now() - this.at) / 1000) : this.paused ?? 0; }
+  loadVideoById(id) { clearTimeout(this.t); this.at = performance.now(); this.id = id; this.playing = true; this.el.textContent = `▶ ${id}`; this.t = setTimeout(() => this.events.onEnded?.(), 5000); }
+  pauseVideo() { this.paused = this.getCurrentTime(); this.playing = false; this.el.textContent = `⏸ ${this.id}`; }
   playVideo() { this.playing = true; this.el.textContent = `▶ ${this.id}`; }
   stopVideo() { clearTimeout(this.t); this.playing = false; this.el.textContent = ''; }
 }
@@ -144,6 +146,8 @@ export function createMusicPlayer({ socket, party }) {
     },
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     place,
+    // How far the song is: { t, d } in seconds, or null when unknown (the video is still loading)
+    progress() { try { const d = player?.getDuration?.(), t = player?.getCurrentTime?.(); return d > 0 && t >= 0 ? { t, d } : null; } catch { return null; } },
   };
 }
 const listeners = new Set();
