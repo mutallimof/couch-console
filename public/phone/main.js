@@ -101,6 +101,7 @@ function setPlayer(playerId, color) {
   document.documentElement.style.setProperty('--player', color || '');
   $('badge').textContent = playerId ? `P${playerId}` : role === 'guest' && joined ? '👀' : '–';
   $('kp-badge').textContent = $('badge').textContent;
+  $('start-badge').textContent = $('badge').textContent;
 }
 
 function showJoinForm(message = '') {
@@ -139,6 +140,8 @@ function join() {
     $('join-form').hidden = true;
     $('welcome').hidden = true;
     followTheme(res.theme);
+    $('start-room').textContent = room;
+    $('start-who').textContent = `${p.emoji ? p.emoji + ' ' : ''}${p.name || 'Player'} · player ${res.playerId}`;
     setLayout(res.layout, 'join'); // the layout the console wants right now (e.g. the kart pad mid-race)
     if (res.booth) booth.update(res.booth); // (the Photo Booth may already be running)
     showViewerBar(res.viewer);
@@ -371,6 +374,7 @@ $('start-btn').addEventListener('click', async () => {
   unlockPhoneAudio(); // sound needs a tap to start, like motion
   $('start-btn').disabled = true;
   $('start-btn').textContent = 'Starting…';
+  $('start-status').textContent = 'Starting the controller';
   const result = await motion.start();
   started = true;
   motionOk = result.ok;

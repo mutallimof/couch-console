@@ -33,6 +33,7 @@
   <main id="controller" class="controller" hidden>
     <!-- Fallback pointer control when motion isn't available (or in ?debug=1) -->
     <div id="touchpad" class="touchpad" hidden>Drag to move · tap to click</div>
+    <p id="pad-hint" class="pad-hint">D-pad moves · A selects · B goes back</p>
 
     <div class="dpad">
       <button class="btn dir d-up" data-button="UP" aria-label="Up">▲</button>
@@ -41,7 +42,7 @@
       <button class="btn dir d-down" data-button="DOWN" aria-label="Down">▼</button>
     </div>
 
-    <button class="btn round a" data-button="A">A</button>
+    <button class="btn round a" data-button="A"><b>A</b><small>Select</small></button>
 
     <div class="row">
       <button class="btn small" data-button="MINUS" aria-label="Minus">−</button>
@@ -53,7 +54,7 @@
       <button class="btn small" data-button="PLUS" aria-label="Plus">+</button>
     </div>
 
-    <button class="btn round b" data-button="B">B</button>
+    <button class="btn round b" data-button="B"><b>B</b><small>Back</small></button>
   </main>
 
   <!-- Kart pad (Turbo Karts): hold the phone sideways. Left thumb: LEFT / RIGHT, or switch to Wheel and tilt the phone like a
@@ -127,10 +128,15 @@
     <div class="panel-actions"><button class="join-btn" type="submit">Join</button></div>
   </form>
 
-  <!-- "Tap to start": a tap is needed to ask for motion permission (iPhone) -->
-  <div id="start" class="overlay" hidden>
-    <button id="start-btn" class="start-btn" type="button">Tap to start</button>
-    <p class="muted">Hold the phone like a TV remote, with its top edge pointing at the laptop screen.</p>
+  <!-- Pairing screen: shown once joined, until the first tap (the tap is needed to ask for motion permission on iPhone) -->
+  <div id="start" class="overlay start-screen" hidden>
+    <p class="st-status"><span class="st-dot"></span><span id="start-status">Connected to the TV</span></p>
+    <div class="st-badge" id="start-badge" aria-label="Your player">P1</div>
+    <p class="st-who" id="start-who">You are player 1</p>
+    <p class="st-label">Room code</p>
+    <p class="st-room" id="start-room" aria-label="Room code">····</p>
+    <button id="start-btn" class="start-btn" type="button">Start playing</button>
+    <p class="st-hint">Hold the phone like a TV remote, top edge pointing at the screen.</p>
   </div>
 
   <!-- Shown when motion is unavailable or permission was denied -->
