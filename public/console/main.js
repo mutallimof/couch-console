@@ -10,6 +10,7 @@ import { createPointers } from './pointer.js';
 import { createUiPointer, actionBar } from './ui-pointer.js';
 import { createGyroPointers } from './pointer/engine.js';
 import { createMenu } from './menu.js';
+import { createStats } from './stats.js';
 import { createHomeLive } from './home-live.js';
 import { createSettings } from './settings.js';
 import { sound } from './sound.js';
@@ -103,9 +104,10 @@ const prefs = {
 
 const apps = [...gameApps, createSettings(prefs)]; // Settings is built in, always last
 const taglines = await fetch('/console/taglines.json').then((r) => r.json()).catch(() => ({}));
+const stats = createStats(localStorage); // (real numbers for the home side panel: games played, best lap)
 const homeLive = createHomeLive(); // (the focused hero tile plays a live 3D scene)
 const menu = createMenu({
-  grid: $('tiles'), clock: $('clock'), date: $('date'), crumb: $('crumb'), apps, folders, icons,
+  grid: $('tiles'), greeting: $('greeting'), panel: $('profile-panel'), clock: $('clock'), date: $('date'), crumb: $('crumb'), apps, folders, icons, stats, party,
   onFocusChange: (column, entry, el, silent) => {
     if (!silent) sound.play('hover', { step: column });
     // The dock says what is focused
@@ -261,6 +263,7 @@ function openApp(app) {
   if (busy || current) return;
   busy = true;
   sound.play('select');
+  if (!['photos', 'music', 'present', 'settings'].includes(app.id) && app.folder !== 'channels') stats.recordPlay(app.id); // (hubs and channels are not games)
   const stage = $('stage');
   current = { app, handlers: { button: new Set(), pointer: new Set(), swing: new Set(), wheel: new Set(), text: new Set(), booth: new Set(), party: new Set() }, allowed: new Set(), missing: new Set(), mounted: false };
   stage.style.setProperty('--tile', app.color);
@@ -346,6 +349,7 @@ function makeApi(cur, mode) {
     rumble: (playerId, ms, kind) => socket.emit(EV.FEEDBACK_RUMBLE, { playerId, ms, ...(kind ? { kind } : {}) }), // kind: a named moment ('tier2', 'boost', 'hit', 'item'...) the phone turns into its own haptic pattern
     sound,
     // Tell the activity feed a player won ("Cem won Turbo Karts")
+    recordLap: (ms, track) => stats.recordLap(ms, track), // a human finished a lap: the home panel's best lap
     reportWin: (playerId) => socket.emit(EV.ACTIVITY_GAME, { playerId, game: cur.app.title, what: 'won' }),
     // On-screen buttons for this app's phone keys (so the pointer can use them): api.actions([{ key: 'PLUS', label: 'Skip', hint: '+' }])
     actions: (list) => actionBar($('stage-content'), list),

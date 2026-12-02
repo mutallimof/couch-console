@@ -26,7 +26,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const tv = await ctx.newPage();
     tv.on('pageerror', (e) => console.log('page error:', String(e).slice(0, 200)));
-    await tv.goto(`${B}/console.html?noboot=1&fx=${fx}&kartdebug=1&track=${track}`);
+    await tv.goto(`${B}/console.html?noboot=1&fx=${fx}&kartdebug=1&track=${track}&theme=${process.env.THEME || "auto"}`);
     await tv.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('room-code').textContent));
     const multi = Number(players) > 1;
     if (!multi) await tv.click('#use-mouse'); // (one player: the mouse stands in for a phone; more players use real phones)

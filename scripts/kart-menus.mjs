@@ -22,7 +22,7 @@ try {
   const B = `http://localhost:${PORT}`;
   const tv = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
   tv.on('pageerror', (e) => console.log('page error:', String(e).slice(0, 200)));
-  await tv.goto(`${B}/console.html?noboot=1&fx=auto&kartdebug=1`);
+  await tv.goto(`${B}/console.html?noboot=1&fx=auto&kartdebug=1&theme=${process.env.THEME || "auto"}`);
   await tv.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('room-code').textContent));
   const room = await tv.textContent('#room-code');
   const phones = [];

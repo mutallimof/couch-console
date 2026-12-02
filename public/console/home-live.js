@@ -73,6 +73,9 @@ function buildScene({ THREE, RoundedBoxGeometry, models, cast, karts }) {
   });
 }
 
+// The live 3D preview is OFF by default (the tiles use pre-rendered pictures: the render budget stays on the games). ?live=1 turns it back on.
+const ENABLED = new URLSearchParams(location.search).get('live') === '1';
+
 export function createHomeLive() {
   let active = null; // { plate, token, stop }
   const covered = () => !document.getElementById('stage')?.hidden || !document.getElementById('pairing')?.hidden;
@@ -118,8 +121,10 @@ export function createHomeLive() {
     // Called when the focus moves: only the hero (Turbo Karts) gets the live scene
     focus(el, entry) {
       if (active) { active.stop?.(); active = null; }
-      if (!el || entry?.id !== 'turbo-karts') return;
-      start(el.querySelector('.plate'));
+      if (!ENABLED) return;
+      const plate = el?.querySelector?.('.plate');
+      if (!plate || entry?.id !== 'turbo-karts') return; // (only the hero tile: the side panel's Best lap card also opens Turbo Karts)
+      start(plate);
     },
     stop() { active?.stop?.(); active = null; },
   };

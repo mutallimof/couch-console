@@ -6,15 +6,25 @@
 // Games sit in folders: a game's .game.json says `"folder": "arcade"`, folders.json says how the folder looks.
 // A folder with no games yet is not shown.
 
+import { avatarSvg } from '../shared/avatar.js';
+import { formatLap, sparkPoints } from './stats.js';
+
 const HERO = 'turbo-karts';                       // the large tile
 const ORDER = ['arcade', 'party', 'camera', 'channels', 'photos', 'music', 'present', 'settings'];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gsap = null; // loaded on the side: the menu must work even if the animation library doesn't
 import('gsap').then((m) => { gsap = m.gsap; }).catch(() => {});
 
+// Character cutouts (pre-rendered by scripts/render-cutouts.mjs): the tile's own pilot stands on its bottom right and rises past its top edge.
+// Folders and hubs have a fixed one; games inside a folder get one by a stable hash of their id, so a game always keeps its pilot.
+const CAST = ['dash', 'bruno', 'finn', 'mimi', 'hopper', 'blaze', 'rex', 'zap'];
+const CUTS = { 'turbo-karts': 'hero-kart', 'folder:arcade': 'zap', 'folder:party': 'mimi', 'folder:camera': 'finn', 'folder:channels': 'hopper', photos: 'blaze', music: 'bruno', present: 'rex', settings: 'dash' };
+const cutOf = (it) => CUTS[it.isFolder ? `folder:${it.id}` : it.id] || CAST[[...String(it.id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % CAST.length];
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons = [], onFocusChange }) {
+export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons = [], onFocusChange, stats = null, party = null, greeting = null, panel = null }) {
+  const area = grid.closest('.home') || grid; // everything the D-pad and the pointer can focus on the home screen: the tiles and the side panel
   const byId = (id) => apps.find((a) => a.id === id);
   const inFolder = (id) => apps.filter((a) => a.folder === id);
   const liveFolders = () => Object.keys(folders).filter((id) => inFolder(id).length);
@@ -36,7 +46,9 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
     el.dataset.tile = '';
     el._entry = it;
     el.style.setProperty('--tile', it.color);
-    el.innerHTML = `<div class="plate">${iconOf(it)}</div><div class="name">${esc(it.title)}</div>`;
+    el.innerHTML = `<div class="plate">${iconOf(it)}</div><div class="cut"><img src="/assets/cutouts/${cutOf(it)}.png" alt="" draggable="false" decoding="async"></div><div class="name">${esc(it.title)}</div>`;
+    el.classList.add('has-cut');
+    el.querySelector('.cut img').addEventListener('error', () => { el.classList.remove('has-cut'); el.querySelector('.cut')?.remove(); }); // (a missing picture: the tile just looks like a plain one)
     return el;
   };
   const folderEntry = (id) => ({ isFolder: true, id, title: folders[id].title, color: folders[id].color, icon: folders[id].icon });
@@ -63,7 +75,7 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
   }
 
   // ---- focus ----
-  const visible = () => [...grid.querySelectorAll('[data-focus]')].filter((el) => el.offsetParent !== null);
+  const visible = () => [...area.querySelectorAll('[data-focus]')].filter((el) => el.offsetParent !== null);
   function setFocus(el, silent = false) {
     if (!el || el === focusEl) return;
     focusEl?.classList.remove('focused', 'is-focus');
@@ -92,7 +104,56 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
     return best;
   }
 
+
+  // ---- greeting banner and the side panel (the profile and real stats) ----
+  const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
+  const person = () => party && (party.personOfPlayer(1) || party.people.find((p) => p.online) || null);
+  const faceOf = (p) => (p?.avatar ? avatarSvg(p.avatar, 64) : `<span class="pp-emoji">${esc(p?.emoji || '🙂')}</span>`);
+  const spark = (values, flip = false) => {
+    if (!values.length) return '<svg class="spark empty" viewBox="0 0 100 28" aria-hidden="true"><line x1="3" y1="14" x2="97" y2="14"/></svg>';
+    const pts = sparkPoints(flip ? values.map((v) => -v) : values), last = pts.split(' ').pop().split(',');
+    return `<svg class="spark" viewBox="0 0 100 28" aria-hidden="true"><polyline points="${pts}"/><circle class="dot" cx="${last[0]}" cy="${last[1]}" r="3.2"/></svg>`;
+  };
+  function renderPanel() {
+    if (!greeting && !panel) return;
+    const fav = byId(stats?.summary().favorite);
+    const p = person(), name = p?.name || '', sum = stats?.summary() || { played: 0, today: 0, week: [], bestLap: null, laps: [] };
+    if (greeting) {
+      greeting.innerHTML = `<div class="gr-text"><h1>${hello()}${name ? `, <b>${esc(name)}</b>` : ''}</h1><p>${sum.today ? `${sum.today} game${sum.today === 1 ? '' : 's'} played today` : p ? 'Ready when you are: pick something to play' : 'Scan the code with your phone to join'}</p></div>`;
+    }
+    if (panel) {
+      const best = sum.bestLap;
+      panel.innerHTML = `
+        <div class="pp-profile ui-focus ui-glass" data-focus="panel:profile" style="--tile:var(--c-focus)">
+          <span class="pp-avatar">${faceOf(p)}</span>
+          <span class="pp-who"><b>${esc(name || 'Guest')}</b><small>${p ? (p.online === false ? 'Offline' : p.playerId ? `Player ${p.playerId}` : 'Watching') : 'Nobody here yet'}</small></span>
+        </div>
+        <div class="pp-stat ui-stat" style="--spark:var(--p3)">
+          <span class="label">Games played</span>
+          <span class="value">${sum.played}<small>${sum.today ? `${sum.today} today` : 'all time'}</small></span>${spark(sum.played ? sum.week : [])}
+        </div>
+        <div class="pp-stat ui-stat ui-focus" data-focus="panel:lap" style="--spark:var(--p4);--tile:var(--p4)">
+          <span class="label">Best lap${best?.track ? ` · ${esc(best.track)}` : ''}</span>
+          <span class="value">${best ? formatLap(best.ms) : '–'}<small>${best ? '' : 'race to set one'}</small></span>${spark(sum.laps, true)}
+        </div>
+        <div class="pp-stat ui-stat">
+          <span class="label">Most played</span>
+          <span class="value" style="font-size:1.5rem">${fav ? esc(fav.title) : '–'}<small>${fav ? `${sum.favoriteCount}×` : 'nothing yet'}</small></span>
+        </div>
+        <p class="pp-note">${p ? 'Change your name and face on your phone' : 'Join with your phone to see your name here'}</p>`;
+      const lapApp = byId(HERO), profApp = byId('settings');
+      const prof = panel.querySelector('[data-focus="panel:profile"]'), lap = panel.querySelector('[data-focus="panel:lap"]');
+      if (prof) prof._entry = profApp || { title: name || 'Guest' };
+      if (lap) lap._entry = lapApp || { title: 'Best lap' };
+      const keep = focusEl?.dataset?.focus;
+      if (keep?.startsWith('panel:')) { const again = panel.querySelector(`[data-focus="${keep}"]`); if (again) { focusEl = again; again.classList.add('focused', 'is-focus'); } }
+    }
+  }
+  stats?.onChange(renderPanel);
+  party?.onChange(renderPanel);
+
   render();
+  renderPanel();
   setFocus(grid.querySelector('[data-focus]'), true);
 
   // ---- clock ----
@@ -112,7 +173,7 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
   return {
     hover(el) {
       const t = el?.closest?.('[data-focus]');
-      if (t && grid.contains(t)) setFocus(t);
+      if (t && area.contains(t)) setFocus(t);
     },
     move(dir) { const next = nearest(dir); if (next) setFocus(next); },
     // A: a game, or { isFolder }

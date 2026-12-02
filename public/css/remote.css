@@ -363,3 +363,29 @@ body.kart-mode .tabs, body.kart-mode .panes { display: none; }
 .g-big { min-height: 4.5rem; font-size: 1.5rem; }
 .g-big:disabled { opacity: 0.5; }
 .guest-page .panel-scroll { justify-content: safe center; } .guest-page .panel-scroll > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+
+/* ---------- Design language v2 on the phone: glass keys, a gradient A with the player's glow, pill chips, a slim dock for the tabs ---------- */
+.badge { background: linear-gradient(135deg, color-mix(in srgb, var(--player) 78%, #fff), var(--player)); box-shadow: 0 0 1rem color-mix(in srgb, var(--player) 50%, transparent); }
+.recenter { background: var(--glass-bg); box-shadow: var(--sh-1), inset 0 0 0 1.5px var(--glass-line); border-radius: var(--r-pill); }
+.btn { background: var(--glass-bg); box-shadow: var(--sh-1), inset 0 0 0 1.5px var(--glass-line), inset 0 -3px 0 color-mix(in srgb, var(--c-line) 70%, transparent); }
+.btn.pressed { background: var(--c-surface-3); }
+.dir { border-radius: var(--r-md); }
+.a { background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--player) 70%, #fff), var(--player) 62%); box-shadow: 0 0.5rem 1.6rem color-mix(in srgb, var(--player) 50%, transparent), inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -4px 0 rgba(0, 0, 0, 0.14); }
+.touchpad { background: var(--glass-bg); border-color: var(--glass-line); border-radius: var(--r-xl); }
+.start-btn { background: linear-gradient(135deg, color-mix(in srgb, var(--player) 78%, #fff), var(--player)); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0.5rem 1.4rem color-mix(in srgb, var(--player) 45%, transparent); }
+.panel-actions { background: linear-gradient(to bottom, transparent, var(--c-bg-2) 22%); }
+.w-look summary { background: var(--glass-bg); box-shadow: var(--sh-1), inset 0 0 0 1.5px var(--glass-line); border-radius: var(--r-md); }
+.room-input { background: var(--glass-bg); border-color: var(--glass-line); border-radius: var(--r-md); }
+.room-input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-focus) 28%, transparent); }
+
+/* Tabs: a slim glass dock; the active one is a gradient pill in the player's color */
+.tabs { gap: var(--sp-1); margin: var(--sp-2) auto 0; padding: var(--sp-1); width: 100%; border: 0; border-radius: var(--r-pill); background: var(--glass-bg); box-shadow: var(--sh-2), inset 0 0 0 1.5px var(--glass-line); }
+.tab { min-height: 3.5rem; border-radius: var(--r-pill); }
+.tab[aria-selected='true'] { background: linear-gradient(135deg, color-mix(in srgb, var(--player) 80%, #fff), var(--player)); color: #fff; box-shadow: 0 0.25rem 0.9rem color-mix(in srgb, var(--player) 45%, transparent); }
+
+/* Kart pad: keys keep their colors, now with a soft glow and a lit top edge */
+.kp-btn { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c) 70%); border-radius: var(--r-xl); box-shadow: var(--sh-2), 0 0 1.4rem color-mix(in srgb, var(--c) 30%, transparent), inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -5px 0 rgba(0, 0, 0, 0.16); }
+.kp-btn.pressed { box-shadow: var(--sh-1), inset 0 -2px 0 rgba(0, 0, 0, 0.16); }
+.kp-chip, .kp-seg button, .kp-home, .kp-seg { box-shadow: inset 0 0 0 1.5px var(--glass-line); }
+.kp-chip[aria-pressed="true"], .kp-seg button[aria-pressed="true"] { background: var(--grad-accent); color: var(--c-on-accent); box-shadow: 0 0.25rem 0.9rem color-mix(in srgb, var(--c-accent) 35%, transparent); }
+.kp-badge { background: linear-gradient(135deg, color-mix(in srgb, var(--player) 78%, #fff), var(--player)); box-shadow: 0 0 0.9rem color-mix(in srgb, var(--player) 50%, transparent); }

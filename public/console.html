@@ -31,10 +31,15 @@
       <p class="panel-hint ui-hints"><span><kbd>A</kbd> Open</span><span class="back-hint"><kbd>B</kbd> Back</span><span><kbd>Home</kbd> Menu</span></p>
     </header>
     <section class="home">
+      <div id="greeting" class="greeting"></div>
       <h2 id="crumb" class="crumb" hidden></h2>
-      <div id="tiles" class="tiles"></div>
+      <div class="home-body">
+        <div id="tiles" class="tiles"></div>
+        <!-- Side panel: the profile and real stats (console/stats.js). Focusable with the D-pad and the pointer like a tile. -->
+        <aside id="profile-panel" class="profile-panel ui-glass blur" aria-label="Profile and stats"></aside>
+      </div>
     </section>
-    <footer class="dock">
+    <footer class="dock ui-glass">
       <div class="when"><b id="clock" class="clock"></b><span id="date" class="date"></span></div>
       <div class="dock-focus" aria-live="polite"><b id="dock-title"></b><span id="dock-tag"></span></div>
       <span id="sound-hint" class="sound-hint">Click this page once to turn on sound</span>

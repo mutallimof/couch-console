@@ -34,6 +34,7 @@ export function createSelect({ root, players, portraits, previous, sound, onDone
         <header class="ks-top"><span class="ks-tag">P${s.playerId}</span><div class="ks-who"><b class="ks-name"></b><small class="ks-tagline"></small></div><span class="ks-kart-name"></span></header>
         <div class="ks-stage"></div>
         <div class="ks-choices">
+          <div class="ui-tabs ks-tabs" aria-hidden="true"><span class="ui-tab" data-step="char">Racer</span><span class="ui-tab" data-step="kart">Kart</span></div>
           <div class="ks-chars">${CHARACTERS.map((ch, i) => `<figure data-ui data-i="${i}" title="${ch.name}"><img src="${portraits[ch.id]}" alt="${ch.name}"></figure>`).join('')}</div>
           <div class="ks-karts">${KARTS.map((kk, i) => `<div class="ks-kart" data-ui data-i="${i}">${kk.name}</div>`).join('')}</div>
           <div class="ks-stats">${STATS.map(([, label]) => `<span>${label}</span><div class="ks-bar"><i></i></div>`).join('')}</div>
@@ -58,6 +59,7 @@ export function createSelect({ root, players, portraits, previous, sound, onDone
       p.querySelectorAll('.ks-chars figure').forEach((fig, i) => fig.classList.toggle('focused', i === s.char));
       p.querySelectorAll('.ks-kart').forEach((d, i) => d.classList.toggle('focused', i === s.kart));
       p.querySelector('.ks-chars').classList.toggle('active', s.step === 'char');
+      p.querySelectorAll('.ks-tab, .ks-tabs .ui-tab').forEach((t) => t.classList.toggle('on', t.dataset.step === (s.step === 'char' ? 'char' : 'kart')));
       p.querySelector('.ks-karts').classList.toggle('active', s.step === 'kart');
       p.querySelectorAll('.ks-bar i').forEach((bar, i) => bar.style.setProperty('--v', k[STATS[i][0]] / 5));
       p.querySelector('.ks-hint').textContent = HINTS[s.step];

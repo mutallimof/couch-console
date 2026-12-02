@@ -326,6 +326,12 @@ const makeCoinMesh = () => modelMesh(CAR('item-coin-gold'), 1.1, () => makeItemM
 // ---------- Rule events: sounds, rumble, effects ----------
 
 const viewOf = (id) => views[id];
+// A human finished a lap: its time goes to the home screen's stats (the lap clock restarts)
+function lapDone(v, at = race.raceTime) {
+  if (!v.playerId) return;
+  api.recordLap?.(Math.round((at - (v.lapStartAt || 0)) * 1000), track?.def?.name || '');
+  v.lapStartAt = at;
+}
 function onRaceEvent(e) {
   const v = viewOf(e.racer);
   if (!v) return;
@@ -353,8 +359,10 @@ function onRaceEvent(e) {
     case 'contact': rumble(40); break;
     case 'useItem': sfx(e.item === 'turbo' || e.item === 'star' ? 'select' : 'shot'); rumble(30, 'item'); break;
     case 'itemReady': break;
-    case 'finalLap': v.finalLapAt = race.raceTime; sfx('start'); break;
+    case 'lap': lapDone(v); break;
+    case 'finalLap': v.finalLapAt = race.raceTime; lapDone(v); sfx('start'); break;
     case 'finish':
+      lapDone(v, v.racer.finishTime);
       v.mesh.anim?.play(finishClip(race.position(v.racer)));
       sfx(race.position(v.racer) === 1 ? 'strike' : 'end'); rumble(250);
       if (mine && qfx) qfx.confetti(v.racer.x, v.racer.y + 1.2, v.racer.z); // confetti where a human crosses the line

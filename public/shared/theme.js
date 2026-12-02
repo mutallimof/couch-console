@@ -18,7 +18,7 @@ export function nextChoice(choice) {
   return THEME_CHOICES[(THEME_CHOICES.indexOf(normalizeChoice(choice)) + 1) % THEME_CHOICES.length];
 }
 
-const META = { light: '#f7f9fc', dark: '#17122e' };
+const META = { light: '#f7f9fc', dark: '#0B1226' };
 
 // Put 'light' or 'dark' on <html data-theme> (all CSS keys off that) and tint the browser bar.
 export function applyTheme(theme) {
