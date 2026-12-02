@@ -1,8 +1,9 @@
 // Party Games on the phone: ONE screen that shows what the TV's game asks of this phone (the TV decides, this only draws and measures).
-// Messages from the TV (EV.PG_DOWN): { view: 'lobby' | 'duel' | 'potato' | 'group' | 'eggs' | 'done', ... }; replies go up with EV.PG_UP.
+// Messages from the TV (EV.PG_DOWN): { view: 'lobby' | 'duel' | 'potato' | 'group' | 'done', ... }; replies go up with EV.PG_UP.
 // The phone measures its own reaction time (so the network cannot decide who wins) and runs its own gestures (gestures.js).
-import { holstered, raisedLevel, pitch, swing, wobble, flatness } from './gestures.js';
+import { holstered, raisedLevel, pitch, swing } from './gestures.js';
 import { tickInterval, randomTask, TASK_TIME } from '../games/party/potato-rules.js';
+import { createPmPad } from './pm-pad.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ME = Math.random().toString(36).slice(2, 8); // who I am when I am a guest (a player is known by number)
@@ -15,6 +16,7 @@ export function createPartyPad({ root, send, clock, haptics, getPlayerId, onHome
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, Math.max(0, ms)); timers.add(id); return id; };
   const clearTimers = () => { timers.forEach(clearTimeout); timers.clear(); };
   const say = (m) => send({ ...m, me: ME });
+  const pm = createPmPad({ body, say, clock, haptics }); // Party Mode (game night): the shell that becomes each mini-game's controller
 
   // ----- sensors: gravity (for holster / level / tilt) and acceleration (for the swing) -----
   addEventListener('devicemotion', (e) => {
@@ -36,9 +38,11 @@ export function createPartyPad({ root, send, clock, haptics, getPlayerId, onHome
     sub.textContent = view.sub || '';
     root.dataset.view = view.view;
     const me = getPlayerId();
+    if (view.view === 'pm') { pm.show(view.pm, me); return; }
+    pm.reset();
     const inGame = !view.players || view.players.includes(me) || view.view === 'group' || view.view === 'lobby';
     if (!inGame) { body.innerHTML = `<p class="pg-big">Watch the TV</p><p class="pg-note">This game has room for ${view.players.length} players.</p>`; return; }
-    ({ lobby, duel, potato, group, eggs, done })[view.view]?.(me);
+    ({ lobby, duel, potato, group, done })[view.view]?.(me);
   }
 
   function lobby(me) {
@@ -144,20 +148,6 @@ export function createPartyPad({ root, send, clock, haptics, getPlayerId, onHome
     }
   }
 
-  // ----- Steady Hands -----
-  function eggs(me) {
-    const v = view, alive = v.alive?.includes(me);
-    body.innerHTML = `<div class="pg-egg ${alive ? '' : 'dropped'}"><i></i></div><p class="pg-big">${alive ? esc(v.action || 'Hold it steady') : 'Egg dropped!'}</p><p class="pg-note">${alive ? 'Keep the phone flat.' : 'Watch the others.'}</p>`;
-    if (!alive) { haptics?.play('hit'); return; }
-    const egg = body.querySelector('.pg-egg');
-    poll(() => {
-      if (!lastReading) return;
-      const w = wobble(samples), tilt = flatness(lastReading);
-      egg.style.setProperty('--tilt', tilt.toFixed(2)); egg.style.setProperty('--w', w.toFixed(2));
-      if (performance.now() - st.lastSend > 100) { st.lastSend = performance.now(); say({ t: 'egg', w, tilt }); }
-    }, 50);
-  }
-
   function done() {
     body.innerHTML = `<p class="pg-big">${esc(view.headline || 'All done')}</p><p class="pg-note">${esc(view.text || '')}</p>`;
   }
@@ -175,7 +165,7 @@ export function createPartyPad({ root, send, clock, haptics, getPlayerId, onHome
       st.phase = msg.phase;
       if (!same) render(); // (the TV repeats its state; only a change redraws)
     },
-    reset() { view = null; clearTimers(); root.onpointerdown = null; render(); },
+    reset() { view = null; clearTimers(); root.onpointerdown = null; pm.reset(); render(); },
     get sensors() { return sensors; },
     me: ME,
   };
