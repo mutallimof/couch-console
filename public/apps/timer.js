@@ -1,8 +1,7 @@
 // Timer channel: a big clock, a countdown timer and a stopwatch, readable from the couch.
 // Works offline. Handy for turn timers, board games, cooking or a break between races.
-//   ◀ ▶ = Clock / Timer / Stopwatch · A = start / pause · B = back to the menu
-//   Timer: ▲ ▼ = ±1 minute · + / − = ±10 seconds (once started: − = reset)
-//   Stopwatch: + = lap · − = reset
+//   D-pad moves over the buttons (the top row switches Clock / Timer / Stopwatch), A presses, B goes back.
+//   Timer: presets 1 / 3 / 5 / 10 min or Custom (▲ ▼ minutes, ◀ ▶ seconds), Start / Pause, Reset. + / − still change seconds.
 // When the timer runs out, the screen flashes, it chimes and every phone buzzes.
 import { formatTime, createCountdown, createStopwatch } from './timer-logic.js';
 
@@ -15,8 +14,10 @@ const ICON = `<svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true"
 </svg>`;
 
 let api, root, mode, timer, watch, frame, alarm, alarmEnd;
+let row = 1, col = 0, editing = false; // the D-pad focus: which row of buttons and which one in it; editing = the Custom time is being set
 const now = () => performance.now();
 const started = () => timer.running || timer.remaining() < timer.length; // running, paused or done
+const PRESETS = [1, 3, 5, 10]; // minutes
 
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
@@ -25,34 +26,48 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify({ mode, length: timer.length })); } catch { /* ignore */ }
 }
 
-function hint() {
-  if (mode === 0) return '◀ ▶ mode · B menu';
+// The rows of buttons on this screen. Row 0 is always the three modes; the others depend on the mode.
+function rows() {
+  const tabs = MODES.map((m, i) => ({ id: `mode${i}`, label: m, on: i === mode }));
+  if (mode === 0) return [tabs];
   if (mode === 1) {
-    if (timer.done) return 'A stop · B menu';
-    return started() ? `A ${timer.running ? 'pause' : 'go on'} · − reset · ◀ ▶ mode · B menu` : 'A start · ▲ ▼ minutes · + − seconds · ◀ ▶ mode · B menu';
+    const presets = [...PRESETS.map((m) => ({ id: `p${m}`, label: `${m} min`, on: timer.length === m * 60000 && !editing })), { id: 'custom', label: editing ? `Custom ${formatTime(timer.length)}` : 'Custom', on: editing }];
+    const go = timer.done ? 'Stop' : timer.running ? 'Pause' : started() ? 'Resume' : 'Start';
+    return [tabs, presets, [{ id: 'go', label: go, primary: true }, { id: 'reset', label: 'Reset' }]];
   }
-  return `A ${watch.running ? 'pause' : 'start'} · + lap · − reset · ◀ ▶ mode · B menu`;
+  return [tabs, [{ id: 'go', label: watch.running ? 'Pause' : 'Start', primary: true }, { id: 'lap', label: 'Lap' }, { id: 'reset', label: 'Reset' }]];
 }
 
-// The screen is built once per mode; draw() only updates the numbers every frame
+function hint() {
+  if (editing) return '<span><kbd>▲</kbd><kbd>▼</kbd> Minutes</span><span><kbd>◀</kbd><kbd>▶</kbd> Seconds</span><span><kbd>A</kbd> Done</span>';
+  return '<span><kbd>◀</kbd><kbd>▶</kbd><kbd>▲</kbd><kbd>▼</kbd> Choose</span><span><kbd>A</kbd> Press</span><span><kbd>B</kbd> Back</span>';
+}
+
+// The screen is built again when a mode or a button label changes; draw() only updates the numbers every frame
+let shape = '';
 function build() {
   root.dataset.mode = MODES[mode].toLowerCase();
-  const tabs = MODES.map((m, i) => `<span class="tm-tab${i === mode ? ' on' : ''}">${m}</span>`).join('');
+  const rs = rows();
+  row = Math.min(row, rs.length - 1); col = Math.min(col, rs[row].length - 1);
   let body = '';
   if (mode === 0) body = '<div class="tm-big tm-clock"></div><div class="tm-date"></div>';
   else if (mode === 1) {
     body = `<div class="tm-dial"><svg viewBox="0 0 400 400" aria-hidden="true">
-        <circle cx="200" cy="200" r="180" class="tm-track"/><circle cx="200" cy="200" r="180" class="tm-ring" stroke-dasharray="${RING}"/></svg>
-      <div class="tm-big tm-left"></div><div class="tm-state"></div></div>`;
+        <circle cx="200" cy="200" r="178" class="tm-track"/><circle cx="200" cy="200" r="178" class="tm-ring" stroke-dasharray="${RING}" transform="rotate(-90 200 200)"/></svg>
+      <div class="tm-center"><div class="tm-big tm-left"></div><div class="tm-state"></div></div></div>`;
   } else body = '<div class="tm-big tm-watch"></div><ol class="tm-laps"></ol>';
-  root.innerHTML = `<div class="channel-head"><h1>Timer</h1><div class="tm-tabs">${tabs}</div><span class="tm-hint"></span></div>
-    <div class="tm-body">${body}</div>`;
+  const btns = rs.slice(1).map((r, ri) => `<div class="tm-row">${r.map((b, ci) => `<button type="button" class="tm-btn ui-focus${b.primary ? ' primary' : ''}${b.on ? ' on' : ''}" data-act data-r="${ri + 1}" data-c="${ci}">${b.label}</button>`).join('')}</div>`).join('');
+  root.innerHTML = `<header class="app-head"><h1>Timer</h1><div class="app-chips tm-tabs">${rs[0].map((b, ci) => `<button type="button" class="chip${b.on ? ' on' : ''} ui-focus" data-act data-r="0" data-c="${ci}">${b.label}</button>`).join('')}</div><p class="app-hints tm-hint"></p></header>
+    <div class="tm-body">${body}</div><div class="tm-controls">${btns}</div>`;
+  shape = JSON.stringify(rs);
   draw();
 }
 
 function draw() {
   if (!root) return;
-  root.querySelector('.tm-hint').textContent = hint();
+  if (JSON.stringify(rows()) !== shape) return build();
+  root.querySelector('.tm-hint').innerHTML = hint();
+  root.querySelectorAll('[data-r]').forEach((el) => el.classList.toggle('focused', Number(el.dataset.r) === row && Number(el.dataset.c) === col));
   if (mode === 0) {
     const d = new Date();
     root.querySelector('.tm-clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -91,29 +106,51 @@ function ring() {
 }
 function stopAlarm() { clearInterval(alarm); alarm = null; }
 
-function onButton({ button, state }) {
-  if (state !== 'down') return;
-  if (button === 'B') return api.exit();
-  if (button === 'LEFT' || button === 'RIGHT') {
-    mode = (mode + (button === 'RIGHT' ? 1 : MODES.length - 1)) % MODES.length;
-    api.sound.play('hover'); save(); return build();
-  }
+// Press the focused button (or a pointer click on it)
+function press(r, c) {
+  const b = rows()[r]?.[c];
+  if (!b) return;
+  api.sound.play('select');
+  if (b.id.startsWith('mode')) { mode = Number(b.id.slice(4)); editing = false; row = 0; col = mode; save(); return build(); }
   if (mode === 1) {
-    if (button === 'A') {
+    if (b.id === 'go') {
       if (timer.done) { stopAlarm(); timer.reset(); alarmEnd = null; }
       else if (timer.running) timer.pause();
       else timer.start();
-      api.sound.play('select');
-    } else if (button === 'MINUS' && started()) { stopAlarm(); timer.reset(); alarmEnd = null; api.sound.play('back'); }
-    else if (!started()) {
-      const step = { UP: 60000, DOWN: -60000, PLUS: 10000, MINUS: -10000 }[button];
-      if (step) { timer.add(step); api.sound.play('tick'); save(); }
-    }
+    } else if (b.id === 'reset') { stopAlarm(); timer.reset(); alarmEnd = null; }
+    else if (b.id === 'custom') editing = !editing;
+    else if (b.id.startsWith('p')) { stopAlarm(); timer.reset(); alarmEnd = null; editing = false; timer.add(Number(b.id.slice(1)) * 60000 - timer.length); save(); }
   } else if (mode === 2) {
-    if (button === 'A') { if (watch.running) watch.pause(); else watch.start(); api.sound.play('select'); }
-    else if (button === 'PLUS' && watch.running) { watch.lap(); api.sound.play('tick'); }
-    else if (button === 'MINUS') { watch.reset(); api.sound.play('back'); }
+    if (b.id === 'go') { if (watch.running) watch.pause(); else watch.start(); }
+    else if (b.id === 'lap') watch.lap();
+    else if (b.id === 'reset') watch.reset();
   }
+  draw();
+}
+
+function onButton({ button, state }) {
+  if (state !== 'down') return;
+  if (button === 'B') { if (editing) { editing = false; return draw(); } return api.exit(); }
+  // Setting a Custom time: ▲ ▼ minutes, ◀ ▶ seconds (10 s steps)
+  if (editing && mode === 1) {
+    const step = { UP: 60000, DOWN: -60000, RIGHT: 10000, LEFT: -10000, PLUS: 10000, MINUS: -10000 }[button];
+    if (step) { timer.add(step); api.sound.play('tick'); save(); return draw(); }
+    if (button === 'A') return press(row, col);
+    return;
+  }
+  const rs = rows();
+  if (button === 'LEFT' || button === 'RIGHT') {
+    col = (col + (button === 'RIGHT' ? 1 : rs[row].length - 1)) % rs[row].length; api.sound.play('hover');
+    if (row === 0) { mode = col; editing = false; save(); return build(); } // the mode tabs switch as you move over them
+  } else if (button === 'UP' || button === 'DOWN') {
+    const next = Math.max(0, Math.min(rs.length - 1, row + (button === 'DOWN' ? 1 : -1)));
+    if (next !== row) { row = next; col = Math.min(col, rs[row].length - 1); if (row === 0) col = mode; else if (rs[row][0].primary) col = 0; // (the action row lands on Start)
+      api.sound.play('hover'); }
+  } else if (button === 'A') return press(row, col);
+  else if (mode === 1 && started() && button === 'MINUS') { stopAlarm(); timer.reset(); alarmEnd = null; api.sound.play('back'); }
+  else if (mode === 1 && !started() && (button === 'PLUS' || button === 'MINUS')) { timer.add(button === 'PLUS' ? 10000 : -10000); api.sound.play('tick'); save(); }
+  else if (mode === 2 && button === 'PLUS' && watch.running) { watch.lap(); api.sound.play('tick'); }
+  else if (mode === 2 && button === 'MINUS') { watch.reset(); api.sound.play('back'); }
   draw();
 }
 
@@ -135,7 +172,9 @@ export default {
     root.className = 'channel timer';
     container.append(root);
     api.onButton(onButton);
-    api.actions([{ key: 'B', label: '‹ Back' }, { key: 'LEFT', label: '‹ Mode' }, { key: 'RIGHT', label: 'Mode ›' }, { key: 'A', label: 'Start / Pause' }, { key: 'MINUS', label: 'Reset' }, { key: 'UP', label: '+1 min' }, { key: 'DOWN', label: '−1 min' }, { key: 'PLUS', label: 'Lap' }]); // (on-screen keys, so the pointer can do everything the D-pad can)
+    root.addEventListener('click', (e) => { const el = e.target.closest('[data-r]'); if (el) { row = Number(el.dataset.r); col = Number(el.dataset.c); press(row, col); } });
+    row = mode === 1 ? 2 : 1; col = 0; editing = false;
+    api.actions([{ key: 'B', label: '‹ Back' }, { key: 'LEFT', label: '◀' }, { key: 'RIGHT', label: '▶' }, { key: 'UP', label: '▲' }, { key: 'DOWN', label: '▼' }, { key: 'A', label: 'Press' }]); // (on-screen keys, so the pointer can do everything the D-pad can)
     build();
     tick();
   },

@@ -215,27 +215,6 @@ html, body { margin: 0; height: 100%; background: var(--c-bg); overflow: hidden;
 @keyframes wx-fall { from { transform: translateY(-10px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(14px); opacity: 0; } }
 @keyframes wx-flash { 0%, 80%, 100% { opacity: 1; } 85%, 95% { opacity: 0.1; } }
 
-/* Timer */
-.timer.tm-done { animation: tm-flash 1.5s ease-out infinite; }
-@keyframes tm-flash { 0% { background: var(--c-accent); } 60%, 100% { background: var(--c-bg); } }
-.tm-tabs { display: flex; gap: var(--sp-2); }
-.tm-tab { padding: var(--sp-1) var(--sp-4); border-radius: var(--r-pill); font: 600 var(--fs-hint) var(--display); color: var(--c-muted); background: var(--c-surface-2); }
-.tm-tab.on { color: var(--c-on-accent); background: var(--c-accent); }
-.channel-head .tm-hint { margin-left: auto; }
-.tm-body { position: absolute; inset: 6.5rem 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); }
-.tm-big { font: 600 clamp(5.5rem, 22vh, 14rem) / 1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.tm-date { font: 600 var(--fs-title) var(--display); color: var(--c-muted); }
-.tm-dial { position: relative; width: min(64vh, 35rem); aspect-ratio: 1; display: grid; place-items: center; }
-.tm-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
-.tm-track { fill: none; stroke: var(--c-surface-3); stroke-width: 16; }
-.tm-ring { fill: none; stroke: var(--c-accent); stroke-width: 16; stroke-linecap: round; }
-.tm-dial .tm-big { font-size: clamp(4.5rem, 15vh, 9.5rem); }
-.tm-state { position: absolute; bottom: 24%; font: 600 var(--fs-title) var(--display); color: var(--c-accent); }
-.tm-laps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--sp-2); min-height: 11rem; }
-.tm-laps li { display: flex; gap: var(--sp-5); justify-content: space-between; min-width: 19rem; font: 600 var(--fs-body) var(--display); font-variant-numeric: tabular-nums; }
-.tm-laps li span { color: var(--c-muted); }
-.tm-laps li:first-child { animation: msg-in var(--dur-2) var(--ease-out) both; }
-@media (prefers-reduced-motion: reduce) { .timer.tm-done { animation-duration: 3s; } }
 
 /* On This Day */
 .otd-main { position: absolute; inset: 6.5rem var(--sp-7) 7.5rem; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-6); }
