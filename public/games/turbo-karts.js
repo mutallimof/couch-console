@@ -932,7 +932,7 @@ async function init(token) {
       get race() { return race; }, get views() { return views; }, get humans() { return humans; }, get track() { return track; }, get scene() { return scene; }, get fx() { return qfx; },
       // drive the human karts like computer drivers for a while (fixed steps, no rendering)
       freeCam: null, // (screenshots) a function racer -> { eye: [x, y, z], aim: [x, y, z] } that replaces the chase camera
-      get podium() { return podium; },
+      get podium() { return podium; }, get perView() { return perView; }, // (draw calls and triangles of the last frame)
       auto: false, // (perf test) the human karts drive themselves like computer drivers
       skip(seconds) { for (let t = 0; t < seconds; t += 1 / 60) race.update(1 / 60, humans.map((h) => race.cpuInput(h.racer))); },
     };

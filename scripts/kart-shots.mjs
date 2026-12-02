@@ -59,6 +59,20 @@ try {
     if (process.env.KS_ITEM) await tv.evaluate((i) => { window.__kart.race.player.item = i; }, process.env.KS_ITEM); // (KS_ITEM=seeker: hold that item in the shot)
     await tv.waitForTimeout(3500);
     await tv.screenshot({ path: `${outDir}/${track}-${players}p-mid.jpg`, type: 'jpeg', quality: 85, timeout: 120000 });
+    if (process.env.KS_BUDGET) console.log(await tv.evaluate((t) => { const v = window.__kart.perView; return `budget ${t}: ${v.calls} draw calls, ${v.tris} triangles (plan: under 250 and 300000)`; }, track)); // (KS_BUDGET=1: what the track costs to draw, per view)
+    if (process.env.KS_BREAKDOWN) console.log(await tv.evaluate(() => { // (KS_BREAKDOWN=1: which objects cost the most to draw, and how many cast shadows)
+      const rows = [], tally = { meshes: 0, shadowMeshes: 0, tris: 0, shadowTris: 0, instanced: 0 };
+      window.__kart.scene.traverse((o) => {
+        if (!o.isMesh || !o.visible) return;
+        let vis = true; for (let p = o.parent; p; p = p.parent) if (!p.visible) { vis = false; break; }
+        if (!vis) return;
+        const g = o.geometry, idx = g.index ? g.index.count : g.attributes.position.count, n = o.isInstancedMesh ? o.count : 1, tris = (idx / 3) * n;
+        tally.meshes += 1; tally.tris += tris; if (o.isInstancedMesh) tally.instanced += 1; if (o.castShadow) { tally.shadowMeshes += 1; tally.shadowTris += tris; }
+        rows.push([Math.round(tris), o.isInstancedMesh ? `inst x${o.count}` : 'mesh', o.castShadow ? 'shadow' : '-', o.name || o.parent?.name || g.type]);
+      });
+      rows.sort((a, b) => b[0] - a[0]);
+      return JSON.stringify(tally) + '\n' + rows.slice(0, 14).map((r) => r.join(' · ')).join('\n');
+    }));
     if (process.env.KS_DEBUG) console.log(await tv.evaluate(() => { const e = document.querySelector('.kart-itemname'); const r = e?.getBoundingClientRect(); return e ? `item name: "${e.textContent}" at ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} display ${getComputedStyle(e).display}` : 'no item name element'; }));
     if (process.env.KS_EXTRA) { // also: the track's landmark and its first hazards, from a fixed camera (KS_EXTRA=1)
       const views = await tv.evaluate(() => {

@@ -110,19 +110,32 @@ export function buildTerrain(THREE, def, path, { fogFar = 600 } = {}) {
     else c.lerp(C.slope, smooth(0.9, 1.6, steep) * 0.85);
     return c;
   }
-  const idx = new Uint32Array((nx - 1) * (nz - 1) * 6);
-  let q = 0;
-  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
-    const a = j * nx + i, b = a + 1, c2 = a + nx, e = c2 + 1;
-    if ((i + j) % 2) idx.set([a, c2, b, b, c2, e], q); else idx.set([a, c2, e, a, e, b], q); // (alternating diagonals: no streaky facets)
-    q += 6;
+  // The ground is drawn as 8 x 8 chunks that share one set of vertices (one index list each, and their own bounding sphere), so the camera
+  // only draws the chunks it can see: a third of the triangles of one big mesh, and far fewer when you are on a straight.
+  const base = new THREE.BufferGeometry();
+  base.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  base.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  base.setIndex(new THREE.BufferAttribute(new Uint32Array((nx - 1) * (nz - 1) * 6), 1));
+  base.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, metalness: 0 });
+  const mesh = new THREE.Group(), CH = 8;
+  for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) {
+    const i0 = Math.floor((ci * (nx - 1)) / CH), i1 = Math.floor(((ci + 1) * (nx - 1)) / CH), j0 = Math.floor((cj * (nz - 1)) / CH), j1 = Math.floor(((cj + 1) * (nz - 1)) / CH);
+    const ids = new Uint32Array((i1 - i0) * (j1 - j0) * 6);
+    let q = 0, lo = Infinity, hi = -Infinity;
+    for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
+      const a2 = j * nx + i, b2 = a2 + 1, c2 = a2 + nx, e = c2 + 1;
+      if ((i + j) % 2) ids.set([a2, c2, b2, b2, c2, e], q); else ids.set([a2, c2, e, a2, e, b2], q); // (alternating diagonals: no streaky facets)
+      q += 6;
+      lo = Math.min(lo, heights[a2], heights[e]); hi = Math.max(hi, heights[a2], heights[e], heights[b2], heights[c2]);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', base.attributes.position); g.setAttribute('color', base.attributes.color); g.setAttribute('normal', base.attributes.normal);
+    g.setIndex(new THREE.BufferAttribute(ids, 1));
+    g.boundingSphere = new THREE.Box3(new THREE.Vector3(bx0 + i0 * cell, lo, bz0 + j0 * cell), new THREE.Vector3(bx0 + i1 * cell, hi, bz0 + j1 * cell)).getBoundingSphere(new THREE.Sphere());
+    const m = new THREE.Mesh(g, mat);
+    m.receiveShadow = true;
+    mesh.add(m);
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, metalness: 0 }));
-  mesh.receiveShadow = true;
   return { mesh, heightAt, sample, nearRoad, bounds: { minX, maxX, minZ, maxZ }, apron, params: W, noise: N, groundColor: (x, z) => terrainColor(x, z, 0, 0, 99) };
 }
