@@ -84,12 +84,14 @@ export function stitch(ctx, w, h, inset = 10, color = 'rgba(42,36,55,.4)') {
   ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2); ctx.restore();
 }
 
-// ---- the post pass: tilt-shift + warm grain (postprocessing's effects; returns [] if the library lacks them) ----
-export function toyboxEffects(PP, { tilt = 1, grain = 0.35 } = {}) {
-  const out = [];
+// ---- the post pass: tilt-shift + warm grain (postprocessing's effects) ----
+// Returns { tilt, grain } (each null when the library lacks it). Put the tilt-shift in its OWN EffectPass after the pass that draws the picture
+// (it blurs the pass's input, so it cannot share a pass with an effect that draws its own texture); the grain can go in any pass.
+export function toyboxEffects(PP, { tilt = 1, grain = 0.3 } = {}) {
+  const out = { tilt: null, grain: null };
   try {
-    if (tilt > 0 && PP.TiltShiftEffect) out.push(new PP.TiltShiftEffect({ offset: 0.0, rotation: 0, focusArea: 0.5, feather: 0.35, kernelSize: PP.KernelSize?.SMALL, resolutionScale: 0.5 }));
-    if (grain > 0 && PP.NoiseEffect) { const n = new PP.NoiseEffect({ blendFunction: PP.BlendFunction.OVERLAY, premultiply: true }); n.blendMode.opacity.value = grain; out.push(n); }
+    if (tilt > 0 && PP.TiltShiftEffect) out.tilt = new PP.TiltShiftEffect({ offset: 0.14, rotation: 0, focusArea: 0.78, feather: 0.4, kernelSize: PP.KernelSize?.SMALL, resolutionScale: 0.5 });
+    if (grain > 0 && PP.NoiseEffect) { out.grain = new PP.NoiseEffect({ blendFunction: PP.BlendFunction.OVERLAY, premultiply: true }); out.grain.blendMode.opacity.value = grain; }
   } catch { /* an older build without these effects: no post pass */ }
   return out;
 }

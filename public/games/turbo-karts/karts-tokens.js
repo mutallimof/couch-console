@@ -14,11 +14,12 @@ export const PALETTE = {
 export const TRACK_PAIRS = {
   park: ['pop', 'sky'], desert: ['cushion', 'butter'], snow: ['sky', 'mint'], city: ['mint', 'pop'],
   avenue: ['pop', 'cushion'], pirate: ['butter', 'cushion'], sky: ['butter', 'pop'], stadium: ['cushion', 'sky'],
+  hollow: ['butter', 'mint'], mill: ['butter', 'sky'],
 };
 // The painted parts of a track definition (kart-path.js spreads this into each track)
 export function trackPaint(theme) {
   const [curb, wall] = TRACK_PAIRS[theme] || TRACK_PAIRS.park;
-  return { road: theme === 'pirate' ? PALETTE.wood : PALETTE.slate, curb: [PALETTE[curb], PALETTE.cream], wall: [PALETTE[wall], PALETTE.cream] };
+  return { road: theme === 'pirate' || theme === 'mill' ? PALETTE.wood : PALETTE.slate, curb: [PALETTE[curb], PALETTE.cream], wall: [PALETTE[wall], PALETTE.cream] };
 }
 
 // Three material roles. Everything in a race is one of these.

@@ -56,8 +56,10 @@ try {
     await tv.evaluate((n) => { window.__KS_SECONDS = n; window.__kart.skip(9); window.__kart.skip(0); }, process.env.KS_SECONDS || 24);
     await tv.waitForFunction(() => window.__kart.race.state === 'racing', null, { timeout: 60000 });
     await tv.evaluate(() => { window.__kart.skip(Number(window.__KS_SECONDS || 24)); window.__kart.humans.forEach((h) => { h.cam = null; }); }); // (the camera snaps to the new place)
+    if (process.env.KS_ITEM) await tv.evaluate((i) => { window.__kart.race.player.item = i; }, process.env.KS_ITEM); // (KS_ITEM=seeker: hold that item in the shot)
     await tv.waitForTimeout(3500);
     await tv.screenshot({ path: `${outDir}/${track}-${players}p-mid.jpg`, type: 'jpeg', quality: 85, timeout: 120000 });
+    if (process.env.KS_DEBUG) console.log(await tv.evaluate(() => { const e = document.querySelector('.kart-itemname'); const r = e?.getBoundingClientRect(); return e ? `item name: "${e.textContent}" at ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} display ${getComputedStyle(e).display}` : 'no item name element'; }));
     if (process.env.KS_EXTRA) { // also: the track's landmark and its first hazards, from a fixed camera (KS_EXTRA=1)
       const views = await tv.evaluate(() => {
         const k = window.__kart, T = k.track.model, out = [];

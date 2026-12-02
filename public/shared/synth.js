@@ -21,8 +21,10 @@ export function createSynth() {
   function ensure() {
     if (!AC) return null;
     if (!ctx) {
-      ctx = new AC();
-      master = ctx.createGain(); master.gain.value = volume; master.connect(ctx.destination);
+      // On the TV page howler's audio context is reused: it is the one the first click unlocks, and its master gain is what Settings -> mute turns down
+      const H = globalThis.Howler;
+      ctx = H?.ctx || new AC();
+      master = ctx.createGain(); master.gain.value = volume; master.connect(H?.masterGain || ctx.destination);
       const len = ctx.sampleRate; const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       noise = buf;
@@ -91,7 +93,32 @@ export function createSynth() {
       else if (name === 'boost') { tone(300, at, 0.4, { type: 'sawtooth', gain: 0.15, slide: 600 }); hiss(at, 0.4, { gain: 0.12, freq: 2500 }); }
       else if (name === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, at + i * 0.1, 0.25, { gain: 0.2 }));
       else if (name === 'screech') hiss(at, 0.3, { gain: 0.12, freq: 3200, q: 3, type: 'bandpass' });
+      else if (name === 'tier1') tone(520, at, 0.12, { gain: 0.16 });
+      else if (name === 'tier2') { tone(700, at, 0.12, { gain: 0.17 }); tone(880, at + 0.08, 0.1, { gain: 0.14 }); }
+      else if (name === 'tier3') { tone(930, at, 0.12, { gain: 0.18 }); tone(1245, at + 0.08, 0.14, { gain: 0.16 }); tone(1570, at + 0.16, 0.18, { gain: 0.14 }); }
     },
-    destroy() { this.stop(); ctx?.close?.(); ctx = null; },
+    // The engine of a kart: two oscillators and filtered noise. set(speed 0..1, boosting, offroad) every frame; stop() when the race ends.
+    engine() {
+      if (!ensure()) return { set() {}, stop() {} };
+      const a = ctx.createOscillator(), b = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      a.type = 'sawtooth'; b.type = 'square'; lp.type = 'lowpass'; lp.frequency.value = 500; g.gain.value = 0;
+      a.connect(lp); b.connect(lp); lp.connect(g); g.connect(master); a.start(); b.start();
+      const n = ctx.createBufferSource(), nf = ctx.createBiquadFilter(), ng = ctx.createGain();
+      n.buffer = noise; n.loop = true; nf.type = 'bandpass'; nf.frequency.value = 900; nf.Q.value = 0.6; ng.gain.value = 0;
+      n.connect(nf); nf.connect(ng); ng.connect(master); n.start();
+      return {
+        set(speed = 0, boost = false, offroad = false) {
+          const t = ctx.currentTime, v = Math.max(0, Math.min(1.2, speed));
+          const f = 48 + v * 120 + (boost ? 40 : 0);
+          a.frequency.setTargetAtTime(f, t, 0.05); b.frequency.setTargetAtTime(f * 1.01 + 1.5, t, 0.05);
+          lp.frequency.setTargetAtTime(380 + v * 1500, t, 0.08);
+          g.gain.setTargetAtTime(0.025 + v * 0.05, t, 0.08);
+          nf.frequency.setTargetAtTime(offroad ? 500 : 800 + v * 1800, t, 0.1);
+          ng.gain.setTargetAtTime((offroad ? 0.05 : 0.01) + v * 0.03, t, 0.1);
+        },
+        stop() { try { a.stop(); b.stop(); n.stop(); } catch { /* already stopped */ } g.disconnect(); ng.disconnect(); },
+      };
+    },
+    destroy() { this.stop(); if (!globalThis.Howler?.ctx) ctx?.close?.(); ctx = null; },
   };
 }

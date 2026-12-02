@@ -117,8 +117,8 @@ test("off-road loses speed, a turbo crosses grass at racing speed", () => {
   const road = solo(70),
     grass = solo(70),
     boosted = solo(70);
-  place(grass.player, 70, 12);
-  place(boosted.player, 70, 12);
+  place(grass.player, 70, T.roadHalf + 2);
+  place(boosted.player, 70, T.roadHalf + 2);
   boosted.player.boost = 2;
   for (const a of [road, grass, boosted]) {
     a.player.speed = 30;
@@ -130,11 +130,11 @@ test("off-road loses speed, a turbo crosses grass at racing speed", () => {
 test("walls contain the kart without reversing its heading or creating NaN", () => {
   const race = solo(),
     r = race.player;
-  place(r, 60, 14);
+  place(r, 60, T.wallHalf - 0.5);
   r.speed = 25;
   r.heading += 0.3;
   step(race, 0.4, { gas: true, steer: 1 });
-  assert.ok(Math.abs(r.lateral) < 14.6);
+  assert.ok(Math.abs(r.lateral) < T.wallHalf + 0.1);
   assert.ok(Math.abs(angle(r.heading - trackAt(r.s).heading)) < Math.PI / 2);
   finite(r);
 });
@@ -243,11 +243,13 @@ test("every usable item is consumed and produces its own mechanical effect", () 
   for (const item of ["slick", "orb", "seeker", "turbo", "star", "comet"]) {
     const race = solo(),
       r = race.player;
+    if (item === "seeker") { const k = race.racers[1]; k.finishTime = null; place(k, 90); } // Magnet Hook needs a kart ahead (within 70 m)
     r.item = item;
     assert.equal(race.useItem(), true);
     assert.equal(r.item, null);
     if (item === "turbo") assert.ok(r.boost > 2);
-    else if (item === "star") assert.ok(r.star > 5);
+    else if (item === "star") assert.equal(r.shield, true);
+    else if (item === "seeker") assert.equal(r.hook?.target, 1);
     else assert.equal(race.objects[0].type, item);
     assert.equal(race.useItem(), false);
   }
@@ -264,6 +266,7 @@ test("goo placement is behind its owner and collides with an approaching racer",
   victim.finishTime = null;
   place(victim, o.s - 1);
   victim.speed = 25;
+  victim.lastInput = { drift: true }; // (no new hop: a hopping kart jumps over a slick)
   step(race, 0.12);
   assert.ok(victim.spin > 0);
 });
@@ -287,7 +290,7 @@ test("the orb ricochets and swept collision catches a crossing", () => {
   step(race, 0.01);
   assert.ok(r.spin > 0);
 });
-test("the dart homes toward the nearest opponent ahead; the meteor targets the leader", () => {
+test("the Magnet Hook locks onto the nearest kart ahead; the Comet targets the leader", () => {
   const race = solo(100);
   for (let i = 1; i < 8; i++) {
     race.racers[i].finishTime = null;
@@ -295,23 +298,21 @@ test("the dart homes toward the nearest opponent ahead; the meteor targets the l
   }
   race.player.item = "seeker";
   race.useItem();
-  let o = race.objects[0];
-  assert.equal(o.target, 1);
-  const before = o.lateral;
-  step(race, 0.2);
-  assert.ok(o.lateral > before);
+  assert.equal(race.player.hook.target, 1, "the nearest kart ahead");
   race.player.item = "comet";
   race.useItem();
-  o = race.objects.at(-1);
+  const o = race.objects.at(-1);
+  assert.equal(o.type, "comet");
   assert.equal(o.target, 7);
 });
-test("star prevents spin and collision immunity prevents repeat punishment", () => {
+test("a Bubble Shield absorbs one hit and collision immunity prevents repeat punishment", () => {
   const race = solo(),
     r = race.player;
   r.coins = 7;
-  r.star = 1;
+  r.shield = true;
   assert.equal(race.hit(r), false);
-  r.star = 0;
+  assert.equal(r.shield, false);
+  race.player.invulnerable = 0;
   assert.equal(race.hit(r), true);
   assert.ok(r.spin > 0 && r.coins < 7);
   const coins = r.coins;
@@ -383,8 +384,8 @@ test("CPU rubber band is bounded and does not teleport or finish without driving
   assert.ok(ra.progress < 301 && rb.progress < 301);
   assert.ok(ra.speed / rb.speed < 1.3);
 });
-test("darts and meteors actually reach and spin their intended targets", () => {
-  for (const type of ["seeker", "comet"]) {
+test("meteors actually reach and spin their intended target", () => {
+  for (const type of ["comet"]) {
     const race = solo(100),
       target = race.racers[1];
     target.finishTime = null;
@@ -397,7 +398,7 @@ test("darts and meteors actually reach and spin their intended targets", () => {
       if (e.type === "hit" && e.racer === target.id) hit = true;
       original(e);
     };
-    for (let i = 0; i < 1000 && !hit; i++) race.update(1 / 120, { gas: true });
+    for (let i = 0; i < 1600 && !hit; i++) race.update(1 / 120, { gas: true });
     assert.ok(hit, type + " must connect");
   }
 });
@@ -447,7 +448,7 @@ test("same mystery box becomes collectible again after one second", () => {
 });
 test("item launch events identify the exact projectile, including consecutive throws", () => {
   const events=[],race=solo(50);race.onEvent=e=>events.push(e);
-  for(const item of ['orb','seeker','comet']){race.player.item=item;race.useItem();}
+  for(const item of ['orb','comet','orb']){race.player.item=item;race.useItem();}
   assert.deepEqual(events.filter(e=>e.type==='useItem').map(e=>e.projectile),race.objects.map(o=>o.id));
   assert.equal(new Set(race.objects.map(o=>o.id)).size,3);
 });
@@ -509,7 +510,7 @@ test("every one of our tracks (six courses plus the Grand Stadium) can be raced 
     assert.equal(race.state, "results", `${def.id}: the race finished`);
     assert.equal(race.finishOrder.length, 8, `${def.id}: all eight finished`);
     for (const r of race.racers) assert.ok(r.finishTime > 40 && r.finishTime < 200, `${def.id}: racer ${r.id} finished in ${r.finishTime?.toFixed(0)} s`);
-    assert.ok(events.includes("glider") && events.includes("land"), `${def.id}: the glide ramp was used`);
+    if (def.glides?.length) assert.ok(events.includes("glider") && events.includes("land"), `${def.id}: the glide ramp was used`);
     assert.ok(race.racers.every((r) => Number.isFinite(r.x) && Number.isFinite(r.z) && Number.isFinite(r.y)), `${def.id}: nobody went off to infinity`);
   }
 });

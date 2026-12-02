@@ -10,6 +10,7 @@
 
 import { STYLE } from './karts-style.js';
 import { featuresFor, createAutoLevel } from './karts-quality.js';
+import { toyboxEffects } from '../../shared/toybox.js';
 
 // Khronos PBR Neutral tone mapping, for the effect chain's last pass (plain rendering uses three's built-in one)
 const neutral = (name) => `vec3 ${name}(vec3 color) {
@@ -179,7 +180,10 @@ export async function createLook(THREE, renderer, scene, force = null) {
           const glow = new lib.BloomEffect({ intensity: libBloom, luminanceThreshold: 0.8, luminanceSmoothing: 0.25, mipmapBlur: true, radius: 0.72 });
           const hue = new lib.HueSaturationEffect({ saturation: 0.12 });
           const bc = new lib.BrightnessContrastEffect({ contrast: 0.05 });
-          lc.addPass(new lib.EffectPass(camera, show, glow, hue, bc));
+          // (High quality adds the Toybox pass: warm film grain in the first pass, then a gentle tilt-shift blur at the top and bottom of the picture)
+          const toy = feat().toybox ? toyboxEffects(lib, { tilt: 1, grain: 0.22 }) : {};
+          lc.addPass(new lib.EffectPass(camera, show, glow, hue, bc, ...(toy.grain ? [toy.grain] : [])));
+          if (toy.tilt) lc.addPass(new lib.EffectPass(camera, toy.tilt));
           if (new URLSearchParams(location.search).get('pp') !== 'nosmaa') lc.addPass(new lib.EffectPass(camera, new lib.SMAAEffect({ searchImage: lib.searchImage, areaImage: lib.areaImage })));
           c.lib = { lc, show, glow };
           bloom.enabled = false; // (the library's bloom does the glow: one bloom is enough, and much cheaper)

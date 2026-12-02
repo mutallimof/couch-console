@@ -9,6 +9,56 @@ const cyl = (T, rt, rb, h, s = 14) => new T.CylinderGeometry(rt, rb, h, s);
 const ball = (T, r, w = 14, h = 10) => new T.SphereGeometry(r, w, h);
 
 const BUILD = {
+  // Felt Meadow: a picnic table with a checked cloth, benches and a basket
+  picnic(T) {
+    const b = new Parts();
+    b.add(roundBox(9, 0.5, 5, 0.2), '#D9A066', [0, 3.2, 0]);
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) b.add(roundBox(1.5, 0.12, 1.25, 0.04), (i + j) % 2 ? P.pop : P.cream, [-3.75 + i * 1.5, 3.5, -1.9 + j * 1.25]);
+    for (const x of [-3.6, 3.6]) for (const z of [-1.8, 1.8]) b.add(roundBox(0.6, 3.2, 0.6, 0.15), '#B98A5A', [x, 1.6, z]);
+    for (const z of [-3.6, 3.6]) { b.add(roundBox(8.4, 0.4, 1.4, 0.15), '#D9A066', [0, 1.8, z]); for (const x of [-3.2, 3.2]) b.add(roundBox(0.5, 1.8, 0.5, 0.12), '#B98A5A', [x, 0.9, z]); }
+    b.add(roundBox(1.8, 1.2, 1.4, 0.35), '#B27A45', [1.8, 4.2, 0.2]);
+    b.add(ball(T, 0.55), P.pop, [-1.4, 4.0, -0.4]); b.add(ball(T, 0.5), P.butter, [-2.3, 3.95, 0.5]);
+    return { object: toyMesh(b.merge()) };
+  },
+  // Biscuit Bay: a giant scallop shell standing on the beach
+  shell(T) {
+    const b = new Parts();
+    for (let i = 0; i < 9; i++) { const a = -1.0 + i * 0.25; b.add(roundBox(1.9, 9 - Math.abs(i - 4) * 0.8, 1.1, 0.4), i % 2 ? P.cream : '#F6C9B8', [Math.sin(a) * 6.2, 4.6 - Math.abs(i - 4) * 0.4, -Math.cos(a) * 1.2], [0, 0, -a * 0.9]); }
+    b.add(roundBox(5, 1.6, 3, 0.7), '#F6C9B8', [0, 0.8, 0.4]);
+    b.add(ball(T, 0.9), P.butter, [0, 1.3, 2.1]);
+    return { object: toyMesh(b.merge()) };
+  },
+  // Lantern Hollow: a giant paper lantern on a pole, glowing
+  lantern(T) {
+    const g = new T.Group(), b = new Parts();
+    b.add(cyl(T, 0.5, 0.7, 20), P.ink, [0, 10, 0]);
+    b.add(roundBox(5.4, 0.7, 5.4, 0.3), P.ink, [0, 20.3, 0]); b.add(roundBox(5.4, 0.7, 5.4, 0.3), P.ink, [0, 25.3, 0]);
+    g.add(toyMesh(b.merge()));
+    const glow = new T.Mesh(roundBox(4.6, 4.4, 4.6, 1.4), roleMaterial(T, 'glow', P.butter));
+    glow.position.y = 22.8; g.add(glow);
+    return { object: g, update: (t) => { glow.scale.setScalar(1 + Math.sin(t * 2.4) * 0.03); } };
+  },
+  // Cardboard City: a stack of boxes with tape
+  boxes(T) {
+    const b = new Parts(), tan = ['#C9A57A', '#D6B48A', '#BC9A6E'];
+    [[0, 0, 0, 8, 6], [7.5, 0, 1.5, 6, 5], [-1, 6, 0.5, 6, 5], [4.5, 5, 1.5, 5, 4.5], [-6.5, 0, -1, 5, 4]].forEach(([x, y, z, w, h], i) => {
+      b.add(roundBox(w, h, w, 0.35), tan[i % 3], [x, y + h / 2, z], [0, i * 0.3, 0]);
+      b.add(roundBox(w * 0.2, h * 1.02, w * 1.02, 0.2), '#EBDDB4', [x, y + h / 2, z], [0, i * 0.3, 0]);
+    });
+    return { object: toyMesh(b.merge()) };
+  },
+  // Cloud Kitchen: a big teacup on a saucer with a curl of steam
+  teacup(T) {
+    const g = new T.Group(), b = new Parts();
+    b.add(cyl(T, 7, 6, 0.9, 24), P.cream, [0, 0.45, 0]);
+    b.add(cyl(T, 5, 3.6, 5, 24), P.cream, [0, 3.4, 0]); b.add(cyl(T, 4.4, 4.4, 0.4, 24), P.pop, [0, 5.7, 0]);
+    b.add(new T.TorusGeometry(2.1, 0.55, 8, 16), P.cream, [5, 3.4, 0], [0, 0, 0]);
+    b.add(cyl(T, 5, 5, 0.6, 24), P.sky, [0, 1.6, 0]);
+    g.add(toyMesh(b.merge()));
+    const steam = new Parts(); for (let i = 0; i < 4; i++) steam.add(ball(T, 1.1 - i * 0.12, 10, 8), P.cream, [Math.sin(i) * 0.8, 8 + i * 2.1, Math.cos(i) * 0.4]);
+    const s = toyMesh(steam.merge()); g.add(s);
+    return { object: g, update: (t) => { s.position.y = Math.sin(t * 1.2) * 0.6; s.rotation.y = t * 0.4; } };
+  },
   // Sunny Park: a cream windmill with four sails that turn
   windmill(T) {
     const g = new T.Group(), b = new Parts();

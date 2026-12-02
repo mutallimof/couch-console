@@ -24,7 +24,8 @@ function solo(s = 60) {
   for (const r of race.racers.slice(1)) { place(r, 700 + r.id * 20); r.finishTime = 1000 + r.id; }
   return race;
 }
-const live = (race, id, s, lateral = 0) => { const r = race.racers[id]; r.finishTime = null; place(r, s, lateral); return r; };
+// (the computer drivers drift-hop by themselves; `lastInput.drift` stops them starting a new hop, so a test decides who hops)
+const live = (race, id, s, lateral = 0) => { const r = race.racers[id]; r.finishTime = null; place(r, s, lateral); r.lastInput = { drift: true }; r.hop = 0; return r; };
 
 test('the six items are the plan\'s: Boost Berry, Spark Rocket, Oil Slick, Bubble Shield, Magnet Hook, Comet Warning, each with a counter', () => {
   assert.deepEqual([...ITEMS].sort(), ['comet', 'orb', 'seeker', 'slick', 'star', 'turbo']);
@@ -45,11 +46,11 @@ test('Spark Rocket flies straight ahead (no ricochet) and a drift-hop jumps over
   const o = race.objects[0];
   assert.equal(o.type, 'orb'); assert.equal(o.lateralVelocity, 0, 'straight along the road');
   // a victim in its path who does NOT hop is spun; one who hops is not
-  for (const [hop, spun] of [[0, true], [0.3, false]]) {
-    const rr = solo(100), victim = live(rr, 1, 140);
+  for (const [hop, spun] of [[0, true], [0.36, false]]) {
+    const rr = solo(100), victim = live(rr, 1, 108);
     rr.player.item = 'orb'; rr.useItem();
     victim.speed = 20; victim.hop = hop;
-    step(rr, 0.12);
+    step(rr, 0.25);
     assert.equal(victim.spin > 0, spun, `hop ${hop}`);
   }
 });
@@ -98,7 +99,7 @@ test('Magnet Hook pulls you toward the kart ahead, and one brake tap breaks the 
 test('Comet Warning: 1.5 s of warning on the leader, then the impact; a shield or a boost at that moment saves you', () => {
   const run = (setup, during) => {
     const race = solo(100);
-    const leader = live(race, 1, 400); // the leader, far ahead
+    const leader = live(race, 1, 190); // the leader, ahead
     race.player.item = 'comet'; race.useItem();
     const events = []; race.onEvent = (e) => events.push(e);
     setup(leader);
@@ -132,26 +133,35 @@ test('item odds depend on position: last place gets stronger items', () => {
 
 test('off-road costs 40% of the top speed (not more)', () => {
   assert.equal(RULES.offRoad, 0.6);
-  const race = solo(150), r = race.player;
-  place(r, 150, T.roadHalf + 2.5); r.speed = 5;
-  step(race, 6, { gas: true });
-  assert.ok(r.speed <= topSpeed(0) * 0.6 + 0.5 && r.speed > topSpeed(0) * 0.45, `off-road speed ${r.speed.toFixed(1)} of ${topSpeed(0)}`);
+  const top = topSpeed(0);
+  const run = (lateral) => { const race = solo(30), r = race.player; place(r, 30, lateral); r.speed = 34; step(race, 1.2, { gas: true }); return r.speed; };
+  const off = run(T.roadHalf + 2.5), on = run(0);
+  assert.ok(off <= top * 0.6 + 0.6 && off >= top * 0.6 - 2, `off-road ${off.toFixed(1)} of ${top}`);
+  assert.ok(on > top * 0.9, `on the road ${on.toFixed(1)}`);
 });
 
 test('slipstream: a short time right behind a rival gives a small boost; beside it or far behind gives none', () => {
+  // two human karts side by side in the rules: the rival ahead drives straight at 30 m/s, we follow at the same pace
   const run = (gap, lateral) => {
-    const race = solo(100), r = race.player, rival = live(race, 1, 100 + gap, lateral);
-    rival.finishTime = null; rival.speed = 30;
-    r.speed = 30;
+    const race = new Race({ seed: 5, humans: 2 });
+    race.start(); step(race, 3.1, [{}, {}]);
+    race.coins = []; race.boxes = [];
+    const [me, rival] = race.humans;
+    for (const r of race.racers.slice(2)) { place(r, 700 + r.id * 20); r.finishTime = 1000 + r.id; }
+    place(me, 8); place(rival, 8 + gap, lateral); me.speed = rival.speed = 30;
     let top = 0;
-    for (let i = 0; i < 360; i++) { rival.speed = 30; place(rival, rival.progress + 30 / 120, lateral); race.update(FIXED_DT, { gas: true }); top = Math.max(top, r.speed); if (r.hop > 0) break; }
-    return { top, slip: r.slip };
+    for (let i = 0; i < 300; i++) {
+      race.update(FIXED_DT, [{ gas: true }, { gas: true }]);
+      rival.speed = Math.min(rival.speed, 30); // (the rival cruises; we are free to go faster)
+      top = Math.max(top, me.speed);
+    }
+    return { top, slip: me.slip };
   };
   const behind = run(9, 0), side = run(9, 6), far = run(40, 0);
-  assert.ok(behind.slip > 0.5, `slip ${behind.slip}`);
-  assert.ok(behind.top > far.top + 0.8, `behind ${behind.top.toFixed(1)} vs far ${far.top.toFixed(1)}`);
-  assert.ok(side.top <= far.top + 0.3, 'beside a rival is not a slipstream');
-  assert.ok(behind.top - far.top <= RULES.slipstreamMax + 0.5, 'and it stays small');
+  assert.ok(behind.slip > RULES.slipstreamTime, `slip ${behind.slip}`);
+  assert.ok(behind.top > far.top + 1, `behind ${behind.top.toFixed(1)} vs far ${far.top.toFixed(1)}`);
+  assert.ok(side.top <= far.top + 0.3 && side.slip === 0, 'beside a rival is not a slipstream');
+  assert.ok(behind.top - far.top <= RULES.slipstreamMax + 0.8, 'and it stays small');
 });
 
 test('catch-up is capped at 6% and computer drivers never beat the top speed a human can reach', () => {

@@ -60,14 +60,14 @@ test('driving into a mover spins the kart once (a lighter hit than an item)', ()
   assert.notEqual(h.hitAt, null);
 });
 
-test('a kart in another lane, in the air or with a star is not hit', () => {
+test('a kart in another lane, in the air or inside a Bubble Shield is not hit', () => {
   const T = modelWith([{ type: 'mover', at: 0.3, span: 0, lateral: 6, radius: 1.5 }]);
-  for (const setup of ['lane', 'air', 'star']) {
+  for (const setup of ['lane', 'air', 'shield']) {
     const events = [], race = soloOn(T, events), r = race.player, h = race.hazards[0];
     r.speed = 30;
     place(T, r, h.s - 6, setup === 'lane' ? -4 : 6);
     if (setup === 'air') { r.gliding = true; r.glide = { start: h.s - 10, end: h.s + 40 }; r.flightY = r.y + 6; r.flightV = 0; r.flight = 0; }
-    if (setup === 'star') r.star = 5;
+    if (setup === 'shield') r.shield = true;
     run(race, 0.4, { gas: true });
     assert.equal(r.spin, 0, `${setup}: no spin`);
     assert.equal(events.filter((e) => e.type === 'hit').length, 0, `${setup}: no hit`);

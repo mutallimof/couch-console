@@ -23,3 +23,6 @@ export const ITEM_ICONS = {
   comet: '<svg viewBox="0 0 40 40"><path d="M6 34L24 16" stroke="#74C0FC" stroke-width="5" stroke-linecap="round" opacity=".6"/><path d="M12 36L28 20" stroke="#A5D8FF" stroke-width="4" stroke-linecap="round" opacity=".8"/><circle cx="28" cy="14" r="9" fill="#339AF0"/><circle cx="25" cy="11" r="3" fill="#fff" opacity=".8"/></svg>',
   shield: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#94D82D" opacity=".35"/><circle cx="20" cy="20" r="15" fill="none" stroke="#94D82D" stroke-width="3"/><path d="M14 13a9 9 0 0 1 8-3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
 };
+// v2 names: the Spark Rocket is the orange rocket, the Magnet Hook is the red magnet (the old ids orb and seeker keep working in the rules)
+ITEM_ICONS.orb = ITEM_ICONS.seeker;
+ITEM_ICONS.seeker = ITEM_ICONS.magnet;
