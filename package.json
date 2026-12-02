@@ -10,7 +10,8 @@
     "dev": "node --watch server/index.js",
     "certs": "node scripts/make-certs.js",
     "tunnel": "node scripts/tunnel.js",
-    "test": "node scripts/run-tests.mjs"
+    "test": "node scripts/run-tests.mjs",
+    "demo": "node scripts/demo.js"
   },
   "engines": {
     "node": ">=20"

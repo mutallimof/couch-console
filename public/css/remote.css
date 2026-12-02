@@ -380,3 +380,7 @@ body.kart-mode .tabs, body.kart-mode .panes { display: none; }
 .pm-colors .pm-done { width: auto; min-width: 7rem; margin-left: var(--sp-3); }
 .pm-rounds { display: flex; align-items: center; gap: var(--sp-4); font: 600 1.25rem var(--display); } .pm-rounds .join-btn { width: 3.5rem !important; }
 .pg-big.good { color: var(--c-ok); } .pg-big.bad { color: var(--c-danger); }
+
+.pm-touch { width: 100%; flex: 1; min-height: 20rem; border-radius: var(--r-lg); background: var(--c-surface); box-shadow: inset 0 0 0 0.3rem var(--c-line), var(--sh-1); display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pm-touch.down { box-shadow: inset 0 0 0 0.3rem var(--c-accent), var(--sh-1); } .pm-touch .pm-hint { pointer-events: none; }
+.pm-rounds .pm-camera { width: auto !important; padding: 0 var(--sp-4); }

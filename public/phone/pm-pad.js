@@ -41,9 +41,11 @@ export function createPmPad({ body, say, clock, haptics }) {
     lobby(v) {
       body.innerHTML = `<p class="pg-big">Game night</p><p class="pg-note">${v.host ? (v.ready ? 'Everybody here? Start when you are ready.' : 'Waiting for another player to join…') : 'Waiting for the host to start…'}</p>
         ${v.host ? `<div class="pm-rounds"><button type="button" class="join-btn ghost pm-r" data-d="-1">−</button><b>${v.rounds} games</b><button type="button" class="join-btn ghost pm-r" data-d="1">+</button></div>
+        <div class="pm-rounds"><button type="button" class="join-btn ghost pm-camera">📷 Camera rounds: ${v.camera ? 'On' : 'Off'}</button></div>
         <button type="button" class="join-btn pm-start" ${v.ready ? '' : 'disabled'}>Start the night</button>` : ''}`;
       body.querySelector('.pm-start')?.addEventListener('click', () => { op('start'); haptics?.play('tap'); });
       body.querySelectorAll('.pm-r').forEach((b) => b.addEventListener('click', () => op('rounds', { d: Number(b.dataset.d) })));
+      body.querySelector('.pm-camera')?.addEventListener('click', () => op('camera'));
     },
     vote(v) {
       body.innerHTML = `<p class="pg-big">Vote!</p><p class="pg-note">Which game next?</p><div class="pm-options">${v.options.map((o) => `<button type="button" class="pm-opt ${v.voted === o.id ? 'on' : ''}" data-id="${esc(o.id)}"><b>${esc(o.title)}</b><small>${esc(o.how)}</small></button>`).join('')}</div>`;
@@ -83,6 +85,19 @@ export function createPmPad({ body, say, clock, haptics }) {
         dot.style.transform = `translate(${sx * 46}px, ${sy * 46}px)`;
         if (sx !== sent.x || sy !== sent.y) { sent = { x: sx, y: sy }; up({ t: 'move', x: +sx.toFixed(2), y: +sy.toFixed(2) }); }
       }, 50);
+    },
+
+    // A touch surface: the finger's position (0..1, 0..1) goes up while it is down (Air Hockey mallet, Juicy Slash blade)
+    pad(v) {
+      body.innerHTML = `<div class="pm-touch"><p class="pm-hint">${esc(v.hint || 'Slide your finger here')}</p></div>`;
+      const area = body.querySelector('.pm-touch');
+      let id = null, last = 0, pos = null;
+      const at = (e) => { const r = area.getBoundingClientRect(); return { x: clamp((e.clientX - r.left) / r.width, 0, 1), y: clamp((e.clientY - r.top) / r.height, 0, 1) }; };
+      const send = (d) => { if (pos) up({ t: 'pos', x: +pos.x.toFixed(3), y: +pos.y.toFixed(3), d }); };
+      on(area, 'pointerdown', (e) => { e.preventDefault(); if (id !== null) return; id = e.pointerId; area.setPointerCapture?.(id); pos = at(e); send(1); last = performance.now(); area.classList.add('down'); });
+      on(area, 'pointermove', (e) => { if (e.pointerId !== id) return; pos = at(e); if (performance.now() - last > 28) { last = performance.now(); send(1); } });
+      const end = (e) => { if (e.pointerId !== id) return; id = null; send(0); area.classList.remove('down'); };
+      on(area, 'pointerup', end); on(area, 'pointercancel', end);
     },
 
     tap(v) {

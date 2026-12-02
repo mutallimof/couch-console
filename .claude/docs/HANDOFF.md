@@ -17,19 +17,14 @@ Everything must be original: no Nintendo names, art, sounds or logos.
 phone. Local https setup: `npm run certs`. Remote link: `cloudflared tunnel --url http://localhost:3000`.
 Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does not turn it on; phone: `&debug=1`, not remembered). Full guide: `docs/GUIDE.md` (README is the short version).
 
-## Current state (fix-and-finish run done; waiting for the owner's real phone/TV test)
-- Home screen, profiles, party hub (photos, music, present), 11 arcade/camera games, theme switch (Light/Dark/Auto).
-- Turbo Karts: 8 tracks (Sunny Park, Dune Canyon, Frosty Peaks, Block City, Sunset Avenue, Pirate Cove, Cloud Gardens,
-  Grand Stadium), 8 code-built pilots, 6 items, 3-tier drift turbo, CPU drivers, 1-4 players. Rules: `ow-kart/rules.js`.
-- **Karts v2** (design: `.claude/docs/KARTS-V2.md`, four stages). **Stage A (Look) is done, waiting for the owner's test:**
-  art tokens (`karts-tokens.js`: palette, plastic / rubber / glow, Day / Dusk / Night), quality levels Auto/High/Medium/Low
-  (`karts-quality.js`, Settings → Picture quality; real pixels, effects dropped before resolution; F3 shows the render budget),
-  hazards in the rules (`hazards` on a track: patch / mover / gust; visuals `karts-hazards.js`), one landmark per track
-  (`karts-landmarks.js`), pilot clips on springs. Next: Stage B (kart feel 5-6, sound loops 7, music 16).
-- three 0.186.1 (exact pin) + postprocessing 6.39.5 + three.quarks 0.17.1; `/vendor/three.core.js` and `quarks.core` routes in `server/index.js`. Don't bump three without checking postprocessing's peer range (< 0.187).
-- Select screen draws its 3D previews in small canvases (no full-window multisampled canvas).
-- Grand Stadium rebranded (Couch Console sofa emblem, TURBO KARTS, COUCH lettering); racer Daisy is now Clover.
-- Reference audit done: `.claude/docs/REFERENCE-AUDIT.md` (licenses, comparison, top-10, risks).
+## Current state (Couch Console v2 built; waiting for the owner's real phone and TV test, group by group)
+Plan: `.claude/docs/PLAN-V2.md` (V0 to V8). Decisions made without asking: `.claude/docs/DECISIONS.md`, last section.
+- **V0 + V1 done:** 8 games cut, one look (Toybox Day, Movie Night = same look dimmed), new home (Play card, Race and Party doors, app dock, pawns), `shared/toybox.js` (toon ramp, outline, canvas textures, tilt-shift, grain), `CREDITS.md`, `tests/imports.test.mjs`.
+- **V5 to V7 done (Party Mode):** `public/games/party-mode.js` (TV app), `party-mode/session.js` + `scoring.js` + `contract.js` + `registry.js`, 14 mini-games in `party-mode/minis/`, phone shell `phone/pm-pad.js`, `shared/synth.js` (Web Audio loops), `?demo=N` virtual phones (`console/demo.js`, `npm run demo`).
+- **V2 to V4 done (racer v2):** the plan's six items and counters, slipstream, off-road 40%, 6% catch-up (`ow-kart/rules.js`: ITEM_INFO, RULES, FEEL), six tracks (`ROSTER` in `kart-path.js`: park=Felt Meadow, pirate=Biscuit Bay, hollow, city=Cardboard City, mill, sky=Cloud Kitchen), synth engine and music per track, Toybox tilt-shift + grain at High quality, `?debug=1` tuning panel.
+- **V8 partly:** README (architecture, 60-second demo), GUIDE, Party Timer. Not done: hosted demo, 30-second video (need a host and a real GPU), real-device numbers (fps, latency): run with F3 on the laptop.
+- three 0.186.1 (exact pin) + postprocessing 6.39.5 + three.quarks 0.17.1. Don't bump three without checking postprocessing's peer range (< 0.187).
+- Retired but still in the code: tracks desert, snow, avenue, stadium (see DECISIONS).
 
 ## Known issues
 - Grand Stadium keeps its original dark tower skyline (OpenWii world code). News feeds were only tested with fixtures (no internet in the build sandbox).
@@ -50,22 +45,16 @@ Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does 
 - Part 9 final QA (60 screens x light/dark, no page errors), secret check (clean), docs, TEST-TOMORROW: done
 - Guest add (photos + songs): TV corner QR in Photos, QR in Music, upload-only guest.html (phone/guest.js, /qr?for=photos|music), tests/guest.e2e: done
 
-## Phases (from `.claude/docs/REBUILD-PLAN.md`)
-| # | What | Status |
+## Phases (v2 plan, in test groups: do the owner's phone test, report, then fix)
+| Group | What | Status |
 |---|---|---|
-| 0 | Reference audit | done |
-| 1 | Foundation: main merge, HANDOFF, three 0.186.1 upgrade, select fps, debug overlay, stadium rebrand | done (owner to test) |
-| 1b | Test on real phone and TV, theme switch (the theme switch already exists) | owner |
-| 2 | Kart feel v2 on top of `rules.js`: camera juice, skid marks, slip angle, tuning panel (lil-gui) | todo |
-| 3 | Kart look v2: sky/ground/fog/road art pass per track, HUD, track-select previews | todo |
-| 4 | Phone remote v2: tilt smoothing, haptic roles | todo |
-| 5 | Items (original) | todo |
-| 6 | Home menu next-gen (channel grid, curved dock) | todo |
-| 7 | New cast (KayKit CC0) and karts | todo |
-| 8 | Party games, then camera games (`PLAN-PARTY.md`) | todo |
-| 9 | 4-player split screen | todo |
+| V0 + V1 | Cleanup and Toybox foundation | built, owner to test (home looks right on the TV? join by QR?) |
+| V2 + V3 + V4 | Kart feel, look, items, six tracks | built, owner to test (a lap on each track, a race with items) |
+| V5 + V6 + V7 | Game night: core, secret-phone games, co-op, ports | built, owner to test with 3 phones |
+| V8 | Apps, demo, README | partly (see above) |
+| later | Whose Photo?, drift replay, guests as players (8 seats), hosted demo, video | todo |
 
 ## Where things are
-- Plans: `.claude/docs/PLAN.md`, `.claude/docs/PLAN-PARTY.md`, `.claude/docs/REBUILD-PLAN.md`; decisions: `.claude/docs/DECISIONS.md`; style: `.claude/docs/STYLE.md`.
+- Plans: `.claude/docs/PLAN-V2.md` (v2), older: `.claude/docs/PLAN.md`, `PLAN-PARTY.md`, `REBUILD-PLAN.md`; decisions: `.claude/docs/DECISIONS.md`; style: `.claude/docs/STYLE.md`.
 - Audit screenshots: `docs/screenshots/audit-before/`, `audit-assets/`, `audit-three-trial/`, `after-upgrade/`.
 - Workflow: phases in test groups; commit `Phase N: <name>`; docs updated once per phase (this file only by default).

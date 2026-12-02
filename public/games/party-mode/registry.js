@@ -2,8 +2,10 @@
 // (The contract test in tests/party-mode.test.mjs then checks it automatically.)
 export const MINI_IDS = [
   'bumper-blobs', 'paint-rush', 'quick-draw', 'hot-potato', 'beat-tap', // action and reflex
+  'air-hockey', 'juicy-slash', 'bowling', // the old arcade games, party-sized (a finger on the phone is the mallet, the blade, the throw)
   'odd-one-out', 'sketch-bluff', 'quiz-rush', // secret-phone games (no 3D needed)
   'kitchen-panic', // co-op
+  'mirror-match', 'party-workout', // camera rounds (optional: they need the laptop's webcam, so the lobby has a switch for them)
 ];
 
 // Load every mini-game module (a broken one is skipped and reported, so one bad game never blocks the evening)

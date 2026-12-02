@@ -7,6 +7,7 @@ import { createSession, TIMES, clampRounds } from '../public/games/party-mode/se
 import { checkGame, checkResult, simulate, latestView } from '../public/games/party-mode/contract.js';
 import { loadMinis, MINI_IDS } from '../public/games/party-mode/registry.js';
 import { seeded } from '../public/games/party-mode/minis/util.js';
+import { makeBot } from '../public/games/party-mode/bots.js';
 import { buildQuestions, QUESTIONS } from '../public/games/party-mode/questions.js';
 
 const P = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1, name: `P${i + 1}`, color: ['#2F80ED', '#EB5757', '#27AE60', '#D99A00'][i % 4], emoji: '🙂' }));
@@ -155,21 +156,12 @@ test('quiz questions: every built-in has one right answer first, four answers, n
 });
 
 // ---------- every mini-game against the contract ----------
-// A generic pretend phone: it looks at what its screen shows and does the obvious thing.
+// The pretend phones are public/games/party-mode/bots.js (also used by the demo mode). Ops (vote) are for the TV app, not the games, so skip those here.
 function bot(rng) {
-  const seen = {};
+  const bots = new Map();
   return (id, t, views) => {
-    const v = latestView(views, id);
-    if (!v) return [];
-    const key = `${id}:${JSON.stringify(v)}`;
-    const once = seen[key] ? null : (seen[key] = true);
-    if (v.kind === 'stick' || v.kind === 'tilt') return Math.floor(t * 4) % 1 === 0 && Math.round(t * 20) % 6 === 0 ? [{ t: 'move', x: rng() * 2 - 1, y: rng() * 2 - 1 }, ...(v.action && rng() < 0.5 ? [{ t: 'act' }] : [])] : [];
-    if (v.kind === 'text') return once && !v.done ? [{ t: 'text', text: `word${id}` }] : [];
-    if (v.kind === 'buttons') { const opts = v.options.filter((o) => !o.disabled); return once && !v.done && opts.length ? [{ t: 'pick', id: opts[Math.floor(rng() * opts.length)].id }] : []; }
-    if (v.kind === 'draw') return once ? [{ t: 'stroke', c: '#2A2437', pts: [[0.1, 0.1], [0.5, 0.5], [0.9, 0.2]] }, { t: 'done' }] : [];
-    if (v.kind === 'reflex') return once && v.phase === 'draw' ? [{ t: 'fire', ms: 150 + id * 40 }] : [];
-    if (v.kind === 'potato') return v.holder === id && v.phase === 'play' && Math.round(t * 20) % 8 === 0 ? [{ t: 'throw' }] : [];
-    return [];
+    if (!bots.has(id)) bots.set(id, makeBot(id, rng));
+    return bots.get(id)(latestView(views, id), t).filter((m) => m.t);
   };
 }
 
@@ -186,6 +178,7 @@ for (const id of MINI_IDS) {
     const mod = minis[id];
     assert.deepEqual(checkGame(mod), []);
     assert.equal(mod.meta.id, id);
+    if (mod.meta.needsBrowser) { assert.equal(mod.meta.optional, true, 'a camera round is always optional'); return; } // (it runs the old game on the TV page: covered by the browser tests)
     for (const n of [mod.meta.minPlayers, Math.min(mod.meta.maxPlayers, 4)].filter((x, i, a) => a.indexOf(x) === i)) {
       const players = P(n);
       const rng = seeded(100 + n);

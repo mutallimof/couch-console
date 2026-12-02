@@ -473,3 +473,5 @@ img.qr-img:not([src]) { visibility: hidden; }
 .guest-qr.loading img { visibility: hidden; }
 .guest-qr small { display: block; font-weight: 700; color: var(--c-muted); }
 .photos .photo-grid { padding-bottom: 120px; } /* (room for the QR badge) */
+.tm-presets { display: flex; justify-content: center; gap: var(--sp-3); margin-top: var(--sp-4); }
+.tm-preset { font-size: 1.75rem; cursor: pointer; }

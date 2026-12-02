@@ -7,7 +7,7 @@
 
 const HERO = 'party-mode';                        // the huge card ("Play"); without it, Race is the big card
 const DOORS = ['turbo-karts', 'folder:party'];    // the two big doors
-const LABELS = { 'party-mode': 'Play', 'turbo-karts': 'Race', 'folder:party': 'Party', 'photo-booth': 'Booth' }; // what the home cards say (the game keeps its own title)
+const LABELS = { 'party-mode': 'Play', 'turbo-karts': 'Race', 'folder:party': 'Party', 'photo-booth': 'Booth', timer: 'Timer' }; // what the home cards say (the game keeps its own title)
 const DOCK = ['photos', 'music', 'present', 'photo-booth', 'news', 'weather', 'timer', 'video', 'settings']; // the small dock, in this order
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gsap = null; // loaded on the side: the menu must work even if the animation library doesn't

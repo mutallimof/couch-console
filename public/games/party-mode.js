@@ -8,14 +8,14 @@ import { createSynth } from '../shared/synth.js';
 import { esc } from './party-mode/minis/util.js';
 
 const ICON = `<svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true" fill="#fff"><path d="M24 5l4.2 9.4 10.2 1.1-7.6 6.9 2.2 10-9-5.2-9 5.2 2.2-10-7.6-6.9 10.2-1.1z"/><circle cx="10" cy="36" r="4.5"/><circle cx="24" cy="38" r="4.5"/><circle cx="38" cy="36" r="4.5"/></svg>`;
-const NIGHT_KEY = 'couch.partyRounds';
+const NIGHT_KEY = 'couch.partyRounds', CAMERA_KEY = 'couch.partyCamera';
 // Link options for demos and tests: ?pmspeed=4 runs the evening 4x faster, ?pmgames=quiz-rush,paint-rush plays only those games
 const Q = new URLSearchParams(location.search);
 const SPEED = Math.max(1, Math.min(10, Number(Q.get('pmspeed')) || 1));
 const ONLY = (Q.get('pmgames') || '').split(',').map((x) => x.trim()).filter(Boolean);
 
 let api, root, sess, minis = {}, metas = [], mini = null, raf = 0, last = 0, alive = false, paused = false, rounds = MIN_ROUNDS;
-let music = null, screenKey = '', views = new Map(), repeat = 0, extra = { questions: [] }, quitAt = 0, loadError = '';
+let music = null, screenKey = '', views = new Map(), repeat = 0, extra = { questions: [] }, quitAt = 0, loadError = '', cameraRounds = false;
 
 const roster = () => api.players.map((p) => ({ id: p.playerId, color: p.color, name: party.personOfPlayer(p.playerId)?.name || `Player ${p.playerId}`, emoji: party.personOfPlayer(p.playerId)?.emoji || '' }));
 const byId = (id) => roster().find((p) => p.id === id) || sess?.players.find((p) => p.id === id);
@@ -30,7 +30,7 @@ function send(to, pm) {
 
 function phoneViewFor(id) {
   const st = sess.state;
-  if (st.phase === 'lobby') return { kind: 'lobby', host: id === Math.min(...roster().map((p) => p.id)), ready: roster().length >= 2, rounds };
+  if (st.phase === 'lobby') return { kind: 'lobby', host: id === Math.min(...roster().map((p) => p.id)), ready: roster().length >= 2, rounds, camera: cameraRounds };
   if (st.phase === 'vote') return { kind: 'vote', options: st.candidates.map((g) => ({ id: g.id, title: g.title, how: g.how })), voted: st.votes[id] || null, seconds: Math.ceil(st.timer) };
   if (st.phase === 'intro') return { kind: 'card', title: st.current.title, text: st.current.how };
   if (st.phase === 'points') {
@@ -59,9 +59,10 @@ function drawLobby() {
     <p class="pm-lede">${rounds} short games. Vote for each one. Most points wins!</p>
     <div class="pm-pawns">${ps.map(pawn).join('') || '<em>Scan the QR code to join</em>'}</div>
     <p class="pm-rounds"><kbd>◀</kbd> <b>${rounds} games</b> <kbd>▶</kbd></p>
+    <p class="pm-camera"><button type="button" class="ui-chip ${cameraRounds ? 'on' : ''}" data-camera style="--player:var(--c-accent)">📷 Camera rounds: ${cameraRounds ? 'On' : 'Off'}</button> <kbd>▲▼</kbd></p>
     <p class="pm-wait">${need ? 'Needs 2 players: join with your phones' : 'Ready when you are!'}</p>
     <div class="ui-cta"><button type="button" class="ui-btn primary ${need ? 'disabled' : ''}" data-key="A">Start the night</button><button type="button" class="ui-btn ghost" data-key="B">‹ Back</button></div>
-    ${loadError ? `<p class="pm-error">${esc(loadError)}</p>` : ''}</div>`, `lobby:${ps.map((p) => p.id + p.name).join()}:${rounds}:${need}`);
+    ${loadError ? `<p class="pm-error">${esc(loadError)}</p>` : ''}</div>`, `lobby:${ps.map((p) => p.id + p.name).join()}:${rounds}:${need}:${cameraRounds}`);
 }
 
 function drawVote() {
@@ -119,7 +120,7 @@ function startMini() {
   screenKey = 'play';
   root.querySelector('.pm-screen').innerHTML = '<div class="pm-game"></div>';
   root.classList.add('playing');
-  const host = { root: root.querySelector('.pm-game'), send, sound: api.sound, rng: Math.random, clock: api.clock, music, extra };
+  const host = { root: root.querySelector('.pm-game'), send, sound: api.sound, rng: Math.random, clock: api.clock, music, extra, api };
   api.sound.play('start');
   mini.init(roster(), host);
 }
@@ -167,7 +168,7 @@ function frame(ts) {
 
 function newSession() {
   const ps = roster();
-  sess = createSession({ players: ps, games: metas, rounds });
+  sess = createSession({ players: ps, games: metas.filter((m) => !m.optional || cameraRounds), rounds });
   screenKey = '';
   pushSessionViews();
 }
@@ -186,6 +187,7 @@ function onParty(m) {
   if (m.op === 'in') { if (mini && sess.state.phase === 'play') mini.onInput(id, m.msg || {}); return; }
   if (m.op === 'start' && sess.state.phase === 'lobby' && id === Math.min(...roster().map((p) => p.id))) startNight();
   else if (m.op === 'rounds' && sess.state.phase === 'lobby' && id === Math.min(...roster().map((p) => p.id))) setRounds(rounds + (m.d > 0 ? 1 : -1));
+  else if (m.op === 'camera' && sess.state.phase === 'lobby' && id === Math.min(...roster().map((p) => p.id))) setCamera(!cameraRounds);
   else if (m.op === 'vote') { if (sess.vote(id, m.game)) { handleEvents(sess.drain()); screenKey = ''; pushSessionViews(); } }
   else if (m.op === 'skip') { if (sess.state.phase === 'points' || sess.state.phase === 'intro') { sess.skip(); handleEvents(sess.drain()); } }
   else if (m.op === 'again' && sess.state.phase === 'final') playAgain();
@@ -194,6 +196,11 @@ function onParty(m) {
 function setRounds(n) {
   rounds = clampRounds(n);
   try { localStorage.setItem(NIGHT_KEY, String(rounds)); } catch { /* ignore */ }
+  newSession();
+}
+function setCamera(on) {
+  cameraRounds = !!on;
+  try { localStorage.setItem(CAMERA_KEY, cameraRounds ? '1' : '0'); } catch { /* ignore */ }
   newSession();
 }
 function playAgain() { sess.restart(); sess.setPlayers(roster()); handleEvents(sess.drain()); pushSessionViews(); screenKey = ''; }
@@ -211,6 +218,7 @@ function onButton(b) {
     if (b.button === 'A') startNight();
     else if (b.button === 'LEFT') setRounds(rounds - 1);
     else if (b.button === 'RIGHT') setRounds(rounds + 1);
+    else if (b.button === 'UP' || b.button === 'DOWN') setCamera(!cameraRounds);
   } else if (phase === 'vote') {
     const i = { LEFT: 0, UP: 0, DOWN: 1, RIGHT: 2 }[b.button];
     const g = sess.state.candidates[i];
@@ -226,7 +234,7 @@ export default {
   id: 'party-mode', title: 'Play', color: '#F2701F', icon: ICON, minPlayers: 1, maxPlayers: 4,
   mount(container, gameApi) {
     api = gameApi; alive = true; paused = false; screenKey = ''; views = new Map(); mini = null; loadError = '';
-    try { rounds = clampRounds(Number(localStorage.getItem(NIGHT_KEY)) || MIN_ROUNDS); } catch { rounds = MIN_ROUNDS; }
+    try { rounds = clampRounds(Number(localStorage.getItem(NIGHT_KEY)) || MIN_ROUNDS); cameraRounds = localStorage.getItem(CAMERA_KEY) === '1'; } catch { rounds = MIN_ROUNDS; cameraRounds = false; }
     root = document.createElement('div');
     root.className = 'pm';
     root.innerHTML = '<div class="pm-screen"></div>';
@@ -237,6 +245,7 @@ export default {
     api.onButton(onButton);
     // click / pointer support for the on-screen buttons and the vote cards
     root.addEventListener('click', (ev) => {
+      if (ev.target.closest('[data-camera]') && sess.state.phase === 'lobby') return setCamera(!cameraRounds);
       const key = ev.target.closest('[data-key]')?.dataset.key;
       if (key) return onButton({ state: 'down', button: key });
       const v = ev.target.closest('[data-vote]');
