@@ -4,13 +4,16 @@
 @keyframes tile-fade { from { opacity: 0; } }
 html, body { font-family: var(--font); }
 
-.menu { position: relative; height: 100%; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-7) var(--sp-4); overflow: hidden; isolation: isolate; }
-/* A very slow drifting glow behind everything (transform only: it costs almost nothing) */
-.menu::before, .menu::after { content: ''; position: absolute; z-index: -1; width: 62rem; height: 62rem; border-radius: 50%; filter: blur(2px); opacity: 0.55; pointer-events: none; will-change: transform; }
-.menu::before { left: -18rem; top: -26rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--c-accent) 16%, transparent), transparent); animation: glow-a 46s ease-in-out infinite alternate; }
-.menu::after { right: -22rem; bottom: -30rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--c-focus) 16%, transparent), transparent); animation: glow-b 58s ease-in-out infinite alternate; }
-@keyframes glow-a { to { transform: translate(34rem, 14rem) scale(1.15); } }
-@keyframes glow-b { to { transform: translate(-30rem, -16rem) scale(1.1); } }
+/* The toy table: a warm wall, a wooden tabletop and a stitched felt mat under the cards, all drawn by code (CSS gradients and an SVG noise grain, nothing downloaded) */
+.menu { position: relative; height: 100%; display: flex; flex-direction: column; gap: var(--sp-2); padding: 5vh 5vw; overflow: hidden; isolation: isolate;
+  background:
+    linear-gradient(180deg, transparent 0 58%, color-mix(in srgb, var(--toy-wood) 38%, var(--c-bg)) 58% 100%),
+    linear-gradient(170deg, var(--c-bg), var(--c-bg-2)); }
+/* wood grain on the tabletop (thin stripes, very low contrast) and a soft warm lamp glow from above */
+.menu::before { content: ''; position: absolute; z-index: -1; inset: 58% 0 0; pointer-events: none; opacity: 0.5;
+  background: repeating-linear-gradient(90deg, transparent 0 7rem, color-mix(in srgb, var(--toy-wood) 35%, transparent) 7rem calc(7rem + 2px)), repeating-linear-gradient(0deg, transparent 0 0.9rem, rgba(90, 60, 30, 0.07) 0.9rem 1rem); }
+.menu::after { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: radial-gradient(60rem 28rem at 50% -8%, color-mix(in srgb, var(--c-accent) 14%, transparent), transparent 70%), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(60, 35, 15, 0.16)); }
 
 .home-top { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-1) var(--sp-3); }
 .brand { display: inline-flex; align-items: center; gap: var(--sp-3); color: var(--c-text); font: 600 1.5rem var(--display); letter-spacing: -0.01em; }
@@ -20,11 +23,16 @@ html, body { font-family: var(--font); }
 
 .home { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
 .crumb { margin: 0 0 0 var(--sp-3); font: 600 var(--fs-h1) / 1 var(--display); }
-/* ONE grid: the hero takes two columns and two rows on the left, the rest fills the right */
-.tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); padding: var(--sp-6); overflow: hidden auto; }
-.tiles .hero { grid-column: span 2; grid-row: span 2; }
+/* ONE grid, 9 columns: row 1 = the Play card (5) and the Race and Party doors (2 each); row 2 = the small dock, one column per app */
+.tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) 11rem; grid-auto-rows: 11rem; gap: var(--sp-5); padding: var(--sp-5); overflow: hidden auto; }
+.tiles .hero { grid-column: span 5; }
+.tiles .door { grid-column: span 2; }
+.tiles .hero .name, .tiles .door .name { font-size: 2.75rem; }
+.tiles .dock-tile { padding: var(--sp-2); }
+.tiles .dock-tile .name { font-size: 1.75rem; } /* (28 px on a 1080p TV: the smallest text on a TV screen) */
 .tiles.in-folder .hero { grid-column: auto; grid-row: auto; }
 .tiles.in-folder { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: 17rem; align-content: start; }
+.tiles.in-folder .tile .name { font-size: 1.75rem; }
 .tile { min-height: 0; }
 .hero .name { font-size: var(--fs-title); }
 
@@ -37,7 +45,7 @@ html, body { font-family: var(--font); }
 .plate .live-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity var(--dur-3) var(--ease-out); }
 .plate.live-on .live-canvas { opacity: 1; }
 .plate.live-on > img { opacity: 0; transition: opacity var(--dur-3) var(--ease-out); animation: none; }
-@media (prefers-reduced-motion: reduce) { .menu::before, .menu::after, .ui-tile.focused .plate img, .ui-tile.focused .plate::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-tile.focused .plate img, .ui-tile.focused .plate::after { animation: none; } }
 
 /* The dock: clock · what is focused · players · QR */
 .dock { display: flex; align-items: center; gap: var(--sp-6); padding: var(--sp-3) var(--sp-5); border-radius: var(--r-lg); background: color-mix(in srgb, var(--c-surface) 88%, transparent); box-shadow: var(--sh-1); }
@@ -49,7 +57,13 @@ html, body { font-family: var(--font); }
 .dock-focus span { color: var(--c-muted); font: 700 1.125rem var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sound-hint { padding: 0.2em 0.9em; border-radius: var(--r-pill); background: var(--c-warn-bg); color: var(--c-warn); font-weight: 700; font-size: 1.125rem; }
 .status-right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-5); }
-.bar-players { display: flex; gap: var(--sp-2); }
+.bar-players { display: flex; gap: var(--sp-3); }
+/* A pawn: a round head on a cone, in the player's colour, with the name beside it */
+.pawn { gap: var(--sp-2); padding: 0.15em 0.9em 0.15em 0.5em; font-size: 1.5rem; }
+.pawn .pawn-body { width: 1.1em; height: 1.5em; flex: none; background: radial-gradient(circle at 50% 24%, var(--player) 0 0.28em, transparent 0.3em), linear-gradient(var(--player), var(--player)) 50% 100% / 100% 0.85em no-repeat; clip-path: polygon(50% 0, 78% 22%, 78% 46%, 100% 100%, 0 100%, 22% 46%, 22% 22%); }
+.pawn.off .pawn-body { opacity: 0.35; filter: grayscale(1); }
+.pawn.on b { font: 600 1.5rem var(--display); max-width: 9ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pawn.off b { font: 600 1.25rem var(--display); }
 .mini-join { display: flex; align-items: center; gap: var(--sp-3); color: var(--c-muted); font: 700 1rem / 1.25 var(--font); }
 .mini-join img { width: 3.6rem; height: 3.6rem; padding: 3px; border-radius: var(--r-sm); background: #fff; image-rendering: pixelated; }
 .mini-join b { color: var(--c-text); font: 600 1.375rem var(--display); letter-spacing: 0.1em; }

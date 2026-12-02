@@ -76,18 +76,18 @@ test('welcome card, player and guest tabs, joined notes, folders', { skip: !pw &
     assert.equal(await ben.textContent('#badge'), 'P2');
     assert.ok((await tabs(ben)).includes('remote'));
 
-    // The TV's home: the D-pad on phone 1 walks to the Arcade tile, A opens it as its own screen, B comes back
+    // The TV's home: the D-pad on phone 1 walks to the Party tile, A opens it as its own screen, B comes back
     await tv.waitForSelector('.tile:not(.empty)');
     const titles = () => tv.$$eval('.menu [data-focus]  .name', (t) => t.map((x) => x.textContent));
-    assert.ok((await titles()).includes('Arcade') && (await titles()).includes('Turbo Karts'));
+    assert.ok((await titles()).includes('Party') && (await titles()).includes('Race'));
     await ana.tap('#start-btn');
     const press = (btn) => ana.evaluate((b) => { const el = document.querySelector(`#controller [data-button="${b}"]`); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); }, btn).then(() => tv.waitForTimeout(350));
-    await focusOn(tv, press, 'folder:arcade');
+    await focusOn(tv, press, 'folder:party');
     await press('A');
-    assert.equal(await tv.textContent('#crumb'), 'Arcade', 'A on a folder opens it as its own screen');
-    assert.ok((await titles()).includes('Bowling') && !(await titles()).includes('Turbo Karts'), 'only the folder\'s games show');
+    assert.equal(await tv.textContent('#crumb'), 'Party', 'A on a folder opens it as its own screen');
+    assert.ok((await titles()).includes('Bowling') && !(await titles()).includes('Race'), 'only the folder\'s games show');
     await press('B');
-    assert.ok((await titles()).includes('Turbo Karts') && (await tv.isHidden('#crumb')), 'B goes back to the home grid');
+    assert.ok((await titles()).includes('Race') && (await tv.isHidden('#crumb')), 'B goes back to the home grid');
     assert.deepEqual(errors, [], 'no page errors');
   } finally {
     await browser.close();

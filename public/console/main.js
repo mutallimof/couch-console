@@ -16,7 +16,7 @@ import { sound } from './sound.js';
 import { playBoot } from './boot.js';
 import { loadApps } from './apps.js';
 import { createClock } from '../shared/clock.js';
-import { applyTheme, normalizeChoice, resolveTheme, systemPrefersDark } from '../shared/theme.js';
+import { applyTheme, normalizeChoice, resolveTheme } from '../shared/theme.js';
 
 const $ = (id) => document.getElementById(id);
 // (The TV's debug readout is never turned on by the link: only by F3 or Settings on the TV itself, see below.)
@@ -56,17 +56,16 @@ let phoneSounds = true;
 try { phoneSounds = localStorage.getItem('couch.phoneSounds') !== '0'; } catch { /* ignore */ }
 const sendSettings = () => socket.emit(EV.FEEDBACK_SETTINGS, { phoneSounds, theme: resolvedTheme });
 
-// Theme: Light / Dark / Auto (follows the laptop), remembered in this browser ("per console").
-// ?theme=light|dark|auto forces a choice for this visit. The phones get the resolved value.
-let themeChoice = 'auto';
+// Theme: Toybox Day or Movie Night (the same look, dimmed), remembered in this browser ("per console").
+// ?theme=light|dark forces a choice for this visit. The phones get the resolved value.
+let themeChoice = 'light';
 try { themeChoice = normalizeChoice(new URLSearchParams(location.search).get('theme') || localStorage.getItem('couch.theme')); } catch { /* ignore */ }
 let resolvedTheme = 'light';
 function refreshTheme() {
-  const next = applyTheme(resolveTheme(themeChoice, systemPrefersDark()));
+  const next = applyTheme(resolveTheme(themeChoice));
   resolvedTheme = next;
   if (socket.connected) sendSettings();
 }
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => themeChoice === 'auto' && refreshTheme());
 refreshTheme();
 
 const prefs = {
@@ -213,8 +212,11 @@ function renderSlots() {
       <div class="slot-state">${s.connected ? 'Connected' : 'Waiting…'}</div>
     </div>`).join('');
   $('slots').innerHTML = html;
-  $('bar-players').innerHTML = players.slots().map((s) => `
-    <span class="ui-chip ${s.connected ? 'on' : 'off'}" style="--player:${s.color}">P${s.playerId}</span>`).join('');
+  // Coloured pawns with names (an empty seat is an outlined pawn)
+  $('bar-players').innerHTML = players.slots().map((s) => {
+    const who = s.connected ? party.personOfPlayer(s.playerId)?.name : '';
+    return `<span class="ui-chip pawn ${s.connected ? 'on' : 'off'}" style="--player:${s.color}"><i class="pawn-body"></i><b>${who ? who.replace(/[<>&"]/g, '') : `P${s.playerId}`}</b></span>`;
+  }).join('');
 }
 
 players.onChange(() => {
@@ -265,7 +267,7 @@ function openApp(app) {
   current = { app, handlers: { button: new Set(), pointer: new Set(), swing: new Set(), wheel: new Set(), text: new Set(), booth: new Set(), party: new Set() }, allowed: new Set(), missing: new Set(), mounted: false };
   stage.style.setProperty('--tile', app.color);
   // Games (not the hubs and channels) pause the party music, unless Settings -> Party says otherwise
-  musicPlayer.setGameActive(!['music', 'photos', 'present', 'settings'].includes(app.id) && app.folder !== 'channels');
+  musicPlayer.setGameActive(!['music', 'photos', 'present', 'settings', 'news', 'weather', 'timer', 'video'].includes(app.id));
   queueMicrotask(() => slides.refresh()); // (a running game covers the slides)
   menu.press();
   homeLive.stop(); // (free the little 3D scene while a game runs)

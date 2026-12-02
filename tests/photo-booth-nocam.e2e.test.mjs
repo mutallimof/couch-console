@@ -46,9 +46,7 @@ test('photo booth without a camera: a clear message, no shutter, no crash, B lea
     }, b).then(() => tv.waitForTimeout(350));
 
     await tv.waitForSelector('.menu .tile');
-    await focusOn(tv, press, 'folder:camera');
-    await press('A');
-    await tv.waitForSelector('.menu [data-focus="camera:photo-booth"]');
+    await focusOn(tv, press, 'photo-booth');
     await press('A');
     await tv.waitForSelector('.booth');
     await tv.waitForSelector('.booth-msg:not([hidden])', { timeout: 10000 });

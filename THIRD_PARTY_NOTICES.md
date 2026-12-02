@@ -40,8 +40,6 @@ still in the project (unused files were removed in the final cleanup).
     multisampled half-float effect chain) and `turbo-karts.js` (fill light, tight follow-shadow)
   - `public/games/juicy-slash.js`, `juicy-slash-rules.js`, `tests/juicy-slash.test.mjs`
     (from `games/fruit-ninja/game.js`, `logic.js`, `logic.test.mjs` and `core/trail.js`)
-  - `public/games/alien-strike.js`, `alien-strike-rules.js`, `tests/alien-strike.test.mjs`
-    (from `games/alien-attack/game.js`, `logic.js`, `logic.test.mjs`)
   - `public/games/ow-audio.js` (from `core/audio.js`, the synthesized sound effects engine)
   - `public/games/turbo-karts/ow-kart/` and `turbo-karts.js` (Turbo Karts): `rules.js`, `frame.js`,
     `contact.js` and `track-model.js` follow `games/mario-kart/logic.js`, `visual-frame.js`,

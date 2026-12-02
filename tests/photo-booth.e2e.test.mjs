@@ -44,11 +44,9 @@ test('photo booth: camera on, a phone takes the photo, it reaches the album, the
       el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
     }, b).then(() => tv.waitForTimeout(350));
 
-    // The Camera folder is on the home screen and holds Photo Booth
+    // Photo Booth is in the home dock
     await tv.waitForSelector('.menu .tile');
-    await focusOn(tv, press, 'folder:camera');
-    await press('A');
-    await tv.waitForSelector('.menu [data-focus="camera:photo-booth"]');
+    await focusOn(tv, press, 'photo-booth');
     await press('A');
     await tv.waitForSelector('.booth .booth-cam:not([hidden])', { timeout: 20000 }); // "Camera is on"
     assert.match(await tv.textContent('.booth-priv'), /stay on this laptop/);

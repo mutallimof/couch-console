@@ -335,10 +335,6 @@ body.kart-mode .tabs, body.kart-mode .panes { display: none; }
 .pg-dots, .pg-colors { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
 .pg-dots .dot { width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 0; background: var(--c-surface-3); } .pg-dots .dot.hit { background: var(--c-ok); }
 .pg-colors .c { width: 4.5rem; height: 4.5rem; border-radius: var(--r-md); border: 0; background: #4D83FF; } .pg-colors .c:nth-child(2) { background: #2FBF71; } .pg-colors .c:nth-child(3) { background: #F2C94C; } .pg-colors .c:nth-child(4) { background: #8B5CF6; } .pg-colors .c.red { background: #E03131 !important; }
-.pg-egg { position: relative; width: 11rem; height: 11rem; --tilt: 0; --w: 0; }
-.pg-egg::before { content: ""; position: absolute; left: 0; right: 0; bottom: 1.2rem; height: 1.2rem; border-radius: var(--r-pill); background: var(--c-surface-3); transform: rotate(calc(var(--tilt) * 14deg)); }
-.pg-egg i { position: absolute; left: 50%; bottom: 2.2rem; width: 4.5rem; height: 5.8rem; margin-left: -2.25rem; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #FFF4E0; box-shadow: inset -0.5rem -0.6rem 0 rgba(0, 0, 0, 0.08), var(--sh-1); transform: translateX(calc(var(--tilt) * 2rem)) rotate(calc(var(--tilt) * 24deg)); transition: transform 80ms linear; }
-.pg-egg.dropped i { background: #F2C94C; border-radius: 50% 50% 50% 50% / 25% 25% 75% 75%; height: 2.6rem; width: 5.5rem; margin-left: -2.75rem; bottom: 0.4rem; transform: none; }
 
 /* Zoom keys for the TV's viewer (photo or slide open on the TV) */
 .viewer-bar { flex: none; align-self: center; display: flex; gap: var(--sp-2); padding: var(--sp-1) var(--sp-2); margin-bottom: var(--sp-2); border-radius: var(--r-pill); background: var(--c-surface); box-shadow: var(--sh-1); }
@@ -363,3 +359,24 @@ body.kart-mode .tabs, body.kart-mode .panes { display: none; }
 .g-big { min-height: 4.5rem; font-size: 1.5rem; }
 .g-big:disabled { opacity: 0.5; }
 .guest-page .panel-scroll { justify-content: safe center; } .guest-page .panel-scroll > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+
+/* ---------- Party Mode on the phone (phone/pm-pad.js): one shell that becomes each mini-game's controller ---------- */
+.pm-options { width: 100%; display: grid; gap: var(--sp-3); } .pm-options.grid { grid-template-columns: 1fr 1fr; }
+.pm-opt { display: grid; gap: 0.15rem; padding: var(--sp-4); border: 0; border-radius: var(--r-md); background: var(--c-surface); box-shadow: var(--sh-1), inset 0 0 0 0.2rem var(--player, var(--c-line)); text-align: left; font: 600 1.25rem var(--display); color: var(--c-text); touch-action: manipulation; }
+.pm-opt small { font: 700 0.9rem var(--font); color: var(--c-muted); } .pm-opt.on { background: var(--c-accent); color: var(--c-on-accent); } .pm-opt:disabled { opacity: 0.45; } .pm-opt:active { transform: scale(0.97); }
+.pm-secret { font-size: 2.5rem; padding: var(--sp-4) var(--sp-5); border-radius: var(--r-md); background: var(--c-surface); box-shadow: inset 0 0 0 0.2rem var(--c-accent); word-break: break-word; }
+.pm-pad { width: 100%; flex: 1; min-height: 14rem; display: flex; align-items: center; justify-content: space-around; gap: var(--sp-4); touch-action: none; }
+.pm-stick { flex: 1; display: grid; place-items: center; min-height: 14rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pm-base { position: relative; width: 11rem; height: 11rem; border-radius: 50%; background: var(--c-surface-2); box-shadow: inset 0 0 0 0.35rem var(--c-line); display: grid; place-items: center; }
+.pm-knob { width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--c-accent); box-shadow: var(--sh-2); }
+.pm-act { width: 8rem; height: 8rem; border: 0; border-radius: 50%; background: var(--c-accent); color: var(--c-on-accent); font: 700 1.25rem var(--display); box-shadow: var(--sh-2); touch-action: none; } .pm-act:active { transform: scale(0.94); }
+.pm-hint { margin: 0; color: var(--c-muted); font: 700 1rem var(--font); text-align: center; }
+.pm-tilt { display: grid; gap: var(--sp-4); justify-items: center; width: 100%; }
+.pm-bubble { position: relative; width: 12rem; height: 12rem; border-radius: 50%; background: var(--c-surface-2); box-shadow: inset 0 0 0 0.35rem var(--c-line); display: grid; place-items: center; } .pm-bubble i { width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--c-accent); }
+.pm-bigtap { width: 100%; flex: 1; min-height: 16rem; border: 0; border-radius: var(--r-lg); background: var(--c-accent); color: var(--c-on-accent); font: 700 4rem var(--display); box-shadow: var(--sh-3); touch-action: manipulation; transition: transform 80ms; } .pm-bigtap.hit, .pm-bigtap:active { transform: scale(0.96); }
+.pm-canvas-phone { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r-md); background: #fff; box-shadow: var(--sh-2); touch-action: none; }
+.pm-prompt { margin: 0; font: 600 1.5rem var(--display); text-align: center; } .pm-colors { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; justify-content: center; }
+.pm-col { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 0.2rem solid transparent; } .pm-col.on { border-color: var(--c-accent); box-shadow: 0 0 0 0.15rem var(--c-bg); }
+.pm-colors .pm-done { width: auto; min-width: 7rem; margin-left: var(--sp-3); }
+.pm-rounds { display: flex; align-items: center; gap: var(--sp-4); font: 600 1.25rem var(--display); } .pm-rounds .join-btn { width: 3.5rem !important; }
+.pg-big.good { color: var(--c-ok); } .pg-big.bad { color: var(--c-danger); }

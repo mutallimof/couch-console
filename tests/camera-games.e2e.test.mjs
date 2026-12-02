@@ -9,10 +9,10 @@ const PORT = 5600 + Math.floor(Math.random() * 90);
 
 async function openGame(tv, id) {
   const click = async (sel) => { const p = await tv.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel); await tv.mouse.move(p.x - 5, p.y - 5); await tv.mouse.move(p.x, p.y, { steps: 3 }); await tv.mouse.click(p.x, p.y); await tv.waitForTimeout(700); };
-  await tv.waitForFunction(() => document.querySelector('.menu [data-focus="folder:camera"]') || document.querySelector('.menu [data-focus^="camera:"]'));
-  if (!(await tv.$('.menu [data-focus^="camera:"]'))) await click('.menu [data-focus="folder:camera"]'); // (after leaving a game the folder is still open)
-  await tv.waitForSelector(`.menu [data-focus="camera:${id}"]`);
-  await click(`.menu [data-focus="camera:${id}"]`);
+  await tv.waitForFunction(() => document.querySelector('.menu [data-focus="folder:party"]') || document.querySelector('.menu [data-focus^="party:"]'));
+  if (!(await tv.$('.menu [data-focus^="party:"]'))) await click('.menu [data-focus="folder:party"]'); // (after leaving a game the folder is still open)
+  await tv.waitForSelector(`.menu [data-focus="party:${id}"]`);
+  await click(`.menu [data-focus="party:${id}"]`);
   await tv.mouse.move(5, 5);
 }
 

@@ -1,13 +1,14 @@
-// Home menu: ONE grid of big tiles: Turbo Karts as the large hero, then the folders that
-// have games (Arcade, Channels...), the hubs (Photos, Music, Present) and Settings. A folder opens as its own
-// screen (B = back). Every item is reachable exactly one way.
+// Home menu (Toybox): ONE huge "Play" card (game night = Party Mode), two big doors (Race = Turbo Karts, Party = every single
+// game, as a folder) and a small dock of apps below. A folder opens as its own screen (B = back). Every item is reachable exactly one way.
 // Everything focusable carries data-focus; the D-pad moves between them by position (spatial navigation),
 // the pointer focuses what it hovers, A opens the focused tile (main.js decides what A does).
-// Games sit in folders: a game's .game.json says `"folder": "arcade"`, folders.json says how the folder looks.
+// Games sit in folders: a game's .game.json says `"folder": "party"`, folders.json says how the folder looks.
 // A folder with no games yet is not shown.
 
-const HERO = 'turbo-karts';                       // the large tile
-const ORDER = ['arcade', 'party', 'camera', 'channels', 'photos', 'music', 'present', 'settings'];
+const HERO = 'party-mode';                        // the huge card ("Play"); without it, Race is the big card
+const DOORS = ['turbo-karts', 'folder:party'];    // the two big doors
+const LABELS = { 'party-mode': 'Play', 'turbo-karts': 'Race', 'folder:party': 'Party', 'photo-booth': 'Booth' }; // what the home cards say (the game keeps its own title)
+const DOCK = ['photos', 'music', 'present', 'photo-booth', 'news', 'weather', 'timer', 'video', 'settings']; // the small dock, in this order
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gsap = null; // loaded on the side: the menu must work even if the animation library doesn't
 import('gsap').then((m) => { gsap = m.gsap; }).catch(() => {});
@@ -27,36 +28,43 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
   const iconOf = (it) => {
     const id = it.isFolder ? `folder-${it.id}` : it.id;
     if (have.has(id)) return `<img src="/assets/icons/${id}.png" alt="" draggable="false">`;
+    if (have.has(`${id}.svg`)) return `<img src="/assets/icons/${id}.svg" alt="" draggable="false">`; // (a drawn icon: an SVG file next to the rendered PNGs)
     return /^(\/|https?:)/.test(it.icon || '') ? `<img src="${it.icon}" alt="">` : it.icon || '';
   };
-  const tile = (it, key, cls = '') => {
+  const tile = (it, key, cls = '', label = '') => {
     const el = document.createElement('div');
     el.className = `tile ui-tile ui-focus ${cls}`;
     el.dataset.focus = key;
     el.dataset.tile = '';
     el._entry = it;
     el.style.setProperty('--tile', it.color);
-    el.innerHTML = `<div class="plate">${iconOf(it)}</div><div class="name">${esc(it.title)}</div>`;
+    el.innerHTML = `<div class="plate">${iconOf(it)}</div><div class="name">${esc(label || it.title)}</div>`;
     return el;
   };
   const folderEntry = (id) => ({ isFolder: true, id, title: folders[id].title, color: folders[id].color, icon: folders[id].icon });
 
-  // The home grid: hero first, then everything else in a fixed order (unknown folders and games after)
+  // The home screen: the big card, the two doors, then the dock (anything unknown goes last)
   function homeEntries() {
-    const items = [];
-    const hero = byId(HERO);
-    if (hero) items.push({ it: hero, cls: 'hero', key: hero.id });
-    const rest = [];
-    for (const id of liveFolders()) rest.push({ it: folderEntry(id), key: `folder:${id}`, rank: ORDER.indexOf(id) < 0 ? 50 : ORDER.indexOf(id) });
-    for (const a of apps) if (a.id !== HERO && !a.folder) rest.push({ it: a, key: a.id, rank: ORDER.indexOf(a.id) < 0 ? 60 : ORDER.indexOf(a.id) });
-    rest.sort((a, b) => a.rank - b.rank);
-    return [...items, ...rest];
+    const out = [];
+    const hero = byId(HERO) || byId('turbo-karts');
+    const entryFor = (key) => (key.startsWith('folder:') ? (liveFolders().includes(key.slice(7)) ? folderEntry(key.slice(7)) : null) : byId(key) || null);
+    if (hero) out.push({ it: hero, cls: 'hero', key: hero.id, label: hero.id === 'turbo-karts' ? LABELS['turbo-karts'] : LABELS[HERO] });
+    for (const key of DOORS) {
+      const it = entryFor(key);
+      if (it && it !== hero) out.push({ it, cls: 'door', key, label: LABELS[key] });
+    }
+    const used = new Set(out.map((o) => o.key));
+    const dock = [];
+    for (const id of liveFolders()) if (!used.has(`folder:${id}`)) dock.push({ it: folderEntry(id), cls: 'dock-tile', key: `folder:${id}`, rank: 40 });
+    for (const a of apps) if (!used.has(a.id) && !a.folder) dock.push({ it: a, cls: 'dock-tile', key: a.id, label: LABELS[a.id], rank: DOCK.indexOf(a.id) < 0 ? 30 : DOCK.indexOf(a.id) });
+    dock.sort((x, y) => x.rank - y.rank);
+    return [...out, ...dock];
   }
 
   function render() {
     grid.classList.toggle('in-folder', !!view);
     const list = view ? inFolder(view).map((a) => ({ it: a, key: a.id })) : homeEntries();
-    grid.replaceChildren(...list.map(({ it, key, cls }) => tile(it, view ? `${view}:${key}` : key, cls || '')));
+    grid.replaceChildren(...list.map(({ it, key, cls, label }) => tile(it, view ? `${view}:${key}` : key, cls || '', label)));
     crumb.hidden = !view;
     crumb.textContent = view ? folders[view].title : '';
     document.querySelector('.menu')?.classList.toggle('in-folder', !!view);

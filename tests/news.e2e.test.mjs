@@ -30,11 +30,9 @@ test('News: stories, tabs, ticker, QR, offline, settings and history', { skip: !
     await tv.goto(`${B}/console.html?noboot=1&fx=off`);
     await tv.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('room-code').textContent));
     await tv.click('#use-mouse');
-    await tv.waitForFunction(() => document.querySelector('.menu [data-focus="folder:channels"]'));
+    await tv.waitForFunction(() => document.querySelector('.menu [data-focus="news"]'));
     const click = async (sel) => { const p = await tv.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel); await tv.mouse.move(p.x - 5, p.y - 5); await tv.mouse.move(p.x, p.y, { steps: 3 }); await tv.mouse.click(p.x, p.y); await tv.waitForTimeout(700); };
-    await click('.menu [data-focus="folder:channels"]');
-    await tv.waitForSelector('.menu [data-focus="channels:news"]');
-    await click('.menu [data-focus="channels:news"]');
+    await click('.menu [data-focus="news"]'); // (News is in the dock on the home screen)
 
     // the first story: headline, summary, source, a QR code for the article, the ticker
     await tv.waitForSelector('.nw-story h2', { timeout: 20000 });

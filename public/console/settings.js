@@ -6,7 +6,7 @@
 import { graphics } from './graphics-prefs.js';
 import { party } from './party.js';
 import { PHOTO_LIMITS_GB } from '../shared/protocol.js';
-import { nextChoice } from '../shared/theme.js';
+import { nextChoice, THEME_NAMES } from '../shared/theme.js';
 import { getNewsPrefs, setNewsPrefs, NEWS_SOURCES } from './news-prefs.js';
 
 const ICON = `<svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
@@ -18,7 +18,7 @@ const ICON = `<svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true"
 const MAIN_ACTIONS = ['theme', 'sens-up', 'mute', 'phone-sounds', 'steady', 'cartoon', 'ao', 'quality', 'debug', 'news', 'party', 'qr'];
 const NEWS_ACTIONS = ['news-lang', ...NEWS_SOURCES.map(([id]) => `news-src:${id}`), 'back'];
 const PARTY_ACTIONS = ['rename', 'new-party', 'approve', 'limit-up', 'music-pause', 'download', 'end-party', 'back'];
-const THEME_LABELS = { light: 'Light', dark: 'Dark', auto: 'Auto' };
+const THEME_LABELS = THEME_NAMES;
 const QUALITY_LABELS = { auto: 'Auto', high: 'High', medium: 'Medium', low: 'Low' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -62,7 +62,7 @@ export function createSettings(prefs) {
           <button class="set-btn ui-btn wide" data-action="party">Open ›</button></div>
         <div class="set-row ui-row ui-focus" data-ui data-row="11"><span class="set-label label">Add a phone</span>
           <button class="set-btn ui-btn wide" data-action="qr">Show QR code</button></div>
-        <p class="set-hint">Theme: Light, Dark or Auto (follows this laptop); the phones follow it too. Steady cursor: turn it On if the cursor wanders or shakes. Picture quality: Auto lowers the effects by itself if Turbo Karts runs slowly; High, Medium or Low keep one level. D-pad to choose · A to press · B to go back</p>`;
+        <p class="set-hint">Theme: Toybox Day or Movie Night (the same look, dimmed); the phones follow it too. Steady cursor: turn it On if the cursor wanders or shakes. Picture quality: Auto lowers the effects by itself if Turbo Karts runs slowly; High, Medium or Low keep one level. D-pad to choose · A to press · B to go back</p>`;
   }
 
   function renderNews() {

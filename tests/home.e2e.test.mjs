@@ -41,27 +41,33 @@ test('home: one grid, hero tile, folders open as screens, nothing is reachable t
     assert.equal(await tv.isVisible('#mini-join'), true);
     assert.equal(await tv.locator('.side, #hero, #who, #phones').count(), 0, 'no sidebar, recently played, Guest chip');
 
-    // One grid, in order, each item once; folders without games are not shown
-    assert.deepEqual(await titles(), ['Turbo Karts', 'Arcade', 'Party Games', 'Camera', 'Channels', 'Photos', 'Music', 'Present', 'Settings']);
+    // One grid, in order, each item once: the huge Play card, the Race and Party doors, then the small dock of apps
+    const all = await titles();
+    assert.deepEqual(all.slice(0, 3), ['Play', 'Race', 'Party']);
+    assert.deepEqual(all.slice(3), ['Photos', 'Music', 'Present', 'Booth', 'News', 'Weather', 'Timer', 'Video', 'Settings']);
     assert.equal(await tv.locator('#tiles .tile.hero').count(), 1);
-    const [hero, small] = await tv.evaluate(() => [...document.querySelectorAll('#tiles .tile')].slice(0, 2).map((t) => t.getBoundingClientRect().width * t.getBoundingClientRect().height));
-    assert.ok(hero > small * 3, 'Turbo Karts is the big tile');
-    assert.equal(await focused(), 'turbo-karts');
+    assert.equal(await tv.locator('#tiles .tile.door').count(), 2);
+    const [hero, door, small] = await tv.evaluate(() => ['.hero', '.door', '.dock-tile'].map((s) => { const r = document.querySelector(`#tiles ${s}`).getBoundingClientRect(); return r.width * r.height; }));
+    assert.ok(hero > door * 1.8 && door > small * 2, 'Play is the biggest card, the doors are big, the dock is small');
+    // the smallest text on the home screen is 28 px at 1080p (the page is 1600x900 here, so 28 * 900/1080 = 23.3 px)
+    const minText = await tv.evaluate(() => Math.min(...[...document.querySelectorAll('#tiles .name')].map((n) => parseFloat(getComputedStyle(n).fontSize))));
+    assert.ok(minText >= 23, `tile names are big enough for a TV: ${minText}px`);
+    assert.equal(await focused(), 'party-mode');
 
     // Keyboard focus by position; exactly one focused tile
     await key('ArrowRight');
-    assert.notEqual(await focused(), 'turbo-karts');
+    assert.notEqual(await focused(), 'party-mode');
     assert.equal(await tv.locator('.menu .focused').count(), 1);
 
     // A folder opens as its own screen; B comes back to the home grid with the folder tile focused
-    for (let i = 0; i < 10 && (await focused()) !== 'folder:arcade'; i++) await key(['ArrowUp', 'ArrowRight', 'ArrowLeft', 'ArrowDown'][i % 2 ? 1 : 0]);
-    assert.equal(await focused(), 'folder:arcade');
+    for (let i = 0; i < 10 && (await focused()) !== 'folder:party'; i++) await key(['ArrowUp', 'ArrowRight', 'ArrowLeft', 'ArrowDown'][i % 2 ? 1 : 0]);
+    assert.equal(await focused(), 'folder:party');
     await key('Enter');
-    assert.equal(await tv.textContent('#crumb'), 'Arcade');
-    assert.ok((await titles()).includes('Bowling') && !(await titles()).includes('Turbo Karts'));
+    assert.equal(await tv.textContent('#crumb'), 'Party');
+    assert.ok((await titles()).includes('Bowling') && !(await titles()).includes('Race'));
     await key('Escape');
     assert.equal(await tv.isHidden('#crumb'), true);
-    assert.equal(await focused(), 'folder:arcade');
+    assert.equal(await focused(), 'folder:party');
 
     assert.deepEqual(errors, []);
   } finally {
