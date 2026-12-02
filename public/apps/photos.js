@@ -1,6 +1,7 @@
 // Photos: the party album on the TV (Phase 44). Everyone's photos, live.
-//   Wall (default): a calm slideshow, one photo at a time; a new photo jumps the queue (a soft chime, 6 s).
-//   Grid: PLUS switches; D-pad or pointer to choose · A = full screen · B = back to the wall
+//   Wall (default): a calm slideshow, one photo at a time; a new photo jumps the queue (a soft chime, 6 s). A = Ken Burns on / off.
+//   Grid: PLUS switches; D-pad or pointer to choose · A = open it in the lightbox · B = back to the wall
+//   Lightbox: ◀ ▶ browse · A = slideshow play / pause · PLUS = Ken Burns on / off · MINUS = hide · B = back to the grid
 //   MINUS = hide the photo for everyone (asks first). With "approve first" on, waiting photos come first: A = show, MINUS = hide.
 // Pictures from the laptop's photos/ folder join the album too.
 import { createFocusGrid } from './focus-grid.js';
@@ -19,6 +20,12 @@ const ICON = `<svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true"
 
 let api, root, photos = [], grid, mode = 'wall', index = 0, timer, frame, unlisten, confirmHide = null;
 let jumpUntil = 0;
+let playing = false;  // the lightbox slideshow
+let kenBurns = true;  // the slow pan-and-zoom on the wall and in the slideshow (remembered)
+const KB_KEY = 'couch.photos.kb';
+const saveKb = () => { try { localStorage.setItem(KB_KEY, kenBurns ? '1' : '0'); } catch { /* ignore */ } };
+const kbClass = (i) => (kenBurns ? ` kb kb-${i % 3}` : '');
+const kbd = (...k) => k.map((x) => `<kbd>${x}</kbd>`).join('');
 let viewer = null, offViewer = null; // the shared viewer showing the current photo (fit, zoom, pan: shared/viewer.js)
 
 // The uploader's face: their avatar, or their emoji if they have none
@@ -60,10 +67,10 @@ function showWall(i = index, fresh = false) {
   index = ((i % list.length) + list.length) % list.length;
   const p = list[index];
   const el = document.createElement('div');
-  el.className = `photo-view wall${fresh ? ' fresh' : ''}`;
+  el.className = `photo-view wall${fresh ? ' fresh' : ''}${kbClass(index)}`;
   openIn(el, p);
   el.insertAdjacentHTML('beforeend', `<div class="photo-by" style="background:${p.byColor || '#5B6577'}">${p.local ? '🖼️' : face(p)} ${esc(p.byName || 'Laptop')}</div>
-    <div class="photo-help">PLUS = all photos · B = menu</div>`);
+    <div class="photo-help">${kbd('+')} All photos ${kbd('A')} Ken Burns: ${kenBurns ? 'on' : 'off'} ${kbd('B')} Menu</div>`);
   root.append(el);
   const next = () => (viewer?.zoomed ? (timer = setTimeout(next, 3000)) : showWall(index + 1)); // (not while someone is looking closely)
   timer = setTimeout(next, (fresh ? NEW_SECONDS : SLIDE_SECONDS) * 1000);
@@ -88,12 +95,14 @@ function showGrid() {
   el.hidden = false;
   const head = root.querySelector('.channel-head');
   head.hidden = false;
-  head.innerHTML = `<h1>Photos</h1><span>${shown().length} photos${queue.length ? ` · <b>${queue.length} waiting for you</b>` : ''} · A = full screen · MINUS = hide · PLUS = wall · B = back</span>`;
+  head.className = 'channel-head app-head';
+  head.innerHTML = `<h1>Photos</h1><div class="app-chips"><span class="chip on">${shown().length} photos</span>${queue.length ? `<span class="chip ph-wait">${queue.length} waiting for you</span>` : ''}</div>
+    <p class="app-hints"><span>${kbd('◀', '▶', '▲', '▼')} Choose</span><span>${kbd('A')} Open</span><span>${kbd('+')} Wall</span><span>${kbd('−')} Hide</span><span>${kbd('B')} Back</span></p>`;
   el.innerHTML = list.map((p, i) => `<div class="photo-tile${p.pending ? ' pending' : ''}" data-index="${i}">
       <img src="${src(p, 'thumb')}" alt="" loading="lazy" data-smart><span class="photo-by sm" style="background:${p.byColor || '#5B6577'}">${p.local ? '🖼️' : face(p)} ${esc(p.byName || 'Laptop')}</span>
       ${p.pending ? '<span class="photo-pending">Waiting: A = show</span>' : ''}</div>`).join('');
   smartCover(el);
-  grid = list.length ? createFocusGrid({ items: [...el.querySelectorAll('.photo-tile')], columns: 5, onChange: () => api.sound.play('hover') }) : null;
+  grid = list.length ? createFocusGrid({ items: [...el.querySelectorAll('.photo-tile')], columns: 4, onChange: () => api.sound.play('hover') }) : null;
   grid?.setIndex(Math.min(index, list.length - 1), true);
   gridList = list;
   if (!list.length) showEmpty();
@@ -102,13 +111,20 @@ let gridList = [];
 
 function showFull(p) {
   mode = 'full';
+  clearTimeout(timer);
   root.querySelector('.photo-view')?.remove();
   const el = document.createElement('div');
-  el.className = 'photo-view';
+  el.className = `photo-view lightbox${kbClass(index)}${playing ? ' playing' : ''}`;
   openIn(el, p);
+  const n = shown().length;
   el.insertAdjacentHTML('beforeend', `<div class="photo-by" style="background:${p.byColor || '#5B6577'}">${p.local ? '🖼️' : face(p)} ${esc(p.byName || 'Laptop')}</div>
-    <div class="photo-help">◀ ▶ browse · MINUS hide · B back</div>`);
+    <div class="photo-count">${index + 1} / ${n}</div>
+    <div class="photo-help">${kbd('◀', '▶')} Browse ${kbd('A')} Slideshow: ${playing ? 'on' : 'off'} ${kbd('+')} Ken Burns: ${kenBurns ? 'on' : 'off'} ${kbd('B')} Back</div>`);
   root.append(el);
+  if (playing && n > 1) {
+    const adv = () => (viewer?.zoomed ? (timer = setTimeout(adv, 3000)) : (index = (index + 1) % shown().length, showFull(shown()[index])));
+    timer = setTimeout(adv, SLIDE_SECONDS * 1000);
+  }
 }
 
 // ---------- Moderation ----------
@@ -140,10 +156,13 @@ function onButton({ playerId, button, state }) {
   }
   if (button !== 'MINUS') confirmHide = null;
   if (button === 'B') {
-    if (mode === 'grid' || mode === 'full') { mode === 'full' ? showGrid() : showWall(); api.sound.play('back'); return; }
+    if (mode === 'grid' || mode === 'full') { if (mode === 'full') { playing = false; showGrid(); } else showWall(); api.sound.play('back'); return; }
     return api.exit();
   }
-  if (button === 'PLUS') { if (mode === 'wall' || mode === 'empty' || mode === 'full') showGrid(); else showWall(); api.sound.play('select'); return; }
+  if (button === 'PLUS' && mode === 'full') { kenBurns = !kenBurns; saveKb(); showFull(shown()[index]); api.sound.play('select'); return; }
+  if (button === 'A' && mode === 'full') { playing = !playing; showFull(shown()[index]); api.sound.play('select'); return; }
+  if (button === 'A' && mode === 'wall') { kenBurns = !kenBurns; saveKb(); showWall(index); api.sound.play('select'); return; }
+  if (button === 'PLUS') { if (mode === 'wall' || mode === 'empty') showGrid(); else showWall(); api.sound.play('select'); return; }
   if (button === 'MINUS') {
     const p = currentPhoto();
     if (!p) return;
@@ -217,12 +236,13 @@ export default {
     root.innerHTML = '<div class="channel-head" hidden></div><p class="photo-note" hidden></p><div class="channel-empty"><p>Loading…</p></div>';
     container.append(root);
     mountGuestQr(root, 'photos', 'Scan to add photos');
-    photos = []; grid = null; mode = 'wall'; index = 0; confirmHide = null;
+    photos = []; grid = null; mode = 'wall'; index = 0; confirmHide = null; playing = false;
+    try { kenBurns = localStorage.getItem(KB_KEY) !== '0'; } catch { kenBurns = true; }
     party.photosOpen = true;
     unlisten = party.onPhoto(onPhoto);
     offViewer = api.viewerHub.add(() => (viewer && viewer.root.isConnected ? viewer : null));
     api.onButton(onButton);
-    api.actions([{ key: 'B', label: '‹ Back' }, { key: 'LEFT', label: '◀' }, { key: 'RIGHT', label: '▶' }, { key: 'PLUS', label: 'Grid / Wall' }, { key: 'MINUS', label: 'Hide' }]); // (on-screen keys, so the pointer can do everything the D-pad can)
+    api.actions([{ key: 'B', label: '‹ Back' }, { key: 'LEFT', label: '◀' }, { key: 'RIGHT', label: '▶' }, { key: 'A', label: 'Open / Slideshow' }, { key: 'PLUS', label: 'Grid / Ken Burns' }, { key: 'MINUS', label: 'Hide' }]); // (on-screen keys, so the pointer can do everything the D-pad can)
     load().then(() => root?.querySelector('.channel-empty')?.remove());
     frame = requestAnimationFrame(hoverLoop);
   },

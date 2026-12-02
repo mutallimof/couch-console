@@ -113,3 +113,25 @@
 .mu-join img { width: 6rem; background: #fff; padding: 5px; border-radius: var(--r-sm); }
 .mu-join small { color: var(--c-muted); font-size: max(1rem, 18px); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .mu-eq i { animation: none; transform: scaleY(0.6); } }
+
+/* ---------- Photos ---------- */
+.photos .photo-grid { flex: 1; min-height: 0; grid-template-columns: repeat(4, 1fr); align-content: start; grid-auto-rows: max-content; gap: var(--sp-4); padding: var(--sp-3) var(--sp-3) 7.5rem; margin: calc(var(--sp-3) * -1); max-height: none; overflow: hidden; }
+.photos .photo-tile { border-radius: var(--r-md); }
+.photos .photo-by.sm { font-size: max(1rem, 18px); padding: 0.1em 0.7em; }
+.ph-wait { background: var(--c-warn-bg) !important; color: var(--c-warn) !important; }
+/* the lightbox and the wall: the shared viewer fills the screen; chips sit on top */
+.photo-view .photo-by { left: var(--sp-6); bottom: var(--sp-5); font: 700 var(--fs-body) var(--display); }
+.photo-help { display: flex; align-items: center; gap: var(--sp-2); padding: 0.25em 0.9em; border-radius: var(--r-pill); background: rgba(10, 14, 28, 0.7); color: #fff; font: 700 var(--fs-hint) var(--font); opacity: 1; text-shadow: none; }
+.photo-help kbd { margin-left: var(--sp-2); background: rgba(255, 255, 255, 0.2); color: #fff; box-shadow: none; }
+.photo-count { position: absolute; right: var(--sp-6); top: var(--sp-5); padding: 0.1em 0.8em; border-radius: var(--r-pill); background: rgba(10, 14, 28, 0.7); color: #fff; font: 700 var(--fs-hint) var(--font); }
+.photo-view { z-index: 2; }
+.photo-view .photo-help { right: auto; left: 50%; bottom: var(--sp-5); transform: translateX(-50%); white-space: nowrap; }
+/* Ken Burns: a slow pan and zoom on the viewer's stage (a transform only, so the viewer's own zoom keeps working) */
+.photo-view.kb .vw-stage { animation: kb-0 16s ease-in-out infinite alternate; }
+.photo-view.kb-1 .vw-stage { animation-name: kb-1; }
+.photo-view.kb-2 .vw-stage { animation-name: kb-2; }
+@keyframes kb-0 { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
+@keyframes kb-1 { from { transform: scale(1.1) translate(1.5%, 0); } to { transform: scale(1) translate(0, 1%); } }
+@keyframes kb-2 { from { transform: scale(1) translate(1%, 1%); } to { transform: scale(1.12) translate(1%, -1.5%); } }
+.photo-view.wall.fresh .vw { animation: photo-fly 700ms var(--ease-out) backwards; }
+@media (prefers-reduced-motion: reduce) { .photo-view.kb .vw-stage { animation: none; } }
