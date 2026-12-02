@@ -49,12 +49,17 @@ test('home: one grid, hero tile, folders open as screens, nothing is reachable t
     assert.equal(await focused(), 'turbo-karts');
 
     // Keyboard focus by position; exactly one focused tile
-    await key('ArrowRight');
-    assert.notEqual(await focused(), 'turbo-karts');
+    await key('ArrowRight'); // (the hero is alone in its row: nothing to the right)
+    assert.equal(await focused(), 'turbo-karts');
+    await key('ArrowDown'); // (down goes to the rail: the first tile)
+    assert.equal(await focused(), 'folder:arcade');
+    await key('ArrowUp');
+    assert.equal(await focused(), 'turbo-karts');
+    await key('ArrowDown');
     assert.equal(await tv.locator('.menu .focused').count(), 1);
 
     // A folder opens as its own screen; B comes back to the home grid with the folder tile focused
-    for (let i = 0; i < 10 && (await focused()) !== 'folder:arcade'; i++) await key(['ArrowUp', 'ArrowRight', 'ArrowLeft', 'ArrowDown'][i % 2 ? 1 : 0]);
+    for (let i = 0; i < 10 && (await focused()) !== 'folder:arcade'; i++) await key('ArrowLeft');
     assert.equal(await focused(), 'folder:arcade');
     await key('Enter');
     assert.equal(await tv.textContent('#crumb'), 'Arcade');

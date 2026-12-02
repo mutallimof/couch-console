@@ -105,7 +105,7 @@ const apps = [...gameApps, createSettings(prefs)]; // Settings is built in, alwa
 const taglines = await fetch('/console/taglines.json').then((r) => r.json()).catch(() => ({}));
 const homeLive = createHomeLive(); // (the focused hero tile plays a live 3D scene)
 const menu = createMenu({
-  grid: $('tiles'), clock: $('clock'), date: $('date'), crumb: $('crumb'), apps, folders, icons,
+  grid: $('tiles'), clock: $('clock'), date: $('date'), crumb: $('crumb'), apps, folders, icons, taglines,
   onFocusChange: (column, entry, el, silent) => {
     if (!silent) sound.play('hover', { step: column });
     // The dock says what is focused

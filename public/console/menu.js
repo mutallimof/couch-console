@@ -1,4 +1,4 @@
-// Home menu: ONE grid of big tiles: Turbo Karts as the large hero, then the folders that
+// Home menu: a streaming-style home: Turbo Karts as the wide hero card, a rail of tiles under it, then the folders that
 // have games (Arcade, Channels...), the hubs (Photos, Music, Present) and Settings. A folder opens as its own
 // screen (B = back). Every item is reachable exactly one way.
 // Everything focusable carries data-focus; the D-pad moves between them by position (spatial navigation),
@@ -14,13 +14,14 @@ import('gsap').then((m) => { gsap = m.gsap; }).catch(() => {});
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons = [], onFocusChange }) {
+export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons = [], taglines = {}, onFocusChange }) {
   const byId = (id) => apps.find((a) => a.id === id);
   const inFolder = (id) => apps.filter((a) => a.folder === id);
   const liveFolders = () => Object.keys(folders).filter((id) => inFolder(id).length);
   const have = new Set(icons);
   let view = null;     // null = home, or the id of the open folder
   let focusEl = null;
+  let lastRail = null; // the last tile focused on the home rail
   const homeFocus = {}; // where the focus was on the home screen (restored by B)
 
   // A game's icon: its rendered diorama if there is one (public/assets/icons), else its own little SVG
@@ -36,7 +37,10 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
     el.dataset.tile = '';
     el._entry = it;
     el.style.setProperty('--tile', it.color);
-    el.innerHTML = `<div class="plate">${iconOf(it)}</div><div class="name">${esc(it.title)}</div>`;
+    // The hero is a wide card: words on the left, the picture (or live scene) on the right
+    el.innerHTML = cls.includes('hero')
+      ? `<div class="hero-info"><span class="eyebrow">Featured</span><div class="name">${esc(it.title)}</div><p class="tag">${esc(taglines[it.id] || '')}</p><span class="hero-cta"><kbd>A</kbd> Play</span></div><div class="plate">${iconOf(it)}</div>`
+      : `<div class="plate">${iconOf(it)}</div><div class="name">${esc(it.title)}</div>`;
     return el;
   };
   const folderEntry = (id) => ({ isFolder: true, id, title: folders[id].title, color: folders[id].color, icon: folders[id].icon });
@@ -56,7 +60,15 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
   function render() {
     grid.classList.toggle('in-folder', !!view);
     const list = view ? inFolder(view).map((a) => ({ it: a, key: a.id })) : homeEntries();
-    grid.replaceChildren(...list.map(({ it, key, cls }) => tile(it, view ? `${view}:${key}` : key, cls || '')));
+    const els = list.map(({ it, key, cls }) => tile(it, view ? `${view}:${key}` : key, cls || ''));
+    // Home: the hero card on top, a rail of tiles below (a folder is a plain grid)
+    if (view) grid.replaceChildren(...els);
+    else {
+      const rail = document.createElement('div');
+      rail.className = 'rail';
+      rail.append(...els.filter((e) => !e.classList.contains('hero')));
+      grid.replaceChildren(...els.filter((e) => e.classList.contains('hero')), rail);
+    }
     crumb.hidden = !view;
     crumb.textContent = view ? folders[view].title : '';
     document.querySelector('.menu')?.classList.toggle('in-folder', !!view);
@@ -68,8 +80,9 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
     if (!el || el === focusEl) return;
     focusEl?.classList.remove('focused', 'is-focus');
     focusEl = el;
+    if (el.parentElement?.classList.contains('rail')) lastRail = el.dataset.focus;
     el.classList.add('focused', 'is-focus');
-    el.scrollIntoView?.({ block: 'nearest', behavior: 'instant' }); // (a long folder scrolls to the focused tile)
+    el.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' }); // (a long folder or the rail scrolls to the focused tile)
     onFocusChange?.(Math.max(0, visible().indexOf(el)) % 4, el._entry, el, silent); // the column: each one sounds a bit different; the entry for the dock and the live preview
   }
   const center = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
@@ -86,6 +99,7 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
       const horizontal = dir === 'LEFT' || dir === 'RIGHT';
       const across = horizontal ? Math.abs(dy) : Math.abs(dx);
       const overlap = horizontal ? Math.min(from.bottom, r.bottom) - Math.max(from.top, r.top) : Math.min(from.right, r.right) - Math.max(from.left, r.left);
+      if (horizontal && overlap <= 0) continue; // LEFT / RIGHT stay in their own row (the wide hero has no neighbours)
       const score = ahead + (overlap > 0 ? across * 0.5 : across * 3);
       if (score < bestScore) { bestScore = score; best = el; }
     }
@@ -114,7 +128,16 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
       const t = el?.closest?.('[data-focus]');
       if (t && grid.contains(t)) setFocus(t);
     },
-    move(dir) { const next = nearest(dir); if (next) setFocus(next); },
+    move(dir) {
+      // DOWN from the hero returns to the rail tile you were last on (the first one at start)
+      if (dir === 'DOWN' && focusEl?.classList.contains('hero')) {
+        const rail = [...grid.querySelectorAll('.rail [data-focus]')];
+        const next = rail.find((e) => e.dataset.focus === lastRail) || rail[0];
+        if (next) return setFocus(next);
+      }
+      const next = nearest(dir);
+      if (next) setFocus(next);
+    },
     // A: a game, or { isFolder }
     focusedApp: () => focusEl?._entry,
     focusedTile: () => focusEl,
@@ -125,7 +148,7 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
       view = id;
       render();
       setFocus(grid.querySelector('[data-focus]'), true);
-      animateIn([...grid.children]);
+      animateIn([...grid.querySelectorAll('.tile')]);
     },
     // B: close the open folder (true = it was open)
     back() {
@@ -134,7 +157,7 @@ export function createMenu({ grid, clock, date, crumb, apps, folders = {}, icons
       view = null;
       render();
       setFocus(grid.querySelector(`[data-focus="${CSS.escape(homeFocus.key || `folder:${left}`)}"]`) || grid.querySelector('[data-focus]'), true);
-      animateIn([...grid.children]);
+      animateIn([...grid.querySelectorAll('.tile')]);
       return true;
     },
     // A landed: the tile squashes briefly (the game then zooms out of it)

@@ -65,6 +65,8 @@ test('theme: Settings -> Theme restyles the TV and the phones, and is remembered
     await focusOn(tv, press, 'settings');
     await press('A');
     await tv.waitForSelector('.settings');
+    // (the phone's cursor wakes up over a row when Settings opens and hovers it: walk back to the first row with the D-pad)
+    for (let i = 0; i < 12 && (await tv.evaluate(() => document.querySelector('.set-row.focused')?.dataset.row)) !== '0'; i++) await press('UP');
     await shot(tv, 'theme-settings-dark');
     assert.match(await tv.textContent('.set-row[data-row="0"]'), /Theme\s*Auto/);
     await press('A');

@@ -6,6 +6,7 @@ export async function focusOn(tv, press, key) {
       const f = document.querySelector('.menu .focused'), t = document.querySelector(`.menu [data-focus="${k}"]`);
       if (!t) return 'MISSING';
       if (f === t) return 'HERE';
+      if (f.classList.contains('hero')) return 'DOWN'; // (the hero card is alone in its row: the rail is below it)
       const a = f.getBoundingClientRect(), b = t.getBoundingClientRect();
       const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
       return Math.abs(dy) > Math.abs(dx) * 0.6 ? (dy > 0 ? 'DOWN' : 'UP') : (dx > 0 ? 'RIGHT' : 'LEFT');
