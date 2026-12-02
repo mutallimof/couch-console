@@ -1,0 +1,53 @@
+/* App screens (Weather, Timer, News, Music, Photos, Present, Video, Settings): ONE header, spacing, focus look and type scale.
+   The TV type scale has floors here so body text is never under 24px (hints 20px), even on a 720p screen. Tokens: theme.css. */
+.channel { --fs-body: max(1.5rem, 24px); --fs-hint: max(1.375rem, 20px); --fs-title: max(2rem, 30px); --fs-h1: max(3rem, 40px); display: flex; flex-direction: column; padding: 0 var(--sp-7) var(--sp-5); }
+
+/* The shared header: title, chips, then the button hints on the right */
+.app-head { flex: none; display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-5) 0 var(--sp-3); }
+.app-head h1 { margin: 0; font: 600 var(--fs-h1) / 1.1 var(--display); letter-spacing: -0.01em; }
+.app-chips { display: flex; align-items: center; gap: var(--sp-2); }
+.app-chips .chip { display: inline-flex; align-items: center; min-height: 2.2em; padding: 0 var(--sp-4); border-radius: var(--r-pill); background: var(--c-surface-2); color: var(--c-muted); font: 700 var(--fs-hint) var(--font); }
+.app-chips .chip.on { background: var(--c-text); color: var(--c-bg); }
+.app-hints { margin: 0 0 0 auto; display: flex; gap: var(--sp-4); color: var(--c-muted); font: 700 var(--fs-hint) var(--font); white-space: nowrap; }
+.app-hints span { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.app-hints kbd { min-width: 1.7em; height: 1.7em; }
+
+/* ---------- Weather ---------- */
+/* the sky: kind of weather + time of day. Deep enough tones that white text keeps AA contrast on the panels */
+.weather { color: #fff; --panel: rgba(8, 22, 55, 0.34); background: linear-gradient(170deg, #1B5FC0, #3C86DC); }
+.weather[data-sky="clear-morning"], .weather[data-sky="partly-morning"] { background: linear-gradient(170deg, #2C5FA8, #D98B63); }
+.weather[data-sky="clear-evening"], .weather[data-sky="partly-evening"] { background: linear-gradient(170deg, #3D3A8C, #C8607A); }
+.weather[data-sky="partly"] { background: linear-gradient(170deg, #2A63B5, #5C93CE); }
+.weather[data-sky="cloudy"], .weather[data-sky="fog"] { background: linear-gradient(170deg, #4A5B73, #7A8CA3); }
+.weather[data-sky="rain"], .weather[data-sky="storm"] { background: linear-gradient(170deg, #26364D, #4F6382); }
+.weather[data-sky="snow"] { background: linear-gradient(170deg, #5A7391, #8CA7C4); }
+.weather[data-sky="night"] { background: linear-gradient(170deg, #0C1330, #2B376A); }
+.weather .app-head h1, .weather .app-hints, .weather .app-hints kbd { color: #fff; }
+.weather .app-hints { opacity: 0.92; }
+.weather .app-hints kbd { background: rgba(255, 255, 255, 0.18); box-shadow: none; }
+.weather .app-chips .chip { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.weather .app-chips .chip.on { background: #fff; color: #14305E; }
+.wx-panel { border-radius: var(--r-lg); background: var(--panel); backdrop-filter: blur(6px); }
+.wx-status { margin: auto; text-align: center; font: 600 var(--fs-title) var(--display); }
+.wx-status small { font: 700 var(--fs-hint) var(--font); opacity: 0.9; }
+.wx-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--sp-4); }
+.wx-now { display: flex; align-items: center; justify-content: center; gap: var(--sp-5); padding: var(--sp-4) var(--sp-5); }
+.wx-now .wx-icon { flex: none; width: min(18vw, 30vh); height: auto; }
+.wx-temp { font: 600 clamp(5rem, 22vh, 11rem) / 0.95 var(--display); letter-spacing: -0.03em; }
+.wx-words { font: 600 var(--fs-title) var(--display); }
+.wx-hilo { margin-top: var(--sp-1); font: 700 var(--fs-body) var(--font); }
+.wx-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+.wx-chips span { padding: 0.15em 0.8em; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.2); font: 700 var(--fs-hint) var(--font); }
+.wx-week { padding: var(--sp-3) var(--sp-5); display: flex; }
+.wx-week ol { flex: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-rows: repeat(5, 1fr); }
+.wx-week li { display: grid; grid-template-columns: 5.2em 4.2rem 3em 1fr 3em; align-items: center; gap: var(--sp-3); font: 600 var(--fs-body) var(--display); }
+.wx-week li + li { border-top: 1px solid rgba(255, 255, 255, 0.2); }
+.wx-week .wx-icon { width: 4.6rem; height: 4.6rem; margin: -0.6rem 0; }
+.wx-lo { text-align: right; opacity: 0.85; } .wx-hi { text-align: right; }
+.wx-range { position: relative; height: 0.7rem; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.25); }
+.wx-range i { position: absolute; top: 0; bottom: 0; border-radius: var(--r-pill); background: linear-gradient(90deg, #7FD3FF, #FFD166, #FF8A5C); }
+.wx-hours { flex: none; margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-5); }
+.wx-hours ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(8, 1fr); text-align: center; }
+.wx-hours li { display: flex; flex-direction: column; align-items: center; gap: 0; font: 600 var(--fs-body) var(--display); }
+.wx-hours li b { font: 700 var(--fs-hint) var(--font); opacity: 0.92; }
+.wx-hours .wx-icon { width: 5.2rem; height: 5.2rem; margin: -0.8rem 0; }

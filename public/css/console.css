@@ -202,21 +202,6 @@ html, body { margin: 0; height: 100%; background: var(--c-bg); overflow: hidden;
 .photo-caption { position: absolute; left: var(--sp-6); bottom: var(--sp-5); font: 600 var(--fs-hint) var(--display); text-shadow: 0 2px 8px #000; }
 .photo-help { position: absolute; right: var(--sp-6); bottom: var(--sp-5); font-size: var(--fs-hint); font-weight: 700; opacity: 0.8; text-shadow: 0 2px 8px #000; }
 
-/* Weather: the background follows the sky (the one place a channel brings its own color) */
-.weather { color: #fff; background: linear-gradient(170deg, #4BA3F5, #9ED0FF); }
-.weather[data-kind="cloudy"], .weather[data-kind="fog"] { background: linear-gradient(170deg, #6E8099, #A9B8CA); }
-.weather[data-kind="rain"], .weather[data-kind="storm"] { background: linear-gradient(170deg, #34465E, #6C7F99); }
-.weather[data-kind="snow"] { background: linear-gradient(170deg, #8AA3BD, #D5E1EE); }
-.weather[data-kind="night"] { background: linear-gradient(170deg, #121A35, #34406B); }
-.weather .channel-head span { color: rgba(255, 255, 255, 0.85); }
-.wx-status { position: absolute; inset: 0; display: grid; place-items: center; font: 600 var(--fs-title) var(--display); text-align: center; padding: var(--sp-7); }
-.wx-now { display: flex; align-items: center; justify-content: center; gap: var(--sp-7); margin-top: 2vh; }
-.wx-temp { font: 600 clamp(4.5rem, 14vh, 9rem) / 1 var(--display); }
-.wx-words { font: 600 var(--fs-title) var(--display); }
-.wx-details { margin-top: var(--sp-2); font-size: var(--fs-hint); font-weight: 700; opacity: 0.9; }
-.wx-days { display: flex; justify-content: center; gap: var(--sp-4); margin-top: 3vh; }
-.wx-day { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 8rem; padding: var(--sp-3) var(--sp-2); border-radius: var(--r-md); background: rgba(255, 255, 255, 0.2); font: 600 var(--fs-hint) var(--display); }
-.wx-day small { font: 700 1.125rem var(--font); opacity: 0.85; }
 .wx-sun { animation: wx-spin 24s linear infinite; transform-origin: 60px 50px; }
 .wx-moon { animation: wx-float 4s ease-in-out infinite alternate; }
 .wx-cloud { animation: wx-drift 6s ease-in-out infinite alternate; }

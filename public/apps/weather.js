@@ -85,6 +85,7 @@ async function fetchWeather() {
     const c = await where();
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}`
       + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day'
+      + '&hourly=temperature_2m,weather_code,is_day'
       + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=6';
     const res = await fetch(url);
     if (!res.ok) throw new Error(`The weather service answered ${res.status}`);
@@ -100,27 +101,62 @@ async function fetchWeather() {
   render();
 }
 
+// The sky: the kind of weather plus the time of day picks the background (see apps.css [data-sky])
+function skyOf(kind, isDay, hour) {
+  if (!isDay) return 'night';
+  if (kind === 'clear' || kind === 'partly') return hour < 9 ? `${kind}-morning` : hour >= 17 ? `${kind}-evening` : kind;
+  return kind;
+}
+const hourLabel = (iso, i) => (i === 0 ? 'Now' : new Date(iso).toLocaleTimeString([], { hour: 'numeric' }));
+
+// A temperature range bar: where this day's low..high sits inside the whole week's range
+function rangeBar(lo, hi, min, max) {
+  const span = Math.max(1, max - min);
+  const left = ((lo - min) / span) * 100, width = Math.max(6, ((hi - lo) / span) * 100);
+  return `<span class="wx-range" aria-hidden="true"><i style="left:${left}%;width:${width}%"></i></span>`;
+}
+
 function render() {
   if (!root) return;
   const city = CITIES[cityIndex].name;
   let body;
   if (loading && !data) body = '<div class="wx-status">Loading…</div>';
-  else if (error) body = `<div class="wx-status">${error}</div>`;
+  else if (error) body = `<div class="wx-status">${error}<br><small>◀ ▶ choose a city · A try again</small></div>`;
   else {
-    const cur = data.current, d = data.daily;
+    const cur = data.current, d = data.daily, h = data.hourly;
     const [kind, words] = kindOf(cur.weather_code);
-    root.dataset.kind = cur.is_day ? kind : 'night';
-    body = `<div class="wx-now">
-        ${icon(kind, !cur.is_day && (kind === 'clear' || kind === 'partly'))}
-        <div><div class="wx-temp">${temp(cur.temperature_2m)}</div><div class="wx-words">${words}</div>
-          <div class="wx-details">Feels like ${temp(cur.apparent_temperature)} · Humidity ${cur.relative_humidity_2m}% · Wind ${Math.round(cur.wind_speed_10m)} km/h</div></div>
+    const hour = Number(String(cur.time).slice(11, 13)) || 12;
+    root.dataset.sky = skyOf(kind, cur.is_day, hour);
+    const night = !cur.is_day && (kind === 'clear' || kind === 'partly');
+    // hourly strip: the next 8 hours starting at the current hour
+    let start = h ? h.time.findIndex((t) => t >= String(cur.time).slice(0, 13)) : -1;
+    if (start < 0) start = 0;
+    const hours = h ? h.time.slice(start, start + 8).map((t, i) => {
+      const hk = kindOf(h.weather_code[start + i])[0], hn = !h.is_day[start + i] && (hk === 'clear' || hk === 'partly');
+      return `<li><b>${hourLabel(t, i)}</b>${icon(hk, hn, 64)}<span>${temp(h.temperature_2m[start + i])}</span></li>`;
+    }).join('') : '';
+    const days = d.time.slice(0, 6);
+    const min = Math.min(...d.temperature_2m_min.slice(0, 6)), max = Math.max(...d.temperature_2m_max.slice(0, 6));
+    body = `<div class="wx-main">
+        <section class="wx-now wx-panel" aria-label="Right now">
+          ${icon(kind, night, 200)}
+          <div class="wx-now-text">
+            <div class="wx-temp">${temp(cur.temperature_2m)}</div>
+            <div class="wx-words">${words}</div>
+            <div class="wx-hilo">High ${temp(d.temperature_2m_max[0])} · Low ${temp(d.temperature_2m_min[0])}</div>
+            <div class="wx-chips"><span>Feels ${temp(cur.apparent_temperature)}</span><span>Humidity ${cur.relative_humidity_2m}%</span><span>Wind ${Math.round(cur.wind_speed_10m)} km/h</span></div>
+          </div>
+        </section>
+        <section class="wx-week wx-panel" aria-label="Next days">
+          <ol>${days.slice(0, 5).map((t, i) => `<li><b>${dayName(t, i)}</b>${icon(kindOf(d.weather_code[i])[0], false, 56)}
+            <span class="wx-lo">${temp(d.temperature_2m_min[i])}</span>${rangeBar(d.temperature_2m_min[i], d.temperature_2m_max[i], min, max)}<span class="wx-hi">${temp(d.temperature_2m_max[i])}</span></li>`).join('')}</ol>
+        </section>
       </div>
-      <div class="wx-days">${d.time.slice(0, 6).map((t, i) => `<div class="wx-day">
-        <b>${dayName(t, i)}</b>${icon(kindOf(d.weather_code[i])[0], false, 70)}
-        <span>${temp(d.temperature_2m_max[i])} <small>${temp(d.temperature_2m_min[i])}</small></span>
-        <small>💧 ${d.precipitation_probability_max[i] ?? 0}%</small></div>`).join('')}</div>`;
+      ${hours ? `<section class="wx-hours wx-panel" aria-label="Next hours"><ol>${hours}</ol></section>` : ''}`;
   }
-  root.innerHTML = `<div class="channel-head"><h1>◀ ${city} ▶</h1><span>${loading ? 'Updating…' : '◀ ▶ city · + / − °C/°F · A refresh · B menu'}</span></div>${body}`;
+  root.innerHTML = `<header class="app-head"><h1>${city}</h1>
+      <div class="app-chips"><span class="chip">${loading ? 'Updating…' : 'Updated just now'}</span><span class="chip on">°${unit}</span></div>
+      <p class="app-hints"><span><kbd>◀</kbd><kbd>▶</kbd> City</span><span><kbd>+</kbd> °C / °F</span><span><kbd>A</kbd> Refresh</span><span><kbd>B</kbd> Back</span></p></header>${body}`;
 }
 
 function onButton({ button, state }) {
