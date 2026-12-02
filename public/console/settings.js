@@ -104,10 +104,30 @@ export function createSettings(prefs) {
         <p class="set-hint">${message || `${people.length} here now (${people.filter((p) => p.role === 'player').length} playing). Data is saved on this laptop in the data folder. B = back`}</p>`;
   }
 
+  // Short help for the focused row of the main page (shown at the bottom, so the page doesn't need a wall of text)
+  const HELP = {
+    theme: 'Light, Dark or Auto (follows this laptop). The phones follow it too.',
+    'sens-down': 'How fast the phone moves the cursor.', 'sens-up': 'How fast the phone moves the cursor.',
+    steady: 'Turn it On if the cursor wanders or shakes.',
+    quality: 'Auto lowers the effects by itself if Turbo Karts runs slowly; High, Medium or Low keep one level.',
+    debug: 'Shows fps and ping on the TV (also F3).',
+    news: 'Choose the news sources and the language.', party: 'Photos, songs and slides from your friends.', qr: 'Show the QR code so another phone can join.',
+  };
+
   function render() {
-    root.innerHTML = `<div class="settings theme-bg">${page === 'main' ? renderMain() : page === 'news' ? renderNews() : renderParty()}</div>`;
+    const html = page === 'main' ? renderMain() : page === 'news' ? renderNews() : renderParty();
+    const title = html.match(/<h1>(.*?)<\/h1>/)?.[1] || 'Settings';
+    const pageHint = html.match(/<p class="set-hint">([\s\S]*?)<\/p>/)?.[1] || '';
+    const rows = html.replace(/<h1>.*?<\/h1>/, '').replace(/<p class="set-hint">[\s\S]*?<\/p>/, '');
+    root.innerHTML = `<div class="settings theme-bg"><header class="app-head"><h1>${title}</h1>${page !== 'main' ? '<div class="app-chips"><span class="chip">Settings</span></div>' : ''}
+      <p class="app-hints"><span><kbd>▲</kbd><kbd>▼</kbd> Choose</span><span><kbd>A</kbd> Press</span><span><kbd>B</kbd> Back</span></p></header>
+      <div class="set-list">${rows}</div><p class="set-hint"></p></div>`;
     root.querySelectorAll('.set-row').forEach((r, i) => r.classList.toggle('focused', i === row));
-    root.querySelector('.set-row.focused')?.scrollIntoView({ block: 'nearest' });
+    const focused = root.querySelector('.set-row.focused');
+    focused?.scrollIntoView({ block: 'nearest' });
+    // the help line: this row's own help on the main page, else what the page says (a message, or the page's note)
+    const help = page === 'main' ? HELP[focused?.querySelector('[data-action]')?.dataset.action] : '';
+    root.querySelector('.set-hint').innerHTML = help || pageHint.replace(/ D-pad to choose · A to press · B to go back$/, '').replace(/ B = back$/, '');
   }
 
   async function partyAction(action) {
@@ -248,9 +268,11 @@ export function createSettings(prefs) {
       api.onButton(onButton);
       api.onText?.(onText);
       // Pointer: hovering a row selects it, a tap / A on a button clicks it
+      const openedAt = performance.now(); // (an idle cursor sitting over a row when Settings opens must not steal the first focus)
       root.addEventListener('ui-hover', (ev) => {
         const r = ev.target.closest?.('.set-row');
-        if (r && Number(r.dataset.row) !== row) { row = Number(r.dataset.row); root.querySelectorAll('.set-row').forEach((x, i) => x.classList.toggle('focused', i === row)); }
+        if (performance.now() - openedAt < 700) return;
+        if (r && Number(r.dataset.row) !== row) { row = Number(r.dataset.row); render(); }
       });
       root.addEventListener('click', (ev) => {
         const b = ev.target.closest?.('[data-action]');

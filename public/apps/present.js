@@ -15,13 +15,16 @@ function render() {
   if (!root) return;
   const head = root.querySelector('.channel-head'), box = root.querySelector('.deck-area');
   if (!decks.length) {
-    head.innerHTML = '<h1>Present</h1>';
+    head.className = 'app-head';
+    head.innerHTML = '<h1>Present</h1><p class="app-hints"><span><kbd>B</kbd> Back</span></p>';
     const qr = document.querySelector('#qr')?.src || '';
-    box.innerHTML = `<div class="photo-empty"><h1>No slides yet</h1><p>On your phone: <b>Present → Upload slides</b></p><p>or drop a PDF or pictures onto this screen.</p>${qr ? `<img src="${qr}" alt="QR code to join">` : ''}<p class="muted"><b>Already joined?</b> Open the Present tab on your phone.</p><p class="muted">B = menu</p></div>`;
+    box.innerHTML = `<div class="photo-empty"><h1>No slides yet</h1><p>On your phone: <b>Present → Upload slides</b></p><p>or drop a PDF or pictures onto this screen.</p>${qr ? `<img src="${qr}" alt="QR code to join">` : ''}<p class="muted"><b>Already joined?</b> Open the Present tab on your phone.</p></div>`;
     grid = null;
     return;
   }
-  head.innerHTML = `<h1>Present</h1><span>${esc(note) || `${decks.length} deck${decks.length === 1 ? '' : 's'} · A = present · MINUS = delete · B = menu · or drop a PDF here`}</span>`;
+  head.className = 'app-head';
+  head.innerHTML = `<h1>Present</h1><div class="app-chips"><span class="chip on">${decks.length} deck${decks.length === 1 ? '' : 's'}</span>${note ? `<span class="chip pr-note">${esc(note)}</span>` : ''}</div>
+    <p class="app-hints"><span><kbd>◀</kbd><kbd>▶</kbd><kbd>▲</kbd><kbd>▼</kbd> Choose</span><span><kbd>A</kbd> Present</span><span><kbd>−</kbd> Delete</span><span><kbd>B</kbd> Back</span></p>`;
   const keep = grid?.index ?? 0;
   box.innerHTML = `<div class="deck-grid">${decks.map((d, i) => `<div class="deck-tile" data-index="${i}">
       <div class="thumb"><img src="/api/party/decks/${d.id}/thumb/1" alt="" onerror="this.style.visibility='hidden'"></div>

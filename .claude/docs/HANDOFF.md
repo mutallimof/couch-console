@@ -31,6 +31,13 @@ Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does 
 - Grand Stadium rebranded (Couch Console sofa emblem, TURBO KARTS, COUCH lettering); racer Daisy is now Clover.
 - Reference audit done: `.claude/docs/REFERENCE-AUDIT.md` (licenses, comparison, top-10, risks).
 
+## App redesign run (8 items, one commit each; waiting for the owner's phone/TV test)
+- 1 TV home: wide hero card + one rail of 8 tiles (`menu.js`, `home.css`); D-pad: hero is alone in its row, DOWN goes to the rail, RIGHT/LEFT stay in a row.
+- 2 Phone pairing screen (`#start` in remote.html: colour badge, room code, one button); A/B captioned, hint line under the pad.
+- 3-8 Weather, Timer (D-pad button rows, presets), News (lead + cards + reader; Today in History and `on-this-day.js` removed), Music, Photos (grid, lightbox slideshow, Ken Burns), Present/Video/Settings.
+- Shared look for all apps: `public/css/apps.css` (`.app-head` header + chips + hints, type floors body 24px / hint 20px on TV, focus ring from components.css).
+- Screenshot helper (not in repo): fixtures via Playwright routes for open-meteo, `/api/news`, `/api/photos` (no internet here).
+
 ## Known issues
 - Grand Stadium keeps its original dark tower skyline (OpenWii world code). News feeds were only tested with fixtures (no internet in the build sandbox).
 - The 2-player kart select layout was not visually reviewed. Haptics are Android-only (iOS skips them).

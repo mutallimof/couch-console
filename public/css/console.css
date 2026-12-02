@@ -20,16 +20,9 @@ html, body { margin: 0; height: 100%; background: var(--c-bg); overflow: hidden;
 .game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 /* ---------- Settings ---------- */
-.settings { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: var(--sp-2); padding: var(--sp-4) 0; overflow-y: auto; }
-.settings h1 { margin: 0 0 var(--sp-3); font: 600 var(--fs-h1) / 1 var(--display); }
-.set-row { width: min(54rem, 90vw); padding: var(--sp-2) var(--sp-5); }
-.set-row .label, .set-label { font-size: 1.375rem; }
-.set-btn { min-width: 3.2rem; min-height: 2.5rem; padding: 0 var(--sp-4); font-size: 1.25rem; }
-.set-btn.wide { min-width: 11rem; }
 .levels { display: flex; gap: 0.3rem; }
 .lvl { width: 0.6rem; height: 1.6rem; border-radius: 0.3rem; background: var(--c-surface-3); }
 .lvl.on { background: var(--c-accent); }
-.set-hint { margin: var(--sp-3) 0 0; max-width: 54rem; text-align: center; color: var(--c-muted); font-size: 1.125rem; font-weight: 700; text-wrap: balance; }
 
 /* ---------- Draw ---------- */
 .draw { position: absolute; inset: 0; background: #fff; }

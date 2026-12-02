@@ -129,10 +129,10 @@ function hoverLoop() {
 function renderList() {
   grid = null;
   const head = searchTerm ? `Results for “${esc(searchTerm)}”` : 'Video';
-  const help = searchTerm ? 'A = play · B = back to your list' : 'A = play · B = menu';
+  const help = `<span><kbd>◀</kbd><kbd>▶</kbd><kbd>▲</kbd><kbd>▼</kbd> Choose</span><span><kbd>A</kbd> Play</span><span><kbd>B</kbd> ${searchTerm ? 'Your list' : 'Back'}</span>`;
   const searchTile = `<div class="video-tile search-tile" data-index="0"><div class="thumb"><span>🔍</span></div>
     <b>${canSearch ? (searchTerm ? 'Search again' : 'Search YouTube') : 'Search (off: no key)'}</b></div>`;
-  root.innerHTML = `<div class="channel-head"><h1>${head}</h1><span>${help}</span></div>
+  root.innerHTML = `<header class="app-head"><h1>${head}</h1><p class="app-hints">${help}</p></header>
     <div class="video-grid">${searchTile}${videos.map((v, i) => `<div class="video-tile" data-index="${i + 1}">
       <div class="thumb"><span style="grid-area:1/1">▶</span><img src="${v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`}" alt="" loading="lazy"
         onerror="this.classList.add('broken')"></div><b>${esc(v.title)}</b>${v.channel ? `<small>${esc(v.channel)}</small>` : ''}</div>`).join('')}</div>
