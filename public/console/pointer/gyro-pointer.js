@@ -9,9 +9,9 @@ import { clamp, dot, cross, scale, length, axesFromSample, DEG } from './orienta
  *
  * Why rate-based (unchanged from the rebuild)
  * -------------------------------------------
- * Absolute pointing needs an absolute reference; the Wii Remote had an IR
+ * Absolute pointing needs an absolute reference; a camera-based remote had an IR
  * camera watching the sensor bar, a phone has nothing to look at. Rate-based
- * aiming — cursor velocity = angular velocity — is what every post-Wii
+ * aiming — cursor velocity = angular velocity — is what every gyro-only
  * console does for gyro-without-optics, and what the ZIG SIM demo behind this
  * project does. Drift is a non-issue: the cursor clamps at the screen edges
  * and the player self-corrects, like a mouse at the edge of a desk.

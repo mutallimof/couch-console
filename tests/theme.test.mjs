@@ -1,3 +1,4 @@
+// Tests for the light/dark/auto theme resolution in public/shared/theme.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveTheme, nextChoice, normalizeChoice } from '../public/shared/theme.js';

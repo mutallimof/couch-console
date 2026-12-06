@@ -1,7 +1,7 @@
 // Track geometry for the ported kart rules: a closed spline through control points, with
 // surfaceAt / trackAt / project (where am I on the road?), boost pads, item-box rows, coin spots
 // and glide sections. No graphics, so it can be tested in Node.
-// Adapted from OpenWii's games/mario-kart/track.js (MIT, Copyright (c) 2026 Patrick Sun; see
+// Adapted from OpenWii's kart game, track.js (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md). Changes: a factory (any of our track definitions, not one hard-coded
 // course); the course-specific pieces (imported-course surface mesh, anti-gravity) are removed.
 

@@ -1,6 +1,6 @@
-// Ported from OpenWii's games/mario-kart/stadium-bowl.js (MIT, Copyright (c) 2026 Patrick Sun; see
+// Ported from OpenWii's kart game, stadium-bowl.js (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md). Changes for Couch Console: import paths, and the brand names / signs
-// are our own (the original drew Nintendo-themed sponsors and lettering).
+// are our own (the original drew third-party sponsor brands and lettering).
 import { spectatorAtlas } from "./stadium-crowd.js";
 import { STADIUM_BRANDS, stadiumBrand } from "./stadium-brands.js";
 /** Continuous three-tier stadium, fitted to the actual course footprint. */

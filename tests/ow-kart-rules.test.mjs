@@ -1,5 +1,5 @@
 // The ported kart rules, tested without a browser: npm test
-// Adapted from OpenWii's games/mario-kart/logic.test.mjs (MIT, Copyright (c) 2026 Patrick Sun; see
+// Adapted from OpenWii's kart game, logic.test.mjs (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md): the same checks, run on one of our tracks with our item names.
 import test from "node:test";
 import assert from "node:assert/strict";

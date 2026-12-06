@@ -1,5 +1,5 @@
 // Road orientation shared by the rules, the chase camera and kart contacts: where "up", "forward"
-// and "right" point for a kart on the road. Adapted from OpenWii's games/mario-kart/visual-frame.js
+// and "right" point for a kart on the road. Adapted from OpenWii's kart game, visual-frame.js
 // (MIT, Copyright (c) 2026 Patrick Sun; see THIRD_PARTY_NOTICES.md): the track is passed in
 // (no module-level course), and the imported-course branches are removed.
 import { clamp } from './track-model.js';

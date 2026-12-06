@@ -1,6 +1,6 @@
-// Ported from OpenWii's games/mario-kart/stadium-landmark.js (MIT, Copyright (c) 2026 Patrick Sun; see
+// Ported from OpenWii's kart game, stadium-landmark.js (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md). Changes for Couch Console: import paths, and the brand names / signs
-// are our own (the original drew Nintendo-themed sponsors and lettering).
+// are our own (the original drew third-party sponsor brands and lettering).
 /** Original dimensional lettering and planting for the stadium's final approach. */
 import * as THREE from "three";
 import { surfaceAt, project } from "./track.js";

@@ -1,6 +1,6 @@
-// Ported from OpenWii's games/mario-kart/stadium-pitlane.js (MIT, Copyright (c) 2026 Patrick Sun; see
+// Ported from OpenWii's kart game, stadium-pitlane.js (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md). Changes for Couch Console: import paths, and the brand names / signs
-// are our own (the original drew Nintendo-themed sponsors and lettering).
+// are our own (the original drew third-party sponsor brands and lettering).
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "/vendor/three-addons/geometries/RoundedBoxGeometry.js";
 import { surfaceAt, trackAt } from "./track.js";

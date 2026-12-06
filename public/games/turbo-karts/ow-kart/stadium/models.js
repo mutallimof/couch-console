@@ -1,4 +1,4 @@
-// A simple original kart silhouette for the tower statue (the original showed a Nintendo character here).
+// A simple original kart silhouette for the tower statue (the original showed a licensed character here).
 import * as THREE from "three";
 export function proceduralKart() {
   const g = new THREE.Group();

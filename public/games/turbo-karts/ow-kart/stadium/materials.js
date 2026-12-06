@@ -1,6 +1,6 @@
-// Ported from OpenWii's games/mario-kart/materials.js (MIT, Copyright (c) 2026 Patrick Sun; see
+// Ported from OpenWii's kart game, materials.js (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md). Changes for Couch Console: import paths, and the brand names / signs
-// are our own (the original drew Nintendo-themed sponsors and lettering).
+// are our own (the original drew third-party sponsor brands and lettering).
 import * as THREE from "three";
 // Deterministic, local pavement maps. No remote asset request or random per frame.
 // Real pavement pictures (Poly Haven) can replace the generated ones: { map, normalMap, roughnessMap }

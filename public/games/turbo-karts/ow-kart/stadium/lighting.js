@@ -1,5 +1,5 @@
 // The Grand Stadium's floodlights: five spot lights that move along the road with the camera, as
-// in OpenWii's games/mario-kart/game.js (MIT, Copyright (c) 2026 Patrick Sun; see
+// in OpenWii's kart game, game.js (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md). Pit lane and the crossing get softer, lower lights.
 import { TRACK_LENGTH as L, surfaceAt } from "./track.js";
 

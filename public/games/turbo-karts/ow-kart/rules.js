@@ -1,7 +1,7 @@
 // The kart race rules: handling, drifting with three turbo levels, boosts, coins, item boxes and
 // the items themselves, glide ramps, kart-to-kart bumping, the computer drivers and laps.
 // No graphics or DOM: fixed 120 Hz steps, seeded, tested in Node (tests/ow-kart-*.test.mjs).
-// Ported from OpenWii's games/mario-kart/logic.js (MIT, Copyright (c) 2026 Patrick Sun; see
+// Ported from OpenWii's kart game, logic.js (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md). Physics numbers and formulas are unchanged. Changes:
 //   - the track is an object passed in (this.track), not module globals;
 //   - several human players (split screen), not exactly one;
