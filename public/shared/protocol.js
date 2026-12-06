@@ -1,6 +1,6 @@
 // Shared constants used by the server, the console (laptop) and the remote (phone).
 
-// Up to 4 phones (Phase 21c). Most games take 2; Balloon Pop, Draw and Target Range take 4.
+// Up to 4 phones (Phase 21c). Most games take 2; Balloon Pop and Target Range take 4.
 export const MAX_PLAYERS = 4;
 
 // Index 0 = P1, index 1 = P2, ... (P4's yellow is darkened so white text on it stays readable)

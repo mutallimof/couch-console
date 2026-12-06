@@ -17,7 +17,7 @@ const add = (root, ...objs) => root.add(...objs);
 // The tiled base, the same for every icon: a cream slab with a colored top made of 4x4 little tiles
 const TOP = {
   'turbo-karts': '#7ED957', 'table-tennis': '#FFD3D3', 'juicy-slash': '#FFE8B8', 'target-range': '#C7E8A0', 'air-hockey': '#BDE3FF', 'alien-strike': '#D9C8FF',
-  dungeon: '#CFC6EE', 'balloon-pop': '#FFD6EA', draw: '#E4D9FF', 'paddle-duel': '#BFEFCB', bowling: '#FFD9A8', photos: '#BFEBDD', music: '#FFD9B8', present: '#C9D6FF',
+  dungeon: '#CFC6EE', 'balloon-pop': '#FFD6EA', 'paddle-duel': '#BFEFCB', bowling: '#FFD9A8', photos: '#BFEBDD', music: '#FFD9B8', present: '#C9D6FF',
   weather: '#CDEBFF', video: '#FFC9C9', timer: '#FFE0B0', news: '#FFD0D0', 'mirror-match': '#FFC9DC', 'party-workout': '#C9F0D2', 'folder-party': '#FFD9B8', 'folder-arcade': '#D9C8FF', 'folder-camera': '#FFC9DC', 'photo-booth': '#FFC9DC', 'quick-draw': '#FFD9B8', 'hot-potato': '#FFC9C9', 'steady-hands': '#C9F0D2', 'folder-channels': '#BDE6EE',
 };
 export function makeBase(T, id) {
@@ -128,13 +128,6 @@ export const SCENES = {
     }
     add(r, cyl(0.45, 0.55, 0.3, '#fff', 0, 0, 0.2), rot(cyl(0.03, 0.03, 1.5, '#C98A4B', 1.9, 0.5, 1.4), 0, 0, 0.5), cone(0.1, 0.3, '#FF5C5C', 2.3, 1.1, 1.4).rotateZ(-1.05));
   },
-  draw(T, r) {
-    add(r, box(3.0, 2.2, 0.16, '#fff', 0, 1.1, -0.4), box(3.2, 0.12, 0.3, '#C98A4B', 0, 0.95, -0.35), cyl(0.06, 0.06, 2.3, '#C98A4B', -1.0, 0, -0.9), cyl(0.06, 0.06, 2.3, '#C98A4B', 1.0, 0, -0.9));
-    const p = [[-0.8, 1.8, '#FF5C8A', 0.5], [0.2, 1.5, '#3FA9FF', 0.6], [0.9, 2.0, '#FFC93C', 0.45], [-0.2, 2.1, '#2FD6A4', 0.35], [0.7, 1.2, '#7B61FF', 0.4]];
-    for (const [x, y, c, s] of p) { const d = ball(s * 0.5, c, x, y - 0.5, -0.28); d.scale.z = 0.4; add(r, d); }
-    const pencil = group(cyl(0.14, 0.14, 1.7, '#FFC93C', 0, 0, 0, 6), cone(0.14, 0.4, '#FFD6A5', 0, 1.7, 0, 6), cone(0.05, 0.14, '#333', 0, 2.0, 0, 6), cyl(0.15, 0.15, 0.2, '#FF5C8A', 0, -0.2, 0, 6));
-    pencil.position.set(1.7, 0.2, 1.4); pencil.rotation.set(0.2, 0, -0.9); add(r, pencil);
-  },
   'paddle-duel'(T, r) {
     add(r, box(3.6, 0.1, 2.8, '#2B8F5A', 0, 0.1, 0, 0.04));
     for (let i = -2; i <= 2; i++) add(r, box(0.08, 0.04, 0.3, '#fff', 0, 0.22, i * 0.5));
@@ -215,10 +208,5 @@ export const SCENES = {
     add(r, box(3.0, 1.8, 1.3, '#FF5C8A', 0, 0.2, 0, 0.2), box(3.0, 0.5, 1.34, '#F3F6FB', 0, 1.1, 0, 0.18), cyl(0.85, 0.85, 0.6, '#25304A', 0, 0.55, 0.9).rotateX(Math.PI / 2), cyl(0.6, 0.6, 0.1, '#7FC8FF', 0, 0.55, 1.22).rotateX(Math.PI / 2), box(0.7, 0.4, 0.5, '#FF8FB3', -0.9, 2.0, 0), cyl(0.2, 0.2, 0.1, '#FFC93C', 1.0, 1.6, 0.2));
     r.children.slice(-5).forEach((o, i) => { if (i === 2 || i === 3) o.position.y += 0.9; });
     add(r, ball(0.25, '#fff', 1.9, 1.7, 1.2, { emissive: '#fff', emissiveIntensity: 0.6 }), box(0.9, 0.06, 0.7, '#fff', -1.6, 0.0, 1.5), box(0.9, 0.06, 0.7, '#9ED8FF', 1.5, 0.0, 1.6));
-  },
-  'folder-channels'(T, r) {
-    add(r, box(3.2, 2.2, 1.2, '#1F7A8C', 0, 0.3, 0, 0.2), box(2.7, 1.7, 0.1, '#BFF3FF', 0, 0.55, 0.58, 0.06), box(0.2, 0.2, 0.1, '#FFC93C', 1.2, 0.35, 0.62), rot(cyl(0.04, 0.04, 1.3, '#8E99B3', -0.5, 2.5, 0), 0, 0, 0.5), rot(cyl(0.04, 0.04, 1.3, '#8E99B3', 0.5, 2.5, 0), 0, 0, -0.5));
-    r.children.slice(-2).forEach((o) => { o.position.y += 0.1; });
-    add(r, ball(0.5, '#fff', -0.5, 1.1, 0.7, { transparent: true, opacity: 0.0 }), ball(0.3, '#FFC93C', -0.5, 1.3, 0.66), ball(0.25, '#fff', 0.2, 1.4, 0.66), cone(0.3, 0.5, '#FF5C8A', 0.6, 0.95, 0.66, 3));
   },
 };

@@ -22,7 +22,7 @@ Open one page on a laptop or TV, scan a QR code with your phone, and play: 3D ka
 | Featured | **Turbo Karts**: 8 tracks, 8 pilots, drift boosts, items, cups, CPU drivers, split screen for up to 4 players |
 | Party Games | Quick Draw, Hot Potato, Steady Hands (every phone is a controller) |
 | Camera | Photo Booth (frames and face stickers), Mirror Match and Party Workout (body tracking, up to 4 people) |
-| Arcade | Table Tennis, Air Hockey, Bowling, Target Range, Paddle Duel, Balloon Pop, Juicy Slash, Alien Strike, Gem Dungeon, Draw |
+| Arcade | Table Tennis, Air Hockey, Bowling, Target Range, Paddle Duel, Balloon Pop, Juicy Slash, Alien Strike, Gem Dungeon |
 | Apps | Weather, Timer, News, Music, Photos, Present, Video, Settings |
 
 Controls for every game, settings, debug tools and troubleshooting: [docs/GUIDE.md](docs/GUIDE.md).

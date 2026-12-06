@@ -1,5 +1,14 @@
 # Cleanup log
 
+## Polish pass, Step 1: removed with `git rm` (recoverable from history)
+- Draw game: `public/games/draw.js`, `draw.game.json`, `public/assets/icons/draw.png`, its icon scene (`public/tools/icon-scenes.js`) and id, its CSS block, tagline, and README / GUIDE lines.
+- `public/assets/icons/folder-channels.png` and its icon scene and id (the Channels folder is gone).
+- 28 unreferenced screenshots in `docs/screenshots/` (old arcade/party/kart-select/phone pictures, `kart-menus/`, `tracks/`, two pilot pictures). Kept: home-light/dark, kart-race, phone-remote, pilots-roster/podium.
+- `docs/dev/TEST-TOMORROW.md` (stale one-off checklist) and `docs/dev/style-board.html` (pointed at deleted pictures).
+- npm devDependencies `@gltf-transform/core`, `/extensions`, `/functions` and `meshoptimizer` (no script used them).
+- The git-ignored `_to_delete/` folder (rdf.rdf, home-live.js, 5 blank home pictures) was emptied; it matched the report exactly.
+- Kept on purpose: `public/console/pixi-layer.js` (Balloon Pop uses it). There is no `archive/` folder in this repo.
+
 ## Cleanup pass 2026-12 (portfolio polish): inventory (Step 1)
 Baseline: full `npm test` = 252 pass, 0 fail. Working tree was clean (no half-done visual-upgrade changes found).
 "Chaos Karts" does not exist in this repo, so the hero game is **Turbo Karts**.

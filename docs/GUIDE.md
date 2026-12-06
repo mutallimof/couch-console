@@ -72,9 +72,8 @@ After a few seconds it prints a link like `https://something-random.trycloudflar
 - Every phone scans the **same QR code**. The first phone is **P1 (blue)**, then **P2 (red)**, **P3 (green)** and **P4 (yellow)**.
 - While you're in the menu, a small QR code in the bottom-right corner lets more phones join.
 - **P1 controls the menu** (the ring around the selected tile is in P1's color). Other players' cursors show, but only P1 can open and close things.
-- **Balloon Pop, Draw and Target Range** take up to 4 players. The other games take 2 (the first two players); the others can watch.
+- **Balloon Pop and Target Range** take up to 4 players. The other games take 2 (the first two players); the others can watch.
 - **Phone sounds:** when something happens to you in a game (a hit, a pop, a crash), your own phone plays a little sound, and vibrates on Android. Turn it off in Settings.
-- In **Draw**, both players paint at the same time, each with their own color and brush.
 - **Balloon Pop** asks for a mode when 2 phones are connected:
   - **Solo:** only P1 plays.
   - **Versus:** same sky, each pop scores for whoever popped it. The score for P1 is on the left and P2 on the right, and the winner screen is in the winner's color.
@@ -106,7 +105,6 @@ After a few seconds it prints a link like `https://something-random.trycloudflar
 - **Air Hockey:** your mallet follows your pointer on your half of a 3D table. Knock the puck into the other goal; first to 7 wins. **Versus** (P1 left, P2 right) or **Solo** against the computer.
 - **Gem Dungeon:** a 3D dungeon crawl for 1–2 heroes. **Point at the floor** and your hero walks there; press **A** to swing your sword at slimes. Collect every gem to open the purple exit portal, then get everyone into it. Avoid spike traps (they go up and down). Hearts are shared. Golden **pressure plates** open the gates: in **Co-op** a gate only stays open while someone stands on a plate, so take turns holding it for each other. 3 levels.
 - **Balloon Pop:** press A to start, then point at balloons and press A to pop them. Normal balloons are +1, golden ones +3, and spiky ones −2 (your phone buzzes on Android). A round lasts 60 seconds, and your best score is saved.
-- **Draw:** hold A to paint. The D-pad changes the color, + and − change the brush size, and B clears the picture.
 - **Paddle Duel:** a bat-and-ball game. Your paddle follows how high you point. Press A to serve; the ball gets 5% faster on every hit, and the first to 7 points wins. With 2 phones choose **Versus** (P1 left, P2 right) or **Solo** against the computer.
 - **Bowling:** point left/right to aim, then **hold B and swing your phone** like you're bowling. A harder swing throws faster, and tilting the phone sideways curves the ball. Can't get swings to work? Press **A** for a medium, straight throw. 10 frames with real bowling scoring (strikes and spares); with 2 phones you take turns.
 - **Juicy Slash** (ported from OpenWii's fruit game): fruit flies up a wooden wall; point your phone and **swing** to slice it, up to 4 blades at once with different colors. Slice 3+ in one swing for a combo; **bombs end the run**, and missing three fruit does too. A = start / play again, B = menu.

@@ -105,7 +105,7 @@ The eight helmeted pilots and the four toy karts are original: modelled in code 
 Headlines, short summaries, links and photos come from the free public feeds of BBC News (feeds.bbci.co.uk), Deutsche Welle (rss.dw.com) and Tagesschau (tagesschau.de/api2u). The server fetches and keeps them for 10 minutes; only the headline, a short teaser, the photo and the link are shown (never the full article), and every story names its source and links to it. "Today in History" uses Wikipedia's "On this day" feed (CC BY-SA 4.0).
 
 ## Developer tools (npm devDependencies, not shipped to players)
-playwright (Apache-2.0: headless screenshots and the end-to-end tests), @gltf-transform/core, /functions and /extensions (MIT) and meshoptimizer (MIT): kept for optimizing 3D models when needed (nothing in the app uses them at run time). lil-gui (MIT) comes inside three (`three/addons/libs/lil-gui.module.min.js`) and powers the F4 tuning panel.
+playwright (Apache-2.0: headless screenshots and the end-to-end tests). lil-gui.module.min.js`) and powers the F4 tuning panel.
 
 ## MediaPipe (Apache-2.0)
 Photo Booth's face stickers use @mediapipe/tasks-vision (Google, Apache-2.0; served from node_modules under /vendor/mediapipe) and the Face Landmarker model `public/assets/models/face_landmarker.task` (Google, Apache-2.0, from https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task). Everything runs in the browser on the laptop; no picture is sent anywhere.

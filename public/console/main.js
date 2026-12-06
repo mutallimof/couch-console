@@ -290,7 +290,7 @@ function openApp(app) {
     const modes = app.modes || [];
     if (modes.length > 1 && app.maxPlayers >= 2 && players.list().length >= 2) showPicker(modes);
     // No picker: 'solo' if only one phone is here, else the game's first mode,
-    // or 'free' (everyone plays) for multi-player apps without modes, like Draw.
+    // or 'free' (everyone plays) for multi-player apps without modes.
     else if (modes.includes('solo') && players.list().length < 2) startApp('solo');
     else startApp(modes[0] || (app.maxPlayers > 1 ? 'free' : 'solo'));
   };
