@@ -21,7 +21,7 @@ Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does 
 - Home screen, profiles, party hub (photos, music, present), 11 arcade/camera games, theme switch (Light/Dark/Auto).
 - Turbo Karts: 8 tracks (Sunny Park, Dune Canyon, Frosty Peaks, Block City, Sunset Avenue, Pirate Cove, Cloud Gardens,
   Grand Stadium), 8 code-built pilots, 6 items, 3-tier drift turbo, CPU drivers, 1-4 players. Rules: `ow-kart/rules.js`.
-- **Karts v2** (design: `.claude/docs/KARTS-V2.md`, four stages). **Stage A (Look) is done, waiting for the owner's test:**
+- **Karts v2** (design: `docs/dev/KARTS-V2.md`, four stages). **Stage A (Look) is done, waiting for the owner's test:**
   art tokens (`karts-tokens.js`: palette, plastic / rubber / glow, Day / Dusk / Night), quality levels Auto/High/Medium/Low
   (`karts-quality.js`, Settings → Picture quality; real pixels, effects dropped before resolution; F3 shows the render budget),
   hazards in the rules (`hazards` on a track: patch / mover / gust; visuals `karts-hazards.js`), one landmark per track
@@ -29,7 +29,7 @@ Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does 
 - three 0.186.1 (exact pin) + postprocessing 6.39.5 + three.quarks 0.17.1; `/vendor/three.core.js` and `quarks.core` routes in `server/index.js`. Don't bump three without checking postprocessing's peer range (< 0.187).
 - Select screen draws its 3D previews in small canvases (no full-window multisampled canvas).
 - Grand Stadium rebranded (Couch Console sofa emblem, TURBO KARTS, COUCH lettering); racer Daisy is now Clover.
-- Reference audit done: `.claude/docs/REFERENCE-AUDIT.md` (licenses, comparison, top-10, risks).
+- Reference audit done: `docs/dev/REFERENCE-AUDIT.md` (licenses, comparison, top-10, risks).
 
 ## Known issues
 - Grand Stadium keeps its original dark tower skyline (OpenWii world code). News feeds were only tested with fixtures (no internet in the build sandbox).
@@ -50,7 +50,7 @@ Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does 
 - Part 9 final QA (60 screens x light/dark, no page errors), secret check (clean), docs, TEST-TOMORROW: done
 - Guest add (photos + songs): TV corner QR in Photos, QR in Music, upload-only guest.html (phone/guest.js, /qr?for=photos|music), tests/guest.e2e: done
 
-## Phases (from `.claude/docs/REBUILD-PLAN.md`)
+## Phases (from `docs/dev/REBUILD-PLAN.md`)
 | # | What | Status |
 |---|---|---|
 | 0 | Reference audit | done |
@@ -66,6 +66,6 @@ Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does 
 | 9 | 4-player split screen | todo |
 
 ## Where things are
-- Plans: `.claude/docs/PLAN.md`, `.claude/docs/PLAN-PARTY.md`, `.claude/docs/REBUILD-PLAN.md`; decisions: `.claude/docs/DECISIONS.md`; style: `.claude/docs/STYLE.md`.
+- Plans: `docs/dev/PLAN.md`, `docs/dev/PLAN-PARTY.md`, `docs/dev/REBUILD-PLAN.md`; decisions: `.claude/docs/DECISIONS.md`; style: `docs/dev/STYLE.md`.
 - Audit screenshots: `docs/screenshots/audit-before/`, `audit-assets/`, `audit-three-trial/`, `after-upgrade/`.
 - Workflow: phases in test groups; commit `Phase N: <name>`; docs updated once per phase (this file only by default).

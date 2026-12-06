@@ -26,7 +26,7 @@ export const ROOM_CODE_LENGTH = 4;
 export const RECONNECT_GRACE_MS = 30_000;
 
 
-// Socket event names (see .claude/docs/PLAN.md, section 5).
+// Socket event names (see docs/dev/PLAN.md, section 5).
 export const EV = {
   CONSOLE_CREATE: 'console:create',
   REMOTE_JOIN: 'remote:join',

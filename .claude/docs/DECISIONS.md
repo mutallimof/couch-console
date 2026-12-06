@@ -94,7 +94,7 @@ not to stop for questions). Each entry says what was decided and why. Newest at 
 
 ## Phase 39: One Turbo Karts (the GP port replaces the old game)
 - Autonomous overnight run. Phase numbers continue from 38: 39 = one kart game, 40 = OpenWii visual comparison loop, 41 = stylized rendering, 42 = Poly Haven + art options, 43-52 = the party plan (PLAN-PARTY.md phases 35-44 renumbered +8), 53 = cleanup.
-- **Poly Haven (blocked):** the user said `public/assets/polyhaven/` is on `main`, but it is not in the repo, and polyhaven.com, dl.polyhaven.org and sketchfab.com are not reachable from the sandbox (proxy refuses). Not skipping the idea: the sky/textures code will use them when the files exist and fall back to the generated sky otherwise; the exact links/folders go in `.claude/docs/kart-art-options.md` and the final message.
+- **Poly Haven (blocked):** the user said `public/assets/polyhaven/` is on `main`, but it is not in the repo, and polyhaven.com, dl.polyhaven.org and sketchfab.com are not reachable from the sandbox (proxy refuses). Not skipping the idea: the sky/textures code will use them when the files exist and fall back to the generated sky otherwise; the exact links/folders go in `docs/dev/kart-art-options.md` and the final message.
 - **Deleted** (user approved; still in git history): `turbo-karts.js` (old game), `karts-rules.js` (old physics), `karts-items.js` (old item rules), `tests/karts.test.mjs` (their tests), and from `karts-data.js` the old characters, item odds, `kartPhysics` and `rollItem`. `kartInput` (the kart pad's input rules) moved to `ow-kart/input.js` with its tests.
 - The GP game became the tile **Turbo Karts** (`turbo-karts.js`, id `turbo-karts`, order 1). The select screen, kart pad, e2e test (it now drives the new game) all use it.
 - **Kart stats now matter a little** (they were only shown before): top speed ±1.5% per point, acceleration ±6%, handling ±4% (3-3-3 = OpenWii's exact numbers). Weight is not used (equal masses, as in OpenWii).
@@ -105,7 +105,7 @@ not to stop for questions). Each entry says what was decided and why. Newest at 
 - Full difference list, with "code fix" vs "needs better art", in `docs/kart-compare/DIFFERENCES.md`. All code-side items fixed: stadium light rig and exposure (mean brightness 55-65 -> 70-90 vs the reference's 90-100), moving floodlights, exponential fog, ambient occlusion (GTAO, `?ao=off`), gold HUD lettering, calmer boost, gold hit burst.
 - Per-track light rig (`def.lighting`): only the stadium uses it; the day tracks keep their defaults.
 - Ambient occlusion is on by default; if the laptop is slow, the existing automatic effects-off switch (under 40 fps) turns all screen effects off. In the headless test the software renderer is far too slow with AO, so the capture scripts use `?ao=off` except one sample (`start-ambient-occlusion-on.png`).
-- The remaining gaps are art (karts, characters, course, textures, sky): see `.claude/docs/kart-art-options.md` (Phase 42).
+- The remaining gaps are art (karts, characters, course, textures, sky): see `docs/dev/kart-art-options.md` (Phase 42).
 
 ## Party plan review (before Phase 43)
 Full list in `PLAN-PARTY.md` section 12. Headlines: the tunnel contradicts "everything stays local" so it is opt-in; share-sheet saving, browser hashing and wake lock need a secure context (fallbacks added); uploads need a real security model (token, magic bytes, random names, rate limits, host checks, disk check); YouTube's player must stay visible and at least 200x200, so the "mini-player" is a card, not a hidden player; MediaPipe model files are a manual download so the camera phases degrade gracefully and test their logic on recorded landmarks; guests need their own id space (a small, backward-compatible protocol addition); Phase 43 is split into 43a/b/c; tests use a temp `DATA_DIR`. Phases are renumbered 35-44 -> 43-52.
@@ -119,7 +119,7 @@ Full list in `PLAN-PARTY.md` section 12. Headlines: the tunnel contradicts "ever
 
 ## Phase 42: Poly Haven + free art options
 - **Poly Haven downloads were blocked** (the user's files were not on `main`, and polyhaven.com is not reachable from the sandbox). The code is ready for them: `/api/polyhaven` lists what is in `public/assets/polyhaven/`; `karts-polyhaven.js` uses `hdri/<theme>.hdr` as the track sky and reflections and `textures/asphalt/{diff,nor,rough}.jpg` as the road, and does nothing when the files are missing. Tested with synthetic files (removed again).
-- Exact download links, names and folders: `.claude/docs/kart-art-options.md`. That file also lists Sketchfab search links (I could not open Sketchfab either, so no individual model is vouched for, and the doc says so), Tripo free-plan ideas, and which option fixes which weakness.
+- Exact download links, names and folders: `docs/dev/kart-art-options.md`. That file also lists Sketchfab search links (I could not open Sketchfab either, so no individual model is vouched for, and the doc says so), Tripo free-plan ideas, and which option fixes which weakness.
 
 ## Phase 43: Roles, events, folders
 - **43a Roles.** Phones are now players (P1-P4, controller) or guests (name + emoji + colour, no controller). The join message gained `name`, `emoji`, `role`; the answer gained `role`, `person`, `full`, the roster. New events `party:roster` (server to TV and phones), `remote:role` and `remote:profile` (phone to server). All additions; the old join still works (no `role` means "play"). If all four slots are taken, a phone that asked to play joins as a guest and is told so (before, it was turned away). Guests are capped at 200 per room. Buttons from guests are never relayed to the TV.
@@ -174,7 +174,7 @@ Full list in `PLAN-PARTY.md` section 12. Headlines: the tunnel contradicts "ever
 - **Code deleted (found unused):** the old track-path builder `trackPath` and all "shortcut ramp" code in `kart-path.js` / `kart-track.js` (the rules of the old Turbo Karts; Cloud Gardens now simply lists its three ramps as plain numbers), the Pirate Kit character fallback in `karts-models.js` (no racer uses it any more), `TAU`, `angleDelta` and `gripTilt` in `pointer/orientation.js`, the `BUTTONS` list in `protocol.js`, and the unused `ITEM_ROWS`/`COIN_SPOTS` exports of the stadium adapter. Found by a script that lists every export nothing imports; exports only used inside their own file were left.
 - **Folders tidied:** the Turbo Karts files that sat among the games (`karts-*.js`, `kart-*.js`) and the `ow-kart/` engine folder now live in `public/games/turbo-karts/` (the entry file `games/turbo-karts.js` stays where the menu looks for games). All imports were rewritten by a script and the tests and browser checks re-run. README has a short "what is where" section.
 - **Notices:** `THIRD_PARTY_NOTICES.md` now lists only what is still used: Quaternius (characters and Pirate Kit), Kenney, three.js, pdf.js, Nunito, YouTube, Poly Haven (optional), OpenWii.
-- **Not built (by instruction):** PLAN-PARTY phases 47-52 (Party Games and the camera games) were left out; the run covered Milestone 3 (roles, photos, music, present). They stay in `.claude/docs/PLAN-PARTY.md`.
+- **Not built (by instruction):** PLAN-PARTY phases 47-52 (Party Games and the camera games) were left out; the run covered Milestone 3 (roles, photos, music, present). They stay in `docs/dev/PLAN-PARTY.md`.
 
 ## Poly Haven wired in; reference screenshots removed
 - The OpenWii reference screenshots (they showed Nintendo-derived art) were deleted from `docs/kart-compare/`; the comparison pictures there are now ours only (before and after). They stay in git history.
@@ -199,11 +199,11 @@ Full list in `PLAN-PARTY.md` section 12. Headlines: the tunnel contradicts "ever
 - Tests: random ports now avoid Chrome's blocked ports (4045, 6000, 6566, 6665-6669 caused ERR_UNSAFE_PORT flakes).
 
 ### Style guide (Phase 55 step 1): "toy-box living room at dusk"
-- `.claude/docs/STYLE.md` + `.claude/docs/style-board.html` (screenshot `docs/screenshots/style-board.png`). Fredoka (display) + Nunito (text); Night Den/Plum background with Cushion orange as the primary and the four player colors Sky, Pop, Mint, Butter. Waiting for the user's OK before applying it (logo, home, karts, 2D games, sounds, results).
+- `docs/dev/STYLE.md` + `docs/dev/style-board.html` (screenshot `docs/screenshots/style-board.png`). Fredoka (display) + Nunito (text); Night Den/Plum background with Cushion orange as the primary and the four player colors Sky, Pop, Mint, Butter. Waiting for the user's OK before applying it (logo, home, karts, 2D games, sounds, results).
 - Lottie files: `public/assets/lottie/` is not on origin/main yet (only the Kenney sounds arrived). Will use them as soon as they are pulled.
 
 ### Phase 55 (visual upgrade) step 1: light glossy style (replaces the dusk-plum draft)
-- New direction from the user's reference images (style only, nothing copied): light, clean, glossy; frosted glass panels, glossy tiles, isometric toy-diorama icons, bright toy 3D. `.claude/docs/STYLE.md`, `.claude/docs/style-board.html`, shared `public/css/theme.css` (`.theme-bg`, `.glass`, `.gloss`, `.round-btn`).
+- New direction from the user's reference images (style only, nothing copied): light, clean, glossy; frosted glass panels, glossy tiles, isometric toy-diorama icons, bright toy 3D. `docs/dev/STYLE.md`, `docs/dev/style-board.html`, shared `public/css/theme.css` (`.theme-bg`, `.glass`, `.gloss`, `.round-btn`).
 - Dependencies approved by the user and installed with `--legacy-peer-deps`: gsap, howler, lottie-web, pixi.js, pixi-filters, postprocessing@6.36.0 (last release that supports three r160), three.quarks@0.10.18 (the newest ones need three >= r165/r182; we stay on r160). Served from node_modules under `/vendor/*`; importmap in console.html.
 
 ### Phase 55 step 2: new home screen

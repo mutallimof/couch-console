@@ -394,7 +394,7 @@ and every later change gets harder the longer we wait. Why not "latest ever": po
 
 ---
 
-## 9. Corrections to `.claude/docs/REBUILD-PLAN.md`
+## 9. Corrections to `docs/dev/REBUILD-PLAN.md`
 
 (Not edited; the plan is yours to change.)
 - Mario-Kart-3.js and pingbin-cart are **not clean MIT**; Tetris-Party **is** Stacker-Party; Nathan-Richard-21 repo not found;

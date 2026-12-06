@@ -322,7 +322,7 @@ function closeApp() {
   anim.onfinish = () => { stage.hidden = true; busy = false; setPairing(); homeLive.focus(menu.focusedTile(), menu.focusedApp()); };
 }
 
-// The `api` object every game gets in mount(). See .claude/docs/PLAN.md, Phase 4.
+// The `api` object every game gets in mount(). See docs/dev/PLAN.md, Phase 4.
 function makeApi(cur, mode) {
   const { handlers, allowed } = cur;
   return {

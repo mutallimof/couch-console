@@ -1,6 +1,6 @@
 # Couch Console: Rebuild Plan ("Wii + high-quality kart racer")
 
-Put this file in the repo as `.claude/docs/REBUILD-PLAN.md`. Tick the boxes as you go.
+Put this file in the repo as `docs/dev/REBUILD-PLAN.md`. Tick the boxes as you go.
 
 ## The goal
 
@@ -52,7 +52,7 @@ The Tripo/Mixamo character pipeline is **dropped**.
 
 | # | Who | What | Status |
 |---|---|---|---|
-| 0 | Claude Code | **Reference audit:** clone the repos, check licenses, write `.claude/docs/REFERENCE-AUDIT.md`. No game changes. | [ ] |
+| 0 | Claude Code | **Reference audit:** clone the repos, check licenses, write `docs/dev/REFERENCE-AUDIT.md`. No game changes. | [ ] |
 | 1 | You + Claude Code | Test the current build on a real phone and TV, then build the **theme switch** (Light/Dark/Auto) | [ ] |
 | 2 | Claude Code | **Kart feel v2:** sphere controller, 3-tier drift, counter-steer, boost flames, skid marks, dust, speed lines, camera juice, tuning panel. Old handling behind "Classic handling". | [ ] |
 | 3 | Claude Code | **Kart look v2:** toon + outline + bloom, lighting per track, CC0 art pass on tracks | [ ] |
@@ -72,7 +72,7 @@ Each phase's prompt is written **after** the previous report is reviewed in the 
 ## Phase 0 prompt: reference audit (send to Claude Code now)
 
 ```
-Read CLAUDE.md, .claude/docs/HANDOFF.md and .claude/docs/REBUILD-PLAN.md first
+Read CLAUDE.md, .claude/docs/HANDOFF.md and docs/dev/REBUILD-PLAN.md first
 (no summary needed), then do the task below.
 
 TASK: Reference audit. RESEARCH ONLY - do not change any game, menu,
@@ -124,7 +124,7 @@ server or test code in this phase.
       docs/screenshots/audit-assets/ and note file sizes and tri counts.
       Do NOT add them to the game yet.
 
-4. Write .claude/docs/REFERENCE-AUDIT.md with:
+4. Write docs/dev/REFERENCE-AUDIT.md with:
    - a license table (repo, license, can copy code? yes/no/look-only)
    - per area: "Ours vs best reference", the specific technique to adopt,
      and whether to PORT CODE (allowed license + credit) or REIMPLEMENT
@@ -135,7 +135,7 @@ server or test code in this phase.
    - a recommendation: should we upgrade three.js first, and to which
      version (check what postprocessing and three.quarks latest need)
 
-5. Push only .claude/docs/REFERENCE-AUDIT.md and the audit screenshots.
+5. Push only docs/dev/REFERENCE-AUDIT.md and the audit screenshots.
    Don't commit any downloaded assets or cloned repos. No other changes.
 
 REPORT BACK: the license table, the top-10 list, the asset shortlist,

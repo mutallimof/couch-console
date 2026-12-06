@@ -4,7 +4,7 @@
 > The home screen is ONE grid of big tiles (Turbo Karts large, then Arcade, Channels, Photos, Music, Present, Settings; folders with no games are hidden); a folder opens as its own screen (B = back).
 
 One identity for everything: the TV, the phone remote, the games, the sounds. The references are the clean, glossy look of living-room console menus and bright toy-diorama icons; they are STYLE references only (no artwork, logos, characters or names are copied).
-Style board: `docs/screenshots/style-board.png` (source `.claude/docs/style-board.html`, which uses the real `public/css/theme.css`).
+Style board: `docs/screenshots/style-board.png` (source `docs/dev/style-board.html`, which uses the real `public/css/theme.css`).
 
 ## Idea: a bright toy-box on frosted glass
 Light, airy and glossy. A soft pastel gradient room, frosted-glass panels, rounded glossy tiles with a highlight and a soft shadow, and small isometric toy dioramas as icons. Games themselves are saturated, bright and toy-like. Everything is round and springy.

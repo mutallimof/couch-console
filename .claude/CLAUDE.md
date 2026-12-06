@@ -1,15 +1,15 @@
 # CLAUDE.md: Working rules for this project
 
 This project is a phone-controlled, Wii-style console that runs in the browser.
-**The full spec is in `.claude/docs/PLAN.md` (and `.claude/docs/PLAN-PARTY.md` for the party features). Decisions are written in `.claude/docs/DECISIONS.md`. Read the plan before doing anything.**
+**The full spec is in `docs/dev/PLAN.md` (and `docs/dev/PLAN-PARTY.md` for the party features). Decisions are written in `.claude/docs/DECISIONS.md`. Read the plan before doing anything.**
 
 ## How we work
-1. **Phases in test groups.** Build only the current test group from `.claude/docs/PLAN.md`. Do not start the next group until I confirm the current one works on my real phone. Groups: Phase 0 · Phase 1 · Phases 2+3 · Phases 4+5 · Phase 6 · Phase 7 · Phase 8 · Phase 9. Commit each phase separately (`Phase N: <name>`).
+1. **Phases in test groups.** Build only the current test group from `docs/dev/PLAN.md`. Do not start the next group until I confirm the current one works on my real phone. Groups: Phase 0 · Phase 1 · Phases 2+3 · Phases 4+5 · Phase 6 · Phase 7 · Phase 8 · Phase 9. Commit each phase separately (`Phase N: <name>`).
 2. **Ask before:**
-   - installing any dependency that isn't listed in `.claude/docs/PLAN.md` (or approved in `.claude/docs/PLAN-PARTY.md`)
+   - installing any dependency that isn't listed in `docs/dev/PLAN.md` (or approved in `docs/dev/PLAN-PARTY.md`)
    - deleting or renaming files
    - **Pushing (updated rule):** after each finished phase, if `npm test` passes, you may push the phase branch **and merge it into `main` and push `main`** without asking me. Run `npm test` on `main` after the merge. If tests fail, do **not** push; fix them or tell me. Never force-push, and never push secrets (`config.json`, `certs/`, `*.pem`, `photos/*`, `videos.txt`). Pushes other than finished-phase pushes still need my explicit "yes".
-   - changing the socket protocol from what `.claude/docs/PLAN.md` says
+   - changing the socket protocol from what `docs/dev/PLAN.md` says
 3. **Manual steps.** Whenever something needs me (installing a tool, running a command in a second terminal, scanning a QR code, testing on my phone, allowing a permission, creating something on GitHub), stop and print a block exactly like this, then wait for my answer:
 
    ```
@@ -28,7 +28,7 @@ This project is a phone-controlled, Wii-style console that runs in the browser.
 - Update docs ONCE at the end of a phase, never after each subtask.
 - By default update ONLY `.claude/docs/HANDOFF.md`, with targeted edits (change the lines that changed; never rewrite the whole file).
 - Touch `.claude/docs/DECISIONS.md` only when a decision actually changes; append one line.
-- Don't touch `.claude/docs/PLAN.md`, `.claude/docs/PLAN-PARTY.md` or `.claude/docs/STYLE.md` unless I ask.
+- Don't touch `docs/dev/PLAN.md`, `docs/dev/PLAN-PARTY.md` or `docs/dev/STYLE.md` unless I ask.
 - Keep `.claude/docs/HANDOFF.md` under 80 lines; cut old details instead of adding.
 - At the start of a chat, read only `CLAUDE.md` and `.claude/docs/HANDOFF.md`, plus any doc the prompt names. Don't summarize them back to me.
 - While working, run only the tests for the files you changed; run the full suite once before pushing.

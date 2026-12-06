@@ -21,6 +21,10 @@ Baseline: full `npm test` = 252 pass, 0 fail. Working tree was clean (no half-do
 
 No old screenshots, test output, backups, empty files or committed secrets were found at the top level.
 
+### Structure (Step 2)
+Moved with `git mv` to `docs/dev/`: PLAN, PLAN-PARTY, REBUILD-PLAN, KARTS-V2, REFERENCE-AUDIT, STYLE, kart-art-options, style-board.html, v2-compare.png, TEST-TOMORROW.
+Kept in `.claude/docs/`: HANDOFF, DECISIONS, this log. Moved to `_to_delete/`: `assets/rdf.rdf`. Every path reference was rewritten.
+
 ## Earlier cleanup (Part 9 of the overnight run)
 
 Every deletion, with the proof that it was unused. Nothing here is needed by the running app, the tests or the scripts

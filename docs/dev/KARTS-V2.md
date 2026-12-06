@@ -1,6 +1,6 @@
 # Turbo Karts v2: design (waiting for your OK, nothing is built)
 
-Read first: `.claude/docs/REFERENCE-AUDIT.md`, `.claude/docs/HANDOFF.md`, `public/games/turbo-karts.js`.
+Read first: `docs/dev/REFERENCE-AUDIT.md`, `.claude/docs/HANDOFF.md`, `public/games/turbo-karts.js`.
 The race rules (`ow-kart/rules.js`, fixed 120 Hz, tested) stay. The socket protocol does not change.
 
 ## 1. Art direction: "toys on the playroom floor"
@@ -14,7 +14,7 @@ Every track is a toy set someone built: moulded plastic, rubber, felt and a few 
 | Glow | Bloom only on the glow role. Drift tiers stay blue, orange, purple. No lens flares, no depth blur. |
 
 ## 2. Pilots and karts: today's code-built ones stay (decided)
-Decision after the comparison picture (`.claude/docs/v2-compare.png`): no KayKit bodies, no Kenney karts. The eight helmeted pilots
+Decision after the comparison picture (`docs/dev/v2-compare.png`): no KayKit bodies, no Kenney karts. The eight helmeted pilots
 with a visible face and the four toy karts stay as they are (`karts-pilot.js`, `karts-toykart.js`): original, no outside assets,
 names and ids unchanged. They only move to the shared material roles of section 1.
 
