@@ -1,58 +1,88 @@
-/* Home menu: the brand and the button hints on top, ONE grid of tiles (Turbo Karts large, then folders and hubs), and a dock at the bottom.
-   Components (tile, chip, focus ring, kbd) are in components.css; tokens in theme.css. */
-@keyframes tile-in { from { opacity: 0; transform: translateY(0.75rem) scale(0.97); } }
+/* Home menu: the focused item's picture fills the screen under a dark scrim; on top a status strip, the featured game (hero),
+   one row of games and one smaller row of apps. Components (tile, chip, focus ring, kbd) are in components.css; tokens in theme.css.
+   All text here is at least 1.5rem (24 px on a 1080p TV). */
 @keyframes tile-fade { from { opacity: 0; } }
 html, body { font-family: var(--font); }
 
-.menu { position: relative; height: 100%; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-7) var(--sp-4); overflow: hidden; isolation: isolate; }
-/* A very slow drifting glow behind everything (transform only: it costs almost nothing) */
-.menu::before, .menu::after { content: ''; position: absolute; z-index: -1; width: 62rem; height: 62rem; border-radius: 50%; filter: blur(2px); opacity: 0.55; pointer-events: none; will-change: transform; }
-.menu::before { left: -18rem; top: -26rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--c-accent) 16%, transparent), transparent); animation: glow-a 46s ease-in-out infinite alternate; }
-.menu::after { right: -22rem; bottom: -30rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--c-focus) 16%, transparent), transparent); animation: glow-b 58s ease-in-out infinite alternate; }
-@keyframes glow-a { to { transform: translate(34rem, 14rem) scale(1.15); } }
-@keyframes glow-b { to { transform: translate(-30rem, -16rem) scale(1.1); } }
+.menu { --scrim: 10, 13, 22; position: relative; height: 100%; display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4) var(--sp-7) var(--sp-4); overflow: hidden; isolation: isolate; color: #fff; }
+html[data-theme="light"] .menu { --scrim: 18, 28, 56; }
 
-.home-top { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-1) var(--sp-3); }
-.brand { display: inline-flex; align-items: center; gap: var(--sp-3); color: var(--c-text); font: 600 1.5rem var(--display); letter-spacing: -0.01em; }
-.panel-hint { margin: 0; }
-.back-hint { display: none; }
-.menu.in-folder .back-hint { display: inline-flex; }
+/* The background: two layers; the new picture fades in over the old one, then the old one is switched off */
+.bg { position: absolute; inset: 0; z-index: -2; background: var(--room); }
+.bg-layer { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 600ms var(--ease-inout); will-change: opacity; }
+.bg-layer.on { opacity: 1; }
+.bg-layer.instant { transition: none; }
+/* The scrim keeps the text readable on any picture: darkest under the text (left, bottom, top) */
+.scrim { position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
+  linear-gradient(180deg, rgba(var(--scrim), 0.8), rgba(var(--scrim), 0) 22%),
+  linear-gradient(0deg, rgba(var(--scrim), 0.95) 0%, rgba(var(--scrim), 0.84) 27%, rgba(var(--scrim), 0.4) 46%, rgba(var(--scrim), 0) 66%),
+  linear-gradient(90deg, rgba(var(--scrim), 0.9) 0%, rgba(var(--scrim), 0.7) 36%, rgba(var(--scrim), 0.2) 62%, rgba(var(--scrim), 0) 86%); }
+@media (prefers-reduced-motion: reduce) { .bg-layer { transition-duration: 1ms; } }
 
-.home { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-.crumb { margin: 0 0 0 var(--sp-3); font: 600 var(--fs-h1) / 1 var(--display); }
-/* ONE grid: the hero takes two columns and two rows on the left, the rest fills the right */
-.tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); padding: var(--sp-6); overflow: hidden auto; }
-.tiles .hero { grid-column: span 2; grid-row: span 2; }
-.tiles.in-folder .hero { grid-column: auto; grid-row: auto; }
-.tiles.in-folder { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: 17rem; align-content: start; }
-.tile { min-height: 0; }
-.hero .name { font-size: var(--fs-title); }
-
-/* Animated art: the focused tile's picture floats a little and a soft light sweeps across its plate (the hero plays a live 3D scene instead) */
-.ui-tile.focused .plate img { animation: art-float 3.4s var(--ease-inout) infinite alternate; }
-.ui-tile .plate::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.34) 50%, transparent 62%); transform: translateX(-120%); pointer-events: none; }
-.ui-tile.focused .plate::after { animation: art-sweep 3.8s var(--ease-inout) 0.4s infinite; }
-@keyframes art-float { from { transform: translateY(0) scale(1.05) rotate(-0.6deg); } to { transform: translateY(-2.5%) scale(1.07) rotate(0.8deg); } }
-@keyframes art-sweep { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
-.plate .live-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity var(--dur-3) var(--ease-out); }
-.plate.live-on .live-canvas { opacity: 1; }
-.plate.live-on > img { opacity: 0; transition: opacity var(--dur-3) var(--ease-out); animation: none; }
-@media (prefers-reduced-motion: reduce) { .menu::before, .menu::after, .ui-tile.focused .plate img, .ui-tile.focused .plate::after { animation: none; } }
-
-/* The dock: clock · what is focused · players · QR */
-.dock { display: flex; align-items: center; gap: var(--sp-6); padding: var(--sp-3) var(--sp-5); border-radius: var(--r-lg); background: color-mix(in srgb, var(--c-surface) 88%, transparent); box-shadow: var(--sh-1); }
-.when { display: flex; align-items: baseline; gap: var(--sp-3); min-width: 15rem; }
+/* Top strip: brand, clock, weather, players, QR */
+.home-top { display: flex; align-items: center; gap: var(--sp-6); }
+.brand { display: inline-flex; align-items: center; gap: var(--sp-3); font: 600 1.75rem var(--display); letter-spacing: -0.01em; }
+.when { display: flex; align-items: baseline; gap: var(--sp-3); }
 .clock { font: 600 2.25rem / 1 var(--display); font-variant-numeric: tabular-nums; }
-.date { font-weight: 700; font-size: 1.125rem; color: var(--c-muted); }
-.dock-focus { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
-.dock-focus b { font: 600 var(--fs-title) var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dock-focus span { color: var(--c-muted); font: 700 1.125rem var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sound-hint { padding: 0.2em 0.9em; border-radius: var(--r-pill); background: var(--c-warn-bg); color: var(--c-warn); font-weight: 700; font-size: 1.125rem; }
+.date { font: 700 1.5rem var(--font); color: rgba(255, 255, 255, 0.86); }
+.weather-chip { padding: 0.15em 0.8em; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.16); font: 700 1.5rem var(--font); }
 .status-right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-5); }
 .bar-players { display: flex; gap: var(--sp-2); }
-.mini-join { display: flex; align-items: center; gap: var(--sp-3); color: var(--c-muted); font: 700 1rem / 1.25 var(--font); }
-.mini-join img { width: 3.6rem; height: 3.6rem; padding: 3px; border-radius: var(--r-sm); background: #fff; image-rendering: pixelated; }
-.mini-join b { color: var(--c-text); font: 600 1.375rem var(--display); letter-spacing: 0.1em; }
+.menu .bar-players .ui-chip { width: 3.25rem; height: 3.25rem; padding: 0; justify-content: center; border-radius: 50%; font-size: 1.5rem; }
+.menu .bar-players .ui-chip.off { color: rgba(255, 255, 255, 0.78); border-color: rgba(255, 255, 255, 0.4); }
+.mini-join { display: flex; align-items: center; gap: var(--sp-3); font: 700 1.5rem / 1.15 var(--font); }
+.mini-join img { width: 4.5rem; height: 4.5rem; padding: 3px; border-radius: var(--r-sm); background: #fff; image-rendering: pixelated; }
+.mini-join b { font: 600 1.75rem var(--display); letter-spacing: 0.1em; }
+
+/* Hero: the featured game */
+.hero { flex: 1; min-height: 0; display: flex; align-items: flex-end; }
+.hero-card { padding: var(--sp-3) var(--sp-4); max-width: 62rem; border-radius: var(--r-lg); }
+.hero-eyebrow { margin: 0 0 var(--sp-2); font: 700 1.5rem var(--font); color: #FFC27A; }
+.hero-title { margin: 0; font: 600 6rem / 0.95 var(--display); letter-spacing: -0.02em; text-shadow: 0 0.2rem 1.5rem rgba(0, 0, 0, 0.5); }
+.hero-tag { margin: var(--sp-3) 0 var(--sp-5); font: 700 2rem / 1.2 var(--font); color: rgba(255, 255, 255, 0.94); text-shadow: 0 0.1rem 0.8rem rgba(0, 0, 0, 0.5); }
+.hero-actions { display: flex; align-items: center; gap: var(--sp-5); }
+.hero-play { display: inline-flex; align-items: center; gap: var(--sp-3); padding: 0.45rem 2.4rem 0.45rem 1.8rem; border-radius: var(--r-pill); background: var(--c-accent); color: var(--c-on-accent); font: 700 2.25rem var(--display); transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out); }
+.hero-best { padding: 0.25rem 1.1rem; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.16); font: 700 1.5rem var(--font); }
+/* The hero itself shows no frame: its Play button grows and glows when it has the focus */
+.menu .hero-card.focused { transform: none; box-shadow: none; }
+.hero-card.focused .hero-play { transform: scale(1.1); box-shadow: 0 0 0 0.25rem var(--ring, #fff), 0 0 3rem color-mix(in srgb, var(--c-accent) 70%, transparent); }
+
+/* The focused item's name and short description (the hero shows its own text) */
+.caption { margin: 0 0 var(--sp-2) var(--sp-3); min-height: 2.6rem; display: flex; align-items: baseline; gap: var(--sp-4); }
+.caption b { font: 600 2rem var(--display); }
+.caption span { font: 700 1.5rem var(--font); color: rgba(255, 255, 255, 0.9); }
+.menu.hero-focus .caption { visibility: hidden; }
+
+/* The rows: games (larger tiles) and apps (smaller tiles) */
+.rows { display: flex; flex-direction: column; gap: var(--sp-2); }
+.row-label { margin: 0 0 0 var(--sp-2); font: 700 1.5rem var(--font); color: rgba(255, 255, 255, 0.88); }
+.row { display: flex; gap: var(--sp-5); padding: var(--sp-2) var(--sp-2) var(--sp-3); }
+.menu .ui-tile { color: var(--c-text); }
+.tile.wide { flex: 0 0 17rem; height: 11.75rem; }
+.tile.small { flex: 0 0 11.25rem; height: 9.75rem; padding: var(--sp-2); gap: var(--sp-1); }
+.tile .plate { min-height: 0; }
+.tile .badge { position: absolute; top: var(--sp-2); left: var(--sp-2); z-index: 2; padding: 0.05em 0.6em; border-radius: var(--r-pill); background: var(--c-accent); color: var(--c-on-accent); font: 700 1.5rem var(--font); }
+/* Focused tile: scales up with a soft glow in its own color */
+.menu .tile.focused { transform: scale(1.08); box-shadow: 0 0 0 0.25rem var(--ring, var(--c-focus)), 0 0 2.5rem color-mix(in srgb, var(--tile, var(--c-accent)) 65%, transparent), var(--sh-3); }
+.menu .tile.pressed { transform: scale(0.97); }
+
+/* A folder opens as its own screen: a grid of its games */
+.crumb { margin: 0 0 0 var(--sp-3); font: 600 var(--fs-h1) / 1 var(--display); text-shadow: 0 0.1rem 0.8rem rgba(0, 0, 0, 0.5); }
+.tiles { display: none; }
+.menu.in-folder .hero, .menu.in-folder .rows { display: none; }
+.menu.in-folder .tiles { display: grid; flex: 1; min-height: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 15rem; align-content: start; gap: var(--sp-5); padding: var(--sp-5); overflow: hidden auto; }
+.menu.in-folder .home-top { order: -2; }
+.menu.in-folder .crumb { order: -1; }
+.menu.in-folder .caption { order: 2; }
+.menu.in-folder .home-hints { order: 3; }
+
+/* Bottom: button hints and the sound note */
+.home-hints kbd { font-size: 1.5rem; }
+.home-hints { display: flex; align-items: center; justify-content: space-between; }
+.home-hints .ui-hints { margin: 0; font-size: 1.5rem; color: rgba(255, 255, 255, 0.88); }
+.back-hint { display: none; }
+.menu.in-folder .back-hint { display: inline-flex; }
+.sound-hint { padding: 0.1em 0.9em; border-radius: var(--r-pill); background: var(--c-warn-bg); color: var(--c-warn); font: 700 1.5rem var(--font); }
 
 /* ---------- Result screens: the podium and confetti (results.js) ---------- */
 .podium { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin: 6px 0 10px; min-height: 20vh; }

@@ -1,5 +1,6 @@
 // Screenshots of Turbo Karts for design review: every track at the start and mid-race, or the split-screen views.
 //   node scripts/kart-shots.mjs <outDir> [tracks=all|park,city] [players=1] [fx=auto]
+// Env: KS_SIZE=1920x1080 (picture size), KS_NOHUD=1 (hide the HUD), KS_SECONDS (how far into the race), KS_EXTRA=1 (landmark and hazard views)
 // (headless browsers draw in software: each picture can take a few seconds)
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -23,7 +24,7 @@ const browser = await pw.chromium.launch();
 try {
   const B = `http://localhost:${PORT}`;
   for (const track of tracks) {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const ctx = await browser.newContext({ viewport: (([w, h]) => ({ width: w, height: h }))((process.env.KS_SIZE || '1280x720').split('x').map(Number)) });
     const tv = await ctx.newPage();
     tv.on('pageerror', (e) => console.log('page error:', String(e).slice(0, 200)));
     await tv.goto(`${B}/console.html?noboot=1&fx=${fx}&kartdebug=1&track=${track}`);
@@ -57,6 +58,7 @@ try {
     await tv.waitForFunction(() => window.__kart.race.state === 'racing', null, { timeout: 60000 });
     await tv.evaluate(() => { window.__kart.skip(Number(window.__KS_SECONDS || 24)); window.__kart.humans.forEach((h) => { h.cam = null; }); }); // (the camera snaps to the new place)
     await tv.waitForTimeout(3500);
+    if (process.env.KS_NOHUD) await tv.addStyleTag({ content: '.kart-hud, .kart-msg { display: none !important; }' }); // (clean pictures, e.g. for the home screen)
     await tv.screenshot({ path: `${outDir}/${track}-${players}p-mid.jpg`, type: 'jpeg', quality: 85, timeout: 120000 });
     if (process.env.KS_EXTRA) { // also: the track's landmark and its first hazards, from a fixed camera (KS_EXTRA=1)
       const views = await tv.evaluate(() => {

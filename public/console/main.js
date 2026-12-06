@@ -10,7 +10,9 @@ import { createPointers } from './pointer.js';
 import { createUiPointer, actionBar } from './ui-pointer.js';
 import { createGyroPointers } from './pointer/engine.js';
 import { createMenu } from './menu.js';
-import { createHomeLive } from './home-live.js';
+import { createHomeBg } from './home-bg.js';
+import { startHomeWeather } from './home-weather.js';
+import { lastPlayed, setLastPlayed, bestOf } from './records.js';
 import { createSettings } from './settings.js';
 import { sound } from './sound.js';
 import { playBoot } from './boot.js';
@@ -103,19 +105,25 @@ const prefs = {
 
 const apps = [...gameApps, createSettings(prefs)]; // Settings is built in, always last
 const taglines = await fetch('/console/taglines.json').then((r) => r.json()).catch(() => ({}));
-const homeLive = createHomeLive(); // (the focused hero tile plays a live 3D scene)
+const homeBg = createHomeBg(document.querySelector('.bg'));
+// Folders have no picture of their own: they borrow one game's scene
+const FOLDER_ART = { arcade: 'alien-strike', party: 'quick-draw', camera: 'photo-booth' };
 const menu = createMenu({
-  grid: $('tiles'), clock: $('clock'), date: $('date'), crumb: $('crumb'), apps, folders, icons,
+  hero: $('hero'), games: $('row-games'), appsRow: $('row-apps'), grid: $('tiles'), clock: $('clock'), date: $('date'), crumb: $('crumb'),
+  apps, folders, icons, taglines, bestOf, lastPlayed,
   onFocusChange: (column, entry, el, silent) => {
     if (!silent) sound.play('hover', { step: column });
-    // The dock says what is focused
-    if (entry) {
-      $('dock-title').textContent = entry.title;
-      $('dock-tag').textContent = taglines[entry.isFolder ? `folder:${entry.id}` : entry.id] || '';
-    }
-    homeLive.focus(el, entry);
+    if (!entry) return;
+    // The picture behind everything follows the focus; the caption says what it is
+    homeBg.show(entry.isFolder ? FOLDER_ART[entry.id] : entry.id, entry.color);
+    const isHero = el.classList.contains('hero-card');
+    document.querySelector('.menu').classList.toggle('hero-focus', isHero);
+    $('caption-title').textContent = entry.title;
+    $('caption-tag').textContent = taglines[entry.isFolder ? `folder:${entry.id}` : entry.id] || '';
   },
 });
+homeBg.preload(['turbo-karts', ...Object.values(FOLDER_ART), ...apps.map((a) => a.id)]);
+startHomeWeather($('weather-chip'));
 
 // ---------- Pairing / lobby ----------
 // The big pairing screen shows when no phone is connected (or from Settings -> Show QR).
@@ -265,10 +273,10 @@ function openApp(app) {
   current = { app, handlers: { button: new Set(), pointer: new Set(), swing: new Set(), wheel: new Set(), text: new Set(), booth: new Set(), party: new Set() }, allowed: new Set(), missing: new Set(), mounted: false };
   stage.style.setProperty('--tile', app.color);
   // Games (not the hubs and channels) pause the party music, unless Settings -> Party says otherwise
-  musicPlayer.setGameActive(!['music', 'photos', 'present', 'settings'].includes(app.id) && app.folder !== 'channels');
+  if (app.id !== 'settings') setLastPlayed(app.id);
+  musicPlayer.setGameActive(!['music', 'photos', 'present', 'settings', 'weather', 'timer', 'news', 'video'].includes(app.id));
   queueMicrotask(() => slides.refresh()); // (a running game covers the slides)
   menu.press();
-  homeLive.stop(); // (free the little 3D scene while a game runs)
   stage.hidden = false;
   const anim = REDUCED_MOTION
     ? stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease' })
@@ -319,7 +327,7 @@ function closeApp() {
       [{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: tileClip(menu.focusedTile()) }],
       { duration: ZOOM_BACK_MS, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
     );
-  anim.onfinish = () => { stage.hidden = true; busy = false; setPairing(); homeLive.focus(menu.focusedTile(), menu.focusedApp()); };
+  anim.onfinish = () => { stage.hidden = true; busy = false; setPairing(); menu.refresh(); };
 }
 
 // The `api` object every game gets in mount(). See docs/dev/PLAN.md, Phase 4.

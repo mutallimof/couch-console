@@ -2,7 +2,7 @@
 // (needs internet, no account or key).
 //   ◀ ▶ = change city · + / − = °C / °F · A = refresh · B = back to the menu
 
-const CITIES = [
+export const CITIES = [
   { name: 'My location', here: true },
   { name: 'London', lat: 51.51, lon: -0.13 }, { name: 'Baku', lat: 40.41, lon: 49.87 },
   { name: 'New York', lat: 40.71, lon: -74.01 }, { name: 'Istanbul', lat: 41.01, lon: 28.98 },

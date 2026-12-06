@@ -42,6 +42,7 @@ import { chasePose } from './turbo-karts/ow-kart/frame.js';
 import { TUNE, toggleTuningPanel } from './turbo-karts/karts-tuning.js';
 import { createSkids } from './turbo-karts/karts-skids.js';
 import { makeGem } from './turbo-karts/karts-items.js';
+import { recordBest } from '../console/records.js';
 import { lightOf } from './turbo-karts/karts-tokens.js';
 import { createHazards } from './turbo-karts/karts-hazards.js';
 import { pixelRatioFor, LABELS as QUALITY_LABELS } from './turbo-karts/karts-quality.js';
@@ -697,6 +698,9 @@ function showResults() {
   const order = race.standings.map((r) => views[r.id]);
   const lastRace = cup && cup.index >= cup.def.tracks.length - 1;
   const totals = cup ? addRace(cup.table, order) : null; // (the cup table with this race added)
+  // Keep the fastest finish on each track; the home screen shows the latest record
+  const here = ALL_TRACKS[selection.track], fastest = Math.min(...humans.map((h) => h.racer.finishTime).filter(Number.isFinite));
+  if (here && Number.isFinite(fastest) && recordBest(`turbo-karts:${here.id}`, fastest, '', true)) recordBest('turbo-karts', 0, `Best race ${formatTime(fastest)} · ${here.name}`, false, true);
   let banner, color = '#5B6577';
   if (cup && lastRace) {
     const w = totals[0];
