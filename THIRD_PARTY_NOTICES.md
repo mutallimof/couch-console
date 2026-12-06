@@ -42,7 +42,7 @@ still in the project (unused files were removed in the final cleanup).
   - Techniques (no code copied verbatim) in `karts-look.js` (PBR Neutral tone mapping,
     multisampled half-float effect chain) and `turbo-karts.js` (fill light, tight follow-shadow)
   - `public/games/juicy-slash.js`, `juicy-slash-rules.js`, `tests/juicy-slash.test.mjs`
-    (from `games/fruit-ninja/game.js`, `logic.js`, `logic.test.mjs` and `core/trail.js`)
+    (from OpenWii's slicing game: `game.js`, `logic.js`, `logic.test.mjs`, and `core/trail.js`)
   - `public/games/alien-strike.js`, `alien-strike-rules.js`, `tests/alien-strike.test.mjs`
     (from `games/alien-attack/game.js`, `logic.js`, `logic.test.mjs`)
   - `public/games/ow-audio.js` (from `core/audio.js`, the synthesized sound effects engine)

@@ -331,7 +331,7 @@ test('when packets stop, the cursor freezes instead of coasting', () => {
 });
 
 // ── Pose anchoring: the cursor's centre must stay the phone's centre ────────
-// The complaint that drove this: constant slashing (fruit ninja) un-centred
+// The complaint that drove this: constant slashing (a slicing game) un-centred
 // the cursor until the player recentred by hand every minute. Two mechanisms
 // fix it — overshoot headroom at the edges, and stillness re-anchoring to the
 // beam's absolute pose. Trajectories here are in the user's frame; everything
@@ -393,7 +393,7 @@ test('a held aim is never dragged — healing targets the pose, not the centre',
 });
 
 test('clamp loss is repaid mid-play — gentle aiming, no stillness required', () => {
-  // The real complaint: fruit ninja never contains 800ms of true stillness,
+  // The real complaint: a slicing game never contains 800ms of true stillness,
   // so drift piled up until the player pressed re-centre by hand. A clamped
   // swing's loss must now heal during ordinary between-slash aiming motion.
   const p = new Pointer({ degPerScreen: 30 });

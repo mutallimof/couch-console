@@ -812,7 +812,7 @@ function drawTrail() {
 // ── Audio ──────────────────────────────────────────────────────────────────
 const audio = new AudioEngine({ muted: api.sound.muted });
 
-// The fruit-ninja cue set: squishy slices, a throw-pop, a gong. Every one is
+// The slicing-game cue set: squishy slices, a throw-pop, a gong. Every one is
 // overridable by dropping audio/<name>.mp3 next to the server.
 audio.register('fn-throw', (a) => {
   a.noise({ dur: 0.22, gain: 0.1, type: 'bandpass', freq: 500, sweepTo: 2600, q: 1.6 });

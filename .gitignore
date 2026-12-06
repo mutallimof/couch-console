@@ -10,6 +10,9 @@ photos/*
 !photos/README.txt
 videos.txt
 .env
+.env.*
+!.env.example
+*.key
 
 # Generated output (screenshots from scripts/qa-shots.mjs, test runs)
 out/
@@ -19,8 +22,12 @@ playwright-report/
 # Editors and operating systems
 .DS_Store
 Thumbs.db
+Desktop.ini
 .idea/
 .vscode/
 
 # Logs
 *.log
+
+# Files waiting for the owner to delete them by hand
+_to_delete/
