@@ -1,4 +1,27 @@
-# Cleanup log (Part 9 of the overnight run)
+# Cleanup log
+
+## Cleanup pass 2026-12 (portfolio polish): inventory (Step 1)
+Baseline: full `npm test` = 252 pass, 0 fail. Working tree was clean (no half-done visual-upgrade changes found).
+"Chaos Karts" does not exist in this repo, so the hero game is **Turbo Karts**.
+
+| Path | Verdict | Note |
+|---|---|---|
+| `server/` | used | Express + Socket.IO relay, news, photos, music, party |
+| `public/` | used | `console/` TV shell, `phone/` remote, `games/`, `apps/`, `shared/`, `css/`, `assets/` |
+| `public/console/pixi-layer.js` | used | only by `games/balloon-pop.js` (not dead, keep) |
+| `tests/` | used | 38 files, node:test; e2e files need Playwright |
+| `scripts/` | used | run-tests, certs, tunnel, fresh-clone check; the others are dev tools (screenshots, icon and pilot renders) |
+| `docs/GUIDE.md`, `docs/screenshots/` | used | guide and README pictures |
+| `docs/TEST-TOMORROW.md` | stale | one-off phone checklist, moved to `docs/dev/` |
+| `.claude/docs/` PLAN*, REBUILD-PLAN, NEXT, KARTS-V2, REFERENCE-AUDIT, STYLE, kart-art-options, style-board.html, v2-compare.png | internal planning | moved to `docs/dev/` |
+| `.claude/skills/` (9 third-party design skills, 3.5 MB) + `skills-lock.json` | tooling, not part of the product | left in place, **your call** (see report) |
+| `public/assets/pirate-kit/rdf.rdf` | junk | license metadata from the asset download, moved to `_to_delete/` |
+| `package.json` devDependencies `@gltf-transform/*`, `meshoptimizer` | unused | only the deleted `build-cast.mjs` used them (report only, not removed) |
+| `photos/`, `videos.example.txt`, `config.example.json`, `.env.example`, `.nvmrc` | used | examples / placeholders, no private data |
+
+No old screenshots, test output, backups, empty files or committed secrets were found at the top level.
+
+## Earlier cleanup (Part 9 of the overnight run)
 
 Every deletion, with the proof that it was unused. Nothing here is needed by the running app, the tests or the scripts
 (checked by an import-graph scan of every JS module, a name search for every asset, and the full test suite).
