@@ -34,6 +34,9 @@ No old screenshots, test output, backups, empty files or committed secrets were 
 Moved with `git mv` to `docs/dev/`: PLAN, PLAN-PARTY, REBUILD-PLAN, KARTS-V2, REFERENCE-AUDIT, STYLE, kart-art-options, style-board.html, v2-compare.png, TEST-TOMORROW.
 Kept in `.claude/docs/`: HANDOFF, DECISIONS, this log. Moved to `_to_delete/`: `assets/rdf.rdf`. Every path reference was rewritten.
 
+## Polish pass, Step 2: Chaos Karts
+Not found anywhere this session can reach: no local or remote branch `claude/sweet-ramanujan-idolg9` (the remote has 12 branches, all fetched; none contains `chaos`, `KART-STUDY.md` or those tracks), no commit mentioning chaos, no `public/games/chaos-karts/`. Nothing was ported or removed; Turbo Karts stays the only kart game and the home hero. If that branch exists only on the owner's computer, push it and ask again.
+
 ## Earlier cleanup (Part 9 of the overnight run)
 
 Every deletion, with the proof that it was unused. Nothing here is needed by the running app, the tests or the scripts
