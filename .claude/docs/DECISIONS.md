@@ -250,3 +250,4 @@ Full list in `PLAN-PARTY.md` section 12. Headlines: the tunnel contradicts "ever
 
 - Phase 1: three is pinned exactly (0.186.1); the TV debug readout is toggled only on the TV (F3 / Settings), never by a link; Grand Stadium uses our own Couch Console emblem and "TURBO KARTS"; racer Daisy renamed Clover (Mario-character name).
 - Karts v2 (Stage A): pilots and karts stay code-built (no KayKit bodies, no Kenney karts); CC0 packs are for scenery only; the build runs in four stages (A Look, B Feel and sound, C Content, D optional), one owner test per stage; road is Slate on every track except Pirate Cove's wooden boardwalk; picture quality drops effects, never resolution.
+- Cleanup pass: the home is one hero + a games row + an apps row with the focused item's real-game screenshot behind it (Channels folder removed: Weather, Timer, News, Video are apps); TV text minimum 24 px.

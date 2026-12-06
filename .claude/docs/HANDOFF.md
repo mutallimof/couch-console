@@ -1,9 +1,9 @@
 # HANDOFF (read this first; keep under 60 lines, edit lines, don't rewrite)
 
 ## What it is
-A phone-controlled, Wii-style couch console in the browser. The laptop/TV shows a home screen with
+A phone-controlled couch console in the browser. The laptop/TV shows a home screen with
 tiles and games; phones join by QR code and act as remotes (D-pad, tilt pointer, kart pad, camera).
-Everything must be original: no Nintendo names, art, sounds or logos.
+Everything must be original: no third-party brand names, art, sounds or logos.
 
 ## Stack
 - Node 20+ / Express 5 / Socket.IO 4 (`server/index.js`, `server/*.js`): serves pages, relays phone input.
@@ -18,7 +18,7 @@ phone. Local https setup: `npm run certs`. Remote link: `cloudflared tunnel --ur
 Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does not turn it on; phone: `&debug=1`, not remembered). Full guide: `docs/GUIDE.md` (README is the short version).
 
 ## Current state (fix-and-finish run done; waiting for the owner's real phone/TV test)
-- Home screen, profiles, party hub (photos, music, present), 11 arcade/camera games, theme switch (Light/Dark/Auto).
+- Home screen (cleanup pass): full-bleed picture of the focused item (`public/assets/home/`, made by `scripts/home-art.mjs`), hero (Turbo Karts + best race), games row (Continue + folders), apps row. Profiles, party hub, 11 arcade/camera games, theme switch. TV text floor is 24 px (`--fs-hint` is 1.5rem).
 - Turbo Karts: 8 tracks (Sunny Park, Dune Canyon, Frosty Peaks, Block City, Sunset Avenue, Pirate Cove, Cloud Gardens,
   Grand Stadium), 8 code-built pilots, 6 items, 3-tier drift turbo, CPU drivers, 1-4 players. Rules: `ow-kart/rules.js`.
 - **Karts v2** (design: `docs/dev/KARTS-V2.md`, four stages). **Stage A (Look) is done, waiting for the owner's test:**
@@ -60,12 +60,12 @@ Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does 
 | 3 | Kart look v2: sky/ground/fog/road art pass per track, HUD, track-select previews | todo |
 | 4 | Phone remote v2: tilt smoothing, haptic roles | todo |
 | 5 | Items (original) | todo |
-| 6 | Home menu next-gen (channel grid, curved dock) | todo |
+| 6 | Home menu next-gen (hero + rows + live background) | done (cleanup pass) |
 | 7 | New cast (KayKit CC0) and karts | todo |
 | 8 | Party games, then camera games (`PLAN-PARTY.md`) | todo |
 | 9 | 4-player split screen | todo |
 
 ## Where things are
 - Plans: `docs/dev/PLAN.md`, `docs/dev/PLAN-PARTY.md`, `docs/dev/REBUILD-PLAN.md`; decisions: `.claude/docs/DECISIONS.md`; style: `docs/dev/STYLE.md`.
-- Audit screenshots: `docs/screenshots/audit-before/`, `audit-assets/`, `audit-three-trial/`, `after-upgrade/`.
+- README pictures: `docs/screenshots/`. Files waiting for the owner to delete: `_to_delete/` (git-ignored).
 - Workflow: phases in test groups; commit `Phase N: <name>`; docs updated once per phase (this file only by default).
