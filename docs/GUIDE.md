@@ -26,7 +26,7 @@ Everything the README leaves out: every game, party mode, settings, the local HT
    ```
    npm install
    ```
-   This downloads `express`, `socket.io` and `qrcode` into a `node_modules` folder. You only need to do this once (and again if `package.json` changes).
+   This downloads the libraries listed in `package.json` into a `node_modules` folder. You only need to do this once (and again if `package.json` changes).
 
 ---
 
@@ -38,7 +38,7 @@ Scan the QR code on the TV with any phone. The first time, the phone asks for yo
 - **🎮 Play**: you get a player slot (P1-P4, with a controller) and the **Remote** tab, plus **Photos**, **Music** and **Present**.
 - **👀 Just join**: you are a **guest** (no limit, 200 at most): you get Photos, Music and Present but no controller. Later, tap your name at the top → **Join as player** if a slot is free, or **Leave my player slot**. The same sheet has **Invite someone**, which shows a QR code on your phone so the next person can scan it.
 
-The TV shows who joins ("🦊 Ana joined"), keeps a small QR code on the home screen, and groups games in folders (**Arcade**, **Channels**; open one with A, go back with B, HOME or the Back tile). Folders are made from each game's `.game.json` (`"folder": "arcade"`) and `public/console/folders.json`.
+The TV shows who joins ("🦊 Ana joined") and keeps a small QR code in the top strip of the home screen. **The home screen:** the picture behind everything follows the focused item. The big featured game (Turbo Karts, with your best race time) is the hero; below it one row of **Games** (a **Continue** tile for the last game you played, then the **Arcade**, **Party Games** and **Camera** folders) and a smaller row of **Apps** (Weather, Timer, News, Music, Photos, Present, Video, Settings). Open a folder with A, go back with B, HOME or the Back tile. Folders are made from each game's `.game.json` (`"folder": "arcade"`) and `public/console/folders.json`. The pictures are screenshots of the real games, made by `scripts/home-art.mjs` (listed in `public/assets/home/index.json`).
 
 **Settings → Party:** name the party, start a new one, ask for approval before photos appear, set the photo storage limit, or **End party & delete data** (asks three times). Everything is saved on this laptop in the `data/` folder (not uploaded anywhere, and not in git).
 
@@ -207,3 +207,14 @@ If your laptop's Wi-Fi address changes (another network), run `npm run certs` ag
 The `certs` folder holds a private key: it is **never** uploaded to GitHub (it's in `.gitignore`).
 
 ---
+
+## Troubleshooting
+
+- **The phone cannot connect / the page does not open.** The phone must be on the **same Wi-Fi** as the laptop (guest or "client isolation" networks block it), or use `npm run tunnel`. Check the address under the QR code: `localhost` only works on the laptop itself. On Windows the firewall may ask to allow Node.js: choose **Allow** (private networks).
+- **The wrong address is in the QR code** (a virtual adapter, a VPN). Set `LAN_IP=192.168.x.y` in `.env` (the real Wi-Fi address; `npm start` lists every network it sees).
+- **"Motion needs a secure page" / the tilt does nothing.** You opened an `http://` address. Use the tunnel or the local certificate (see above). On iPhone: Settings → Apps → Safari → Clear History and Website Data, then reload, to be asked for motion access again.
+- **Camera (Photo Booth) does not start.** The browser must be allowed to use the camera: click the camera icon in the address bar and choose **Allow**. It needs `http://localhost` or an https address. The camera is only on while the Photo Booth is open.
+- **No sound.** Click the laptop page once (browsers block sound until you do) and check Settings → Sound.
+- **Turbo Karts is slow or stutters.** Press F3 for the speed readout. Turn **Cartoon look** and **Soft shadows** off in Settings. The game lowers its own picture quality when it cannot keep up; split screen with 3 to 4 players uses a smaller picture on purpose. Make sure the browser uses your graphics card (Chrome: Settings → System → "Use graphics acceleration").
+- **`npm install` fails.** Check `node -v` (20 or newer). Delete the `node_modules` folder and run it again.
+
