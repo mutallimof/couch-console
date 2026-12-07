@@ -18,12 +18,12 @@ test('every track has its own pair of the five style colors', () => {
   }
 });
 
-test('track paint comes from the palette: cream stripes, slate road (wood on the boardwalk)', () => {
+test('track paint comes from the palette: cream stripes, slate road (wood on the boardwalk and in the mill)', () => {
   for (const t of TRACKS) {
     assert.deepEqual({ road: t.road, curb: t.curb, wall: t.wall }, trackPaint(t.theme));
     assert.equal(t.curb[1], PALETTE.cream);
     assert.equal(t.wall[1], PALETTE.cream);
-    assert.equal(t.road, t.theme === 'pirate' ? PALETTE.wood : PALETTE.slate);
+    assert.equal(t.road, ['pirate', 'mill'].includes(t.theme) ? PALETTE.wood : PALETTE.slate);
   }
 });
 

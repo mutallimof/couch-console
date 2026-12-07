@@ -7,11 +7,11 @@ export const CHOICES = ['auto', ...LEVELS]; // what Settings offers
 export const LABELS = { auto: 'Auto', high: 'High', medium: 'Medium', low: 'Low' };
 
 // What a level draws. views = how many split-screen views share the laptop.
-//   high: 4x-quality edges (multisampling), soft contact shadows, outlines, glow · medium: outlines and glow, smoothed edges · low: the plain picture
+//   high: 4x-quality edges (multisampling), soft contact shadows, outlines, glow, the Toybox tilt-shift and grain · medium: outlines and glow, smoothed edges · low: the plain picture
 export function featuresFor(level, views = 1) {
-  if (level === 'low') return { post: false, ao: false, msaa: 0, outline: false, bloom: false };
-  if (level === 'medium') return { post: true, ao: false, msaa: 0, outline: true, bloom: true };
-  return { post: true, ao: views <= 2, msaa: views >= 3 ? 0 : 2, outline: true, bloom: true };
+  if (level === 'low') return { post: false, ao: false, msaa: 0, outline: false, bloom: false, toybox: false };
+  if (level === 'medium') return { post: true, ao: false, msaa: 0, outline: true, bloom: true, toybox: false };
+  return { post: true, ao: views <= 2, msaa: views >= 3 ? 0 : 2, outline: true, bloom: true, toybox: views <= 2 }; // (toybox = the tilt-shift blur and warm grain that make a track look like a toy diorama)
 }
 
 // How many drawn pixels per CSS pixel. Real pixels (so nothing is blurred), up to 2x; on a very large high-density

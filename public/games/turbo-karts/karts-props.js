@@ -44,6 +44,11 @@ export function propGeometries(THREE) {
     snowman: merge([part(THREE, ico(1.1, 1), '#FFFFFF', { y: 1.0 }), part(THREE, ico(0.8, 1), '#FFFFFF', { y: 2.4 }), part(THREE, ico(0.55, 1), '#FFFFFF', { y: 3.4 }),
       part(THREE, cone(0.1, 0.7, 5), '#F2701F', { y: 3.4, z: 0.6, rx: Math.PI / 2 }), part(THREE, cyl(0.5, 0.5, 0.15, 8), '#2B3445', { y: 3.9 }), part(THREE, cyl(0.3, 0.3, 0.5, 8), '#2B3445', { y: 4.2 })]),
     tower: merge([part(THREE, new THREE.BoxGeometry(1, 1, 1), '#FFFFFF', { y: 0.5 })]),
+    // a paper lantern on a wooden post: the post (lit like everything else) and the glowing lamp (drawn unlit, so it blooms at night)
+    lanternPost: merge([part(THREE, cyl(0.1, 0.14, 3.4, 6), '#4A3A32', { y: 1.7 }), part(THREE, new THREE.BoxGeometry(0.7, 0.12, 0.7), '#4A3A32', { y: 3.5 }), part(THREE, new THREE.BoxGeometry(0.7, 0.1, 0.7), '#4A3A32', { y: 4.45 })]),
+    lanternGlow: merge([part(THREE, new THREE.BoxGeometry(0.62, 0.86, 0.62), '#FFD27A', { y: 3.98 })]),
+    // a toy building block (a unit cube, scaled and tinted per copy)
+    block: merge([part(THREE, new THREE.BoxGeometry(1, 1, 1), '#FFFFFF', { y: 0.5 })]),
   };
 }
 
@@ -115,6 +120,27 @@ export function buildProps(THREE, def, path, terrain) {
     add(G.crystal, spots(46, { min: wall + 8, max: 60, rule: (s) => s.h > -1 }).map((p) => ({ ...p, s: 1 + r(), tint: ['#C9B3FF', '#FFB3DA', '#A7E8FF'][Math.floor(r() * 3)] })));
     balloons(THREE, group, terrain, r, 6, updaters);
     islets(THREE, group, terrain, r, G, mat);
+  } else if (theme === 'hollow') {
+    // a dark pine forest with lanterns on posts along both sides of the road: they are what lights the way
+    const dark = tints(['#8FB39E', '#7FA48E', '#9BC0AA', '#86AD96']);
+    add(G.pine, spots(560, { min: wall + 5, max: 210, slope: 1.2 }).map((p) => ({ ...p, s: p.s * 1.15, tint: dark() })));
+    add(G.roundTree, spots(130, { min: wall + 6, max: 160, slope: 1.0 }).map((p) => ({ ...p, tint: '#3F8C5C' })));
+    add(G.bush, spots(200, { min: wall + 3, max: 80 }).map((p) => ({ ...p, tint: '#2F6E4A' })));
+    add(G.rock, spots(60, { min: wall + 4, max: 140 }).map((p) => ({ ...p, s: 0.6 + r() * 0.8, tint: '#6B7089' })));
+    const posts = [], glows = [], off = path.roadHalf + 2.4, step = 12; // (every 12th sample of 1000: about 16 m)
+    for (let i = 0; i < path.SAMPLES; i += step) for (const side of [-1, 1]) {
+      if ((i / step + (side > 0 ? 1 : 0)) % 2) continue; // (alternate sides, so it reads as a path of lights)
+      const p = path.pts[i], n = path.nor[i];
+      const place = { x: p.x + n.x * off * side, y: p.y, z: p.z + n.z * off * side, rot: r() * 6.28, s: 1.15 };
+      posts.push(place); glows.push(place);
+    }
+    add(G.lanternPost, posts);
+    add(G.lanternGlow, glows, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  } else if (theme === 'mill') {
+    // toy building blocks in pastel colours standing around the wooden floor
+    const pastel = tints(['#FF8FB1', '#7FC8FF', '#FFD66B', '#8FE3B5', '#C3A6FF', '#FFA86B']);
+    add(G.block, spots(120, { min: wall + 6, max: 170, slope: 1.4 }).map((p) => ({ ...p, sx: 4 + r() * 6, sy: 4 + r() * 9, sz: 4 + r() * 6, tint: pastel() })));
+    add(G.block, spots(60, { min: wall + 3, max: 70, slope: 1.4 }).map((p) => ({ ...p, sx: 1.4 + r() * 1.4, sy: 1.4 + r() * 1.4, sz: 1.4 + r() * 1.4, tint: pastel() })));
   } else if (theme === 'city' || theme === 'avenue') {
     skyline(THREE, group, terrain, r, def);
   }

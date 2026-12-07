@@ -1,6 +1,6 @@
 // Turbo Karts track hazards, the part you see (the rules are in ow-kart/rules.js): toy things that cross the road,
 // ice sheets, wind. All built in code from the art tokens; nothing is created while racing.
-//   looks: ball · tumbleweed · taxi · cone · tail · tyres · pumpkin (movers) · ice (patch) · wind (gust)
+//   looks: ball · tumbleweed · taxi · cone · tail · tyres · pumpkin · marble · box (movers) · ice (patch) · wind (gust)
 import { Parts, toyMesh, roundBox } from './karts-toykit.js';
 import { PALETTE, ROLES, roleMaterial } from './karts-tokens.js';
 
@@ -28,6 +28,20 @@ function taxiGeometry(THREE) { // a small toy taxi, facing +x (the way it drives
   for (const z of [-0.92, 0.92]) for (const x of [-1.6, -1.1, -0.6, 0.6, 1.1, 1.6].slice(0)) if (Math.abs(x) < 1.7 && (Math.round(x * 2) % 2 === 0)) parts.add(new THREE.BoxGeometry(0.3, 0.26, 0.04), P.ink, [x * 0.6, 0.95, z]); // checker stripe
   for (const x of [-1.05, 1.05]) for (const z of [-0.85, 0.85]) parts.add(new THREE.CylinderGeometry(0.42, 0.42, 0.36, 14), P.ink, [x, 0.42, z], [Math.PI / 2, 0, 0]);
   parts.add(new THREE.SphereGeometry(0.16, 8, 6), P.cream, [1.72, 0.9, 0.55]); parts.add(new THREE.SphereGeometry(0.16, 8, 6), P.cream, [1.72, 0.9, -0.55]);
+  return parts.merge();
+}
+function marbleGeometry(THREE, r) { // a big glass marble: a deep-blue ball with a swirl of bright rings and a glossy highlight
+  const parts = new Parts();
+  parts.add(new THREE.SphereGeometry(r, 16, 12), '#2B4FB8');
+  [[P.cream, 0, 0], [P.butter, 1.1, 0.7], [P.pop, 0.4, 2.1]].forEach(([c, rx, rz]) => parts.add(new THREE.TorusGeometry(r * 1.0, r * 0.1, 6, 24), c, [0, 0, 0], [rx, 0, rz]));
+  parts.add(new THREE.SphereGeometry(r * 0.22, 8, 6), P.cream, [-r * 0.45, r * 0.55, r * 0.55]);
+  return parts.merge();
+}
+function boxGeometry(THREE, r) { // a cardboard box with a strip of tape, tumbling across the road
+  const parts = new Parts(), side = r * 1.6;
+  parts.add(roundBox(side, side, side, side * 0.06), '#C9A57A', [0, 0, 0]);
+  parts.add(roundBox(side * 1.02, side * 0.2, side * 1.02, side * 0.04), '#E6D3A8', [0, 0, 0]);
+  parts.add(roundBox(side * 0.2, side * 1.02, side * 1.02, side * 0.04), '#E6D3A8', [0, 0, 0]);
   return parts.merge();
 }
 function coneGeometry(THREE) {
@@ -63,6 +77,8 @@ const MOVER = {
   pumpkin: { geo: (T, h) => pumpkinGeometry(T, h.radius), lift: (h) => h.radius * 0.8, roll: true },
   taxi: { geo: (T) => taxiGeometry(T), lift: () => 0, face: true },
   tail: { geo: (T) => tailGeometry(T), lift: () => 0, face: true, wiggle: true },
+  marble: { geo: (T, h) => marbleGeometry(T, h.radius), lift: (h) => h.radius, roll: true },
+  box: { geo: (T, h) => boxGeometry(T, h.radius), lift: (h) => h.radius * 0.8, roll: true, bounce: 0.15 },
   cone: { geo: (T) => coneGeometry(T), lift: () => 0 },
   tyres: { geo: (T) => tyresGeometry(T), lift: () => 0 },
 };

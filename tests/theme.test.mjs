@@ -1,23 +1,23 @@
 // Tests for the light/dark/auto theme resolution in public/shared/theme.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveTheme, nextChoice, normalizeChoice } from '../public/shared/theme.js';
+import { resolveTheme, nextChoice, normalizeChoice, THEME_NAMES } from '../public/shared/theme.js';
 
-test('auto follows the device, light and dark ignore it', () => {
-  assert.equal(resolveTheme('auto', true), 'dark');
-  assert.equal(resolveTheme('auto', false), 'light');
-  assert.equal(resolveTheme('light', true), 'light');
-  assert.equal(resolveTheme('dark', false), 'dark');
+test('one look, two moods: Toybox Day and Movie Night, and the device setting is ignored', () => {
+  assert.equal(resolveTheme('light'), 'light');
+  assert.equal(resolveTheme('dark'), 'dark');
+  assert.deepEqual(THEME_NAMES, { light: 'Toybox Day', dark: 'Movie Night' });
 });
 
-test('unknown saved values fall back to auto', () => {
-  assert.equal(normalizeChoice('purple'), 'auto');
-  assert.equal(normalizeChoice(null), 'auto');
-  assert.equal(resolveTheme(undefined, true), 'dark');
+test('unknown or old saved values (including "auto") fall back to Toybox Day', () => {
+  assert.equal(normalizeChoice('purple'), 'light');
+  assert.equal(normalizeChoice('auto'), 'light');
+  assert.equal(normalizeChoice(null), 'light');
+  assert.equal(resolveTheme(undefined), 'light');
 });
 
-test('the Settings button cycles Light -> Dark -> Auto', () => {
+test('the Settings button switches Day <-> Movie Night', () => {
   assert.equal(nextChoice('light'), 'dark');
-  assert.equal(nextChoice('dark'), 'auto');
-  assert.equal(nextChoice('auto'), 'light');
+  assert.equal(nextChoice('dark'), 'light');
+  assert.equal(nextChoice('auto'), 'dark');
 });

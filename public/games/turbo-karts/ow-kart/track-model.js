@@ -22,7 +22,7 @@ export const GLIDE_LENGTH = 34; // metres of road a glide ramp's flight covers
  * def: one of our track definitions (kart-path.js TRACKS): points [[x, height, z], ...] scaled by
  * def.scale, pads / boxes / coins / glides as fractions (0..1) of the lap.
  */
-export function createTrackModel(def, { roadHalf = 10, wallHalf = 14.5, SUB = 32, stretch = def.stadium ? 1 : STRETCH } = {}) {
+export function createTrackModel(def, { roadHalf = def.roadHalf ?? 10, wallHalf = def.wallHalf ?? roadHalf + 4.5, SUB = 32, stretch = def.stadium ? 1 : STRETCH } = {}) {
   const scale = (def.scale ?? 1) * stretch;
   const CONTROL = def.points.map(([x, y, z]) => ({ x: x * scale, z: z * scale, y }));
   const N = CONTROL.length;

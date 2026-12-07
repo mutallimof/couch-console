@@ -1,4 +1,4 @@
-// Timer channel: a big clock, a countdown timer and a stopwatch, readable from the couch.
+// Party Timer: a big clock, a countdown timer (with turn presets) and a stopwatch, readable from the couch.
 // Works offline. Handy for turn timers, board games, cooking or a break between races.
 //   ◀ ▶ = Clock / Timer / Stopwatch · A = start / pause · B = back to the menu
 //   Timer: ▲ ▼ = ±1 minute · + / − = ±10 seconds (once started: − = reset)
@@ -7,6 +7,7 @@
 import { formatTime, createCountdown, createStopwatch } from './timer-logic.js';
 
 const MODES = ['Clock', 'Timer', 'Stopwatch'];
+const PRESETS = [['30 s', 30000], ['1 min', 60000], ['2 min', 120000], ['5 min', 300000], ['10 min', 600000]]; // (turn timers for games, "five more minutes", the kettle)
 const KEY = 'couch.timer';
 const RING = 2 * Math.PI * 180; // the progress ring's length (radius 180)
 
@@ -43,9 +44,10 @@ function build() {
   else if (mode === 1) {
     body = `<div class="tm-dial"><svg viewBox="0 0 400 400" aria-hidden="true">
         <circle cx="200" cy="200" r="180" class="tm-track"/><circle cx="200" cy="200" r="180" class="tm-ring" stroke-dasharray="${RING}"/></svg>
-      <div class="tm-big tm-left"></div><div class="tm-state"></div></div>`;
+      <div class="tm-big tm-left"></div><div class="tm-state"></div></div>
+      <div class="tm-presets">${PRESETS.map(([label, ms]) => `<button type="button" class="ui-chip tm-preset" data-ms="${ms}" style="--player:var(--c-accent)">${label}</button>`).join('')}</div>`;
   } else body = '<div class="tm-big tm-watch"></div><ol class="tm-laps"></ol>';
-  root.innerHTML = `<div class="channel-head"><h1>Timer</h1><div class="tm-tabs">${tabs}</div><span class="tm-hint"></span></div>
+  root.innerHTML = `<div class="channel-head"><h1>Party Timer</h1><div class="tm-tabs">${tabs}</div><span class="tm-hint"></span></div>
     <div class="tm-body">${body}</div>`;
   draw();
 }
@@ -119,7 +121,7 @@ function onButton({ button, state }) {
 
 export default {
   id: 'timer',
-  title: 'Timer',
+  title: 'Party Timer',
   color: '#E8590C',
   icon: ICON,
   minPlayers: 1,
@@ -134,6 +136,10 @@ export default {
     root = document.createElement('div');
     root.className = 'channel timer';
     container.append(root);
+    root.addEventListener('click', (ev) => { // a preset chip (with the pointer): only while the timer has not been started
+      const ms = Number(ev.target.closest('.tm-preset')?.dataset.ms);
+      if (ms && mode === 1 && !started()) { timer.add(ms - timer.length); api.sound.play('tick'); save(); draw(); }
+    });
     api.onButton(onButton);
     api.actions([{ key: 'B', label: '‹ Back' }, { key: 'LEFT', label: '‹ Mode' }, { key: 'RIGHT', label: 'Mode ›' }, { key: 'A', label: 'Start / Pause' }, { key: 'MINUS', label: 'Reset' }, { key: 'UP', label: '+1 min' }, { key: 'DOWN', label: '−1 min' }, { key: 'PLUS', label: 'Lap' }]); // (on-screen keys, so the pointer can do everything the D-pad can)
     build();

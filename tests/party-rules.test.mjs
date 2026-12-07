@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDuel, DUEL } from '../public/games/party/duel-rules.js';
 import { createPotato, createGroupPotato, tickInterval, randomTask, POTATO } from '../public/games/party/potato-rules.js';
-import { createEggs, limits, ACTIONS } from '../public/games/party/eggs-rules.js';
 
 const seq = (...v) => { let i = 0; return () => v[i++ % v.length]; };
 const P = (...ids) => ids.map((id) => ({ id, name: id }));
@@ -87,29 +86,6 @@ test('hot potato: the tick speeds up, group mode keeps a tally, tasks are all so
   assert.deepEqual(g.nameOut('  '), ['Ana'], 'blank names are ignored');
   assert.equal(g.again(20).type, 'bomb');
   for (let i = 0; i < 30; i++) { const t = randomTask(seq(i / 30, (i * 7 % 30) / 30)); assert.ok(t.text && t.answer !== undefined, t.kind); }
-});
-
-test('steady hands: careful movement is fine, a jolt or a long tilt drops the egg, and it gets stricter', () => {
-  const e = createEggs({ players: P('a', 'b', 'c'), rng: seq(0), now: 0 });
-  for (let t = 0; t < 10; t += 0.1) { e.report('a', { w: 0.3, tilt: 0.3 }, t); e.report('b', { w: 0.45, tilt: 0.5 }, t); }
-  assert.deepEqual(e.state.alive, ['a', 'b', 'c'], 'careful: nobody drops');
-  assert.equal(e.report('c', { w: 0.99, tilt: 0.1 }, 10.1)[0].cause, 'jolt');
-  let drop = null;
-  for (let t = 10.2; t < 12 && !drop; t += 0.1) drop = e.report('b', { w: 0.2, tilt: 0.9 }, t)[0];
-  assert.equal(drop?.cause, 'tilt', 'held too tilted');
-  const end = e.report('b', { w: 0.2, tilt: 0.9 }, 12.5);
-  void end;
-  assert.ok(limits(80).tilt < limits(1).tilt && limits(80).jolt < limits(1).jolt);
-  const act = e.update(30);
-  assert.ok(act.length === 0 || ACTIONS.includes(act[0].text));
-});
-
-test('steady hands: the last egg wins; if the last two drop together the lowest wobble wins', () => {
-  const e = createEggs({ players: P('a', 'b'), rng: seq(0), now: 0 });
-  for (let t = 0; t < 5; t += 0.1) { e.report('a', { w: 0.5, tilt: 0.1 }, t); e.report('b', { w: 0.1, tilt: 0.1 }, t); }
-  const ev = e.report('a', { w: 1, tilt: 0 }, 5.1);
-  assert.equal(ev.at(-1).type, 'over');
-  assert.equal(ev.at(-1).winner, 'b');
 });
 
 // ---------- the phone's gesture helpers and the shared clock, with recorded (made-up but realistic) samples ----------

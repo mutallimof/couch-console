@@ -86,6 +86,11 @@ Deleted: `public/apps/on-this-day.game.json` (the old tile; the code lives on as
 
 ## Polish pass, Step 4: public-repo hygiene
 - Untracked with `git rm --cached` (still on disk, now in .gitignore): `.claude/skills/`, `skills-lock.json`, `docs/dev/`.
-- Brand and product names replaced by generic wording in CLAUDE.md, DECISIONS.md, HANDOFF.md, README, GUIDE, code comments and one test title. The OpenWii credit stays in THIRD_PARTY_NOTICES.md (MIT).
+- Brand and product names replaced by generic wording in CLAUDE.md, DECISIONS.md, HANDOFF.md, README, GUIDE, code comments and one test title. The the upstream MIT project credit stays in THIRD_PARTY_NOTICES.md (MIT).
 - Leftover grep hits in tracked files: only 3D model files under `public/assets/pirate-kit/` (random letters inside base64 data, not names).
 - Old commits still contain the old text (history is not rewritten).
+
+## Merge: Racer v2 and Party Mode (owner chose option A)
+- Merged `claude/elegant-franklin-f3en8l` into `main`. Home screen = my polish version; games, racer v2, Party Mode and their docs = that branch.
+- That branch had cut 8 games; their files stay deleted (Alien Strike, Balloon Pop, Gem Dungeon, Paddle Duel, Steady Hands, Table Tennis, Target Range). Their home pictures were removed with `git rm` (`public/assets/home/*.jpg`).
+- `PLAN-V2.md` moved to `docs/dev/` (local only). Party Mode appears as the "Game Night" tile first in the games row.

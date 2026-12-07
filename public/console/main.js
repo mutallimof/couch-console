@@ -18,7 +18,7 @@ import { sound } from './sound.js';
 import { playBoot } from './boot.js';
 import { loadApps } from './apps.js';
 import { createClock } from '../shared/clock.js';
-import { applyTheme, normalizeChoice, resolveTheme, systemPrefersDark } from '../shared/theme.js';
+import { applyTheme, normalizeChoice, resolveTheme } from '../shared/theme.js';
 
 const $ = (id) => document.getElementById(id);
 // (The TV's debug readout is never turned on by the link: only by F3 or Settings on the TV itself, see below.)
@@ -26,6 +26,13 @@ const $ = (id) => document.getElementById(id);
 const boot = new URLSearchParams(location.search).has('noboot') ? null : playBoot({ sound });
 // Games and channels, from their .game.json files (each loads on its own; see apps.js).
 // Loaded before connecting, so no server message can arrive before we're listening.
+// ?demo=3: after the keyboard player has taken P1 ("No phone? Use mouse & keyboard"), 3 virtual phones join by themselves (see demo.js)
+let demoStop = null;
+const DEMO = Number(new URLSearchParams(location.search).get('demo')) || 0;
+function startDemo() {
+  if (!DEMO || demoStop || !party.room) return;
+  import('./demo.js').then((m) => { if (!demoStop) demoStop = m.startDemo({ room: party.room, count: DEMO }); });
+}
 const gameApps = await loadApps();
 const viewerHub = createViewerHub({ socket, notify: (t) => party.toast(t) });
 const slides = createSlides({ socket, party, hub: viewerHub });
@@ -40,7 +47,7 @@ const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MODE_LABELS = { solo: 'Solo', versus: 'Versus', coop: 'Co-op' };
 
 // The "driver" controls the menu: P1, or the lowest-numbered player if P1 is away.
-const driverId = () => players.list().reduce((min, p) => Math.min(min, p.playerId), Infinity);
+const driverId = () => (DEMO && desk.active ? desk.id : players.list().reduce((min, p) => Math.min(min, p.playerId), Infinity)); // (in demo mode the keyboard player drives the menu)
 
 // ---------- Pointer sensitivity (1 = slow ... 10 = fast) ----------
 // How far you turn the phone to cross the screen (applied here, in pointer/engine.js).
@@ -58,17 +65,16 @@ let phoneSounds = true;
 try { phoneSounds = localStorage.getItem('couch.phoneSounds') !== '0'; } catch { /* ignore */ }
 const sendSettings = () => socket.emit(EV.FEEDBACK_SETTINGS, { phoneSounds, theme: resolvedTheme });
 
-// Theme: Light / Dark / Auto (follows the laptop), remembered in this browser ("per console").
-// ?theme=light|dark|auto forces a choice for this visit. The phones get the resolved value.
-let themeChoice = 'auto';
+// Theme: Toybox Day or Movie Night (the same look, dimmed), remembered in this browser ("per console").
+// ?theme=light|dark forces a choice for this visit. The phones get the resolved value.
+let themeChoice = 'light';
 try { themeChoice = normalizeChoice(new URLSearchParams(location.search).get('theme') || localStorage.getItem('couch.theme')); } catch { /* ignore */ }
 let resolvedTheme = 'light';
 function refreshTheme() {
-  const next = applyTheme(resolveTheme(themeChoice, systemPrefersDark()));
+  const next = applyTheme(resolveTheme(themeChoice));
   resolvedTheme = next;
   if (socket.connected) sendSettings();
 }
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => themeChoice === 'auto' && refreshTheme());
 refreshTheme();
 
 const prefs = {
@@ -155,6 +161,7 @@ function onConnect() {
   socket.emit(EV.CONSOLE_CREATE, (res) => {
     party.setRoom(res);
     showRoom(res.room);
+    if (desk.active) startDemo(); // (a keyboard player was already here before a reconnect)
     sendSettings(); // (the phones' theme, for those who join later it is also in their join answer)
     party.call('GET', '/music').then((s) => musicPlayer.onState(s)).catch(() => {}); // (a song may already be queued)
     slides.init(); // (a presentation may already be running)
@@ -168,7 +175,7 @@ socket.on('disconnect', () => {
 });
 
 socket.on(EV.PLAYER_JOINED, ({ playerId, color }) => {
-  if (desk.active) desk.stop(); // a real phone takes over from the mouse
+  if (desk.active && !DEMO) desk.stop(); // a real phone takes over from the mouse (not in demo mode: the keyboard player stays, in the fourth seat)
   const isNew = !players.isConnected(playerId);
   players.join(playerId, color);
   if (isNew) sound.play('join');
@@ -180,7 +187,7 @@ socket.on(EV.PLAYER_JOINED, ({ playerId, color }) => {
     current.allowed.add(playerId);
   }
 });
-socket.on(EV.PARTY_ROSTER, (r) => { party.onRoster(r); renderGuests(); });
+socket.on(EV.PARTY_ROSTER, (r) => { party.onRoster(r); renderGuests(); renderSlots(); }); // (renderSlots again: the pawns show names, which arrive with the roster)
 socket.on(EV.PARTY_ACTIVITY, ({ entry }) => party.emitActivity(entry)); // (shown as a note on the TV; the Activity tab is on the phones)
 socket.on(EV.PARTY_PHOTO, (e) => party.emitPhoto(e));
 socket.on(EV.MUSIC_STATE, (s) => musicPlayer.onState(s));
@@ -221,8 +228,11 @@ function renderSlots() {
       <div class="slot-state">${s.connected ? 'Connected' : 'Waiting…'}</div>
     </div>`).join('');
   $('slots').innerHTML = html;
-  $('bar-players').innerHTML = players.slots().map((s) => `
-    <span class="ui-chip ${s.connected ? 'on' : 'off'}" style="--player:${s.color}">P${s.playerId}</span>`).join('');
+  // Coloured pawns with names (an empty seat is an outlined pawn)
+  $('bar-players').innerHTML = players.slots().map((s) => {
+    const who = s.connected ? party.personOfPlayer(s.playerId)?.name : '';
+    return `<span class="ui-chip pawn ${s.connected ? 'on' : 'off'}" style="--player:${s.color}"><i class="pawn-body"></i><b>${who ? who.replace(/[<>&"]/g, '') : `P${s.playerId}`}</b></span>`;
+  }).join('');
 }
 
 players.onChange(() => {
@@ -580,10 +590,11 @@ const desk = {
   id: 1,
   start() {
     this.active = true;
-    this.id = 1;
+    this.id = DEMO ? 4 : 1; // (in demo mode the virtual phones are P1 to P3 on the server; the keyboard player is the fourth seat)
     document.body.classList.add('desk-mode');
     players.join(this.id, colorFor(this.id));
     sound.play('join');
+    startDemo();
   },
   stop() {
     this.active = false;

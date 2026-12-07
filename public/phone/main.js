@@ -69,7 +69,7 @@ import * as photosPane from './photos.js';
 import * as musicPane from './music.js';
 import * as presentPane from './present.js';
 import * as activityPane from './activity.js';
-import { applyTheme, systemPrefersDark } from '../shared/theme.js';
+import { applyTheme } from '../shared/theme.js';
 
 // Theme: the TV decides (Settings -> Theme) and sends 'light' or 'dark'. Before that arrives we
 // use the last one we saw, or this phone's own setting, so the join screen is never a bright flash.
@@ -81,7 +81,7 @@ function followTheme(theme) {
 {
   let saved = null;
   try { saved = localStorage.getItem('couch.tvTheme'); } catch { /* ignore */ }
-  applyTheme(saved || (systemPrefersDark() ? 'dark' : 'light'));
+  applyTheme(saved || 'light');
 }
 party.registerPane('photos', 'Photos', '📸', photosPane);
 party.registerPane('music', 'Music', '🎵', musicPane);

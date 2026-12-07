@@ -56,7 +56,7 @@ test('party games: lobby, a duel measured on the phones, and the other two games
     await focusOn(tv, (b) => press(p1, b), 'folder:party');
     await press(p1, 'A');
     await tv.waitForSelector('.menu [data-focus="party:quick-draw"]');
-    assert.ok(await tv.$('.menu [data-focus="party:hot-potato"]') && await tv.$('.menu [data-focus="party:steady-hands"]'), 'all three games are in the folder');
+    assert.ok(await tv.$('.menu [data-focus="party:hot-potato"]'), 'both party games are in the folder');
     await shot('folder');
 
     // Quick Draw: both phones press Ready
@@ -85,8 +85,8 @@ test('party games: lobby, a duel measured on the phones, and the other two games
     await press(p1, 'B');
     await tv.waitForSelector('.menu .tile');
 
-    // Hot Potato and Steady Hands show their lobbies with the rules, and a phone can press Ready
-    for (const [id, cls] of [['hot-potato', '.hp'], ['steady-hands', '.sh']]) {
+    // Hot Potato shows their lobbies with the rules, and a phone can press Ready
+    for (const [id, cls] of [['hot-potato', '.hp']]) {
       await tv.waitForSelector(`.menu [data-focus="party:${id}"]`);
       await focusOn(tv, (b) => press(p1, b), `party:${id}`);
       await press(p1, 'A');

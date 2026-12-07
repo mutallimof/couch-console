@@ -5,21 +5,45 @@
 // THIRD_PARTY_NOTICES.md). Physics numbers and formulas are unchanged. Changes:
 //   - the track is an object passed in (this.track), not module globals;
 //   - several human players (split screen), not exactly one;
-//   - our own item and character names (the same six items by behavior);
+//   - our own item and character names. v2 (the plan's section 5): the six items are Boost Berry, Spark Rocket, Oil Slick, Bubble Shield,
+//     Magnet Hook and Comet Warning, each with a counter (see ITEM_INFO); off-road, slipstream and catch-up numbers are in RULES;
 //   - the imported-course, anti-gravity and ramp-jump branches are removed.
 import { contactResponse, kartContact } from './contact.js';
 import { roadFrame } from './frame.js';
 import { wrap, clamp, angle } from './track-model.js';
 
-// The six items, by behavior: slick (dropped behind you), orb (rolls ahead, bounces off walls),
-// seeker (homes in on the kart ahead), turbo (a boost), star (invincible for a while), comet (hits the leader)
+// The six items. The ids are old, the names and behavior are the plan's:
+//   slick = Oil Slick (dropped behind you, spins what hits it) · orb = Spark Rocket (a straight shot forward)
+//   seeker = Magnet Hook (pulls you toward the kart ahead) · turbo = Boost Berry (a speed burst)
+//   star = Bubble Shield (absorbs one hit) · comet = Comet Warning (hits the leader after a 1.5 s warning)
 export const ITEMS = ['slick', 'orb', 'seeker', 'turbo', 'star', 'comet'];
+export const ITEM_INFO = {
+  turbo: { name: 'Boost Berry', effect: 'A speed burst', counter: 'None, it is the reward' },
+  orb: { name: 'Spark Rocket', effect: 'A straight shot forward', counter: 'Jump or drift-hop over it' },
+  slick: { name: 'Oil Slick', effect: 'Dropped behind you, spins what it hits', counter: 'Hop over it' },
+  star: { name: 'Bubble Shield', effect: 'Absorbs one hit', counter: 'Pops if you ram a wall' },
+  seeker: { name: 'Magnet Hook', effect: 'Pulls you toward the kart ahead', counter: 'Brake-tap to break the pull' },
+  comet: { name: 'Comet Warning', effect: 'Targets the leader after a 1.5 s warning', counter: 'A shield, or a boost timed to the impact' },
+};
+// The numbers of the v2 feel (the debug tuning panel can change them while you play: ?debug=1)
+// Live handling tuning (the ?debug=1 panel, see karts-tuning.js): grip scales the steering, drift the sideways pull of a drift, boost the length of drift boosts
+export const FEEL = { grip: 1, drift: 1, boost: 1 };
+export const RULES = {
+  offRoad: 0.6,          // off-road keeps 60% of the top speed (it slows you by 40%)
+  catchUp: 0.06,         // the computer drivers' catch-up is capped at 6%
+  cometWarning: 1.5,     // seconds between the warning and the comet's impact
+  hookTime: 2.4, hookPull: 26, hookMax: 47, // Magnet Hook: how long it holds, how hard it pulls (m/s^2), the speed it can reach
+  slipstreamGap: 16, slipstreamLane: 2.6, slipstreamTime: 0.7, slipstreamMax: 3, // behind a rival for 0.7 s: up to +3 m/s
+  hopSafe: 0.05,        // a kart this deep into a hop (seconds left) is in the air: it jumps Spark Rockets and Oil Slicks
+  shieldWallAngle: 0.25, shieldWallSpeed: 14, // ramming a wall faster than this, at more than this angle (radians), pops the bubble
+};
 export const FIXED_DT = 1 / 120;
 // Computer drivers' skill: how close they get to the top speed (the human players ignore it)
-export const SKILLS = [0.96, 0.94, 0.93, 0.99, 0.92, 1.01, 0.97, 0.91];
+export const SKILLS = [0.96, 0.94, 0.93, 0.99, 0.92, 1.0, 0.97, 0.91]; // (none above 1: the computer never out-drives a human's top speed)
 export const EVENT_TYPES = [
   'countdown', 'go', 'rocket', 'burnout', 'hop', 'drift', 'turbo', 'boost', 'coin', 'box', 'itemReady',
   'useItem', 'hit', 'wall', 'glider', 'land', 'lap', 'finalLap', 'finish', 'results', 'bump', 'contact', 'hazard',
+  'warning', 'dodge', 'shieldPop', 'hookBreak', 'slipstream',
 ];
 
 export function seeded(seed = 381) {
@@ -62,6 +86,7 @@ function makeRacer(T, character, i, humans, kart) {
     drift: 0, charge: 0, tier: 0, hop: 0, boost: 0, star: 0, spin: 0, invulnerable: 0,
     gliding: false, flight: 0, flightY: 0, flightV: 0, item: null, roulette: 0, gasDownAt: null,
     lastInput: {}, itemDelay: 3 + i * 0.37, wallCooldown: 0, bumpCooldown: 0, hazardCooldown: 0,
+    shield: false, hook: null, slip: 0, slipping: false,
   };
 }
 
@@ -214,7 +239,7 @@ export class Race {
       gas: !!raw.gas, brake: !!raw.brake, drift: !!raw.drift, item: !!raw.item,
       steer: Number.isFinite(raw.steer) ? clamp(raw.steer, -1, 1) : 0,
     };
-    for (const k of ['hop', 'boost', 'star', 'spin', 'invulnerable', 'wallCooldown', 'bumpCooldown', 'contactCooldown', 'contactAnimation', 'hazardCooldown']) {
+    for (const k of ['hop', 'boost', 'spin', 'invulnerable', 'wallCooldown', 'bumpCooldown', 'contactCooldown', 'contactAnimation', 'hazardCooldown']) {
       r[k] = Math.max(0, (r[k] || 0) - dt);
     }
     r.sideVelocity = (r.sideVelocity || 0) * Math.exp(-dt * 2.5);
@@ -241,7 +266,7 @@ export class Race {
     if (r.drift && (!input.drift || r.speed < 8 || spinning || r.gliding)) {
       const tier = turboTier(r.charge);
       if (tier && !spinning) {
-        r.boost = Math.max(r.boost, [0, 0.65, 1.35, 2.15][tier]);
+        r.boost = Math.max(r.boost, [0, 0.65, 1.35, 2.15][tier] * FEEL.boost);
         this.emit('turbo', r, { tier });
       }
       r.drift = 0; r.charge = 0; r.tier = 0;
@@ -259,7 +284,7 @@ export class Race {
       for (const h of this.hazards) {
         if (h.type === 'mover' || Math.abs(wrap(r.s - h.s + L / 2, L) - L / 2) > h.length / 2) continue;
         if (h.type === 'gust') push += this.gustPush(h);
-        else if (r.star <= 0 && Math.abs(r.lateral - h.lateral) < h.width / 2) { grip = Math.min(grip, h.turn); cap = Math.min(cap, h.top); r.patch = h.look; }
+        else if (Math.abs(r.lateral - h.lateral) < h.width / 2) { grip = Math.min(grip, h.turn); cap = Math.min(cap, h.top); r.patch = h.look; }
       }
     }
     r.gust = push;
@@ -267,20 +292,41 @@ export class Race {
     if (auto) {
       // computer drivers: a skill factor and a gentle rubber band toward the leading human
       const lead = Math.max(...this.humans.map((h) => h.progress));
-      max *= r.skill * clamp(1 + (lead - r.progress) / 1400, 0.93, 1.09);
+      max *= Math.min(1, r.skill) * clamp(1 + (lead - r.progress) / 1400, 1 - RULES.catchUp, 1 + RULES.catchUp);
+    }
+    // Slipstream: a short time right behind a rival (and not beside it) tucks you into its air for a small, growing boost
+    let ahead = null;
+    if (!r.gliding && !spinning) {
+      for (const k of this.racers) {
+        if (k === r || k.finishTime !== null) continue;
+        const gap = wrap(k.s - r.s + L / 2, L) - L / 2;
+        if (gap > 1.5 && gap < RULES.slipstreamGap && Math.abs(k.lateral - r.lateral) < RULES.slipstreamLane && k.speed > 12 && (!ahead || gap < ahead.gap)) ahead = { k, gap };
+      }
+    }
+    r.slip = ahead && r.speed > 15 ? Math.min(r.slip + dt, RULES.slipstreamTime * 2) : Math.max(0, r.slip - dt * 2);
+    const tow = clamp((r.slip - RULES.slipstreamTime) / RULES.slipstreamTime, 0, 1) * RULES.slipstreamMax;
+    if (tow > 0.01 && !r.slipping) { r.slipping = true; this.emit('slipstream', r); } else if (tow <= 0.01) r.slipping = false;
+    max += tow;
+    // Magnet Hook: it pulls you toward the kart ahead; a brake tap, a spin, or reaching it ends the pull
+    if (r.hook) {
+      const tg = this.racers.find((k) => k.id === r.hook.target && k.finishTime === null);
+      const gap = tg ? wrap(tg.s - r.s + L / 2, L) - L / 2 : -1;
+      r.hook.t -= dt;
+      if (input.brake && tg) { this.emit('hookBreak', r); r.hook = null; }
+      else if (!tg || gap < 2 || gap > 95 || r.hook.t <= 0 || spinning) r.hook = null;
+      else { r.speed += RULES.hookPull * dt; r.sideVelocity += clamp(tg.lateral - r.lateral, -4, 4) * 5 * dt; max = Math.max(max, RULES.hookMax); }
     }
     if (r.boost > 0) max = 55;
-    if (r.star > 0) max = 53;
-    if (offroad && r.boost <= 0 && r.star <= 0) max *= 0.43;
+    if (offroad && r.boost <= 0) max *= RULES.offRoad;
     if (spinning) r.speed *= Math.exp(-5 * dt);
     else if (input.brake) r.speed = Math.max(-10, r.speed - 28 * dt);
     else if (input.gas) {
-      r.speed += (r.boost > 0 || r.star > 0 ? 35 : 15 * r.kit.accel) * dt;
+      r.speed += (r.boost > 0 ? 35 : 15 * r.kit.accel) * dt;
       r.speed = Math.min(r.speed, max);
     } else r.speed = Math.sign(r.speed) * Math.max(0, Math.abs(r.speed) - 5.5 * dt);
     if (r.speed > max) r.speed = Math.max(max, r.speed - 36 * dt);
     // No yaw momentum or centrifugal term: zero wheel means exactly straight. Turn rate is bounded at every speed.
-    const turn = (r.drift ? r.drift * 0.12 + r.steer * 0.92 : r.steer) * 1.48 * r.kit.turn * grip;
+    const turn = (r.drift ? r.drift * 0.12 * FEEL.drift + r.steer * 0.92 : r.steer) * 1.48 * r.kit.turn * grip * FEEL.grip;
     const turnAngle = turn * clamp(r.speed / 20, -0.5, 1) * dt * (r.gliding ? 0.52 : 1);
     const previousS = r.s, previousProgress = r.progress;
     r.heading = angle(r.heading + turnAngle);
@@ -298,6 +344,7 @@ export class Race {
       r.lateral = edge;
       // Wall glancing is a slide, never a forced 180-degree bounce
       const tangent = T.trackAt(r.s).heading, error = angle(r.heading - tangent);
+      if (r.shield && Math.sign(error) === side && Math.abs(error) > RULES.shieldWallAngle && r.speed > RULES.shieldWallSpeed) { r.shield = false; this.emit('shieldPop', r, { cause: 'wall' }); }
       if (Math.sign(error) === side && Math.abs(error) > 0.01) {
         r.heading = angle(tangent + error * 0.6);
         r.speed *= 0.86;
@@ -363,7 +410,7 @@ export class Race {
         r.hazardCooldown = 1.2;
         h.hitAt = this.raceTime;
         if (h.effect === 'bump') {
-          if (r.star <= 0) { r.speed *= 0.55; r.boost = 0; r.drift = 0; r.charge = 0; r.tier = 0; }
+          r.speed *= 0.55; r.boost = 0; r.drift = 0; r.charge = 0; r.tier = 0;
         } else this.hit(r, 'hazard');
         this.emit('hazard', r, { hazard: h.id, look: h.look, effect: h.effect });
         break;
@@ -399,24 +446,34 @@ export class Race {
     r.item = null;
     r.itemUse = { type, age: 0 };
     r.itemDelay = 2 + this.rng() * 3;
-    this.emit('useItem', r, { item: type, projectile: ['orb', 'seeker', 'comet'].includes(type) ? this.nextId : null });
+    this.emit('useItem', r, { item: type, projectile: ['orb', 'comet'].includes(type) ? this.nextId : null });
     if (type === 'turbo') r.boost = Math.max(r.boost, 2.3);
-    else if (type === 'star') { r.star = 7; r.spin = 0; }
-    else {
+    else if (type === 'star') { r.shield = true; r.spin = 0; }
+    else if (type === 'seeker') {
+      // Magnet Hook: the nearest kart ahead (within 70 m). Nobody there: it turns into a small boost instead of being wasted.
+      let near = null;
+      for (const k of this.racers) {
+        if (k.id === r.id || k.finishTime !== null) continue;
+        const gap = wrap(k.s - r.s + L / 2, L) - L / 2;
+        if (gap > 2 && gap < 70 && (!near || gap < near.gap)) near = { k, gap };
+      }
+      if (near) r.hook = { target: near.k.id, t: RULES.hookTime }; else r.boost = Math.max(r.boost, 1.1);
+    } else {
       const ordered = this.standings.filter((k) => k.id !== r.id && k.finishTime === null);
-      const target = type === 'comet' ? ordered[0] : ordered.filter((k) => k.progress > r.progress).at(-1);
+      const target = type === 'comet' ? ordered[0] : undefined;
       const direction = type === 'slick' ? -1 : 1;
       this.objects.push({
         id: this.nextId++, type, owner: r.id, s: wrap(r.s + direction * 3.5, L), lateral: r.lateral,
-        speed: type === 'slick' ? 0 : type === 'comet' ? 77 : type === 'seeker' ? 62 : 58,
-        age: 0, life: type === 'slick' ? 40 : 12, target: target?.id,
-        lateralVelocity: type === 'orb' ? Math.sin(angle(r.heading - T.trackAt(r.s).heading)) * 30 : 0,
+        speed: type === 'slick' ? 0 : type === 'comet' ? 77 : 58,
+        age: 0, life: type === 'slick' ? 40 : 12, target: target?.id, lateralVelocity: 0,
       });
     }
     return true;
   }
   hit(r, cause = 'orb', attacker = null) {
-    if (r.star > 0 || r.invulnerable > 0 || r.finishTime !== null) return false;
+    if (r.invulnerable > 0 || r.finishTime !== null) return false;
+    if (r.shield) { r.shield = false; r.invulnerable = 1; this.emit('shieldPop', r, { cause, attacker }); return false; } // Bubble Shield: one hit, absorbed
+    r.hook = null;
     r.spin = cause === 'comet' ? 1.65 : cause === 'hazard' ? 0.85 : 1.1;
     r.invulnerable = 2.3;
     r.speed *= 0.35;
@@ -464,8 +521,6 @@ export class Race {
               }
             }
           }
-          if (a.star > 0) this.hit(b, 'star', a.id);
-          if (b.star > 0) this.hit(a, 'star', b.id);
         }
       }
       if (!contacts) break;
@@ -482,13 +537,14 @@ export class Race {
       if (o.type === 'comet' && o.attack != null) {
         if (!target) { o.life = 0; continue; }
         o.attack += dt; o.s = target.s; o.lateral = target.lateral;
-        if (o.attack >= 0.85) {
-          for (const k of this.racers) if (Math.abs(wrap(k.s - target.s + L / 2, L) - L / 2) < 7) this.hit(k, 'comet', o.owner);
+        if (o.attack >= RULES.cometWarning) {
+          // the impact: a boost at this very moment dodges it, a shield absorbs it (hit() pops the bubble)
+          for (const k of this.racers) if (Math.abs(wrap(k.s - target.s + L / 2, L) - L / 2) < 7) { if (k.boost > 0 && k.finishTime === null) this.emit('dodge', k, { cause: 'comet' }); else this.hit(k, 'comet', o.owner); }
           o.life = 0;
         }
         continue;
       }
-      if (target && ['seeker', 'comet'].includes(o.type)) o.lateral += (target.lateral - o.lateral) * (1 - Math.exp(-dt * 7));
+      if (target && o.type === 'comet') o.lateral += (target.lateral - o.lateral) * (1 - Math.exp(-dt * 7));
       o.s = wrap(o.s + o.speed * dt, L);
       o.lateral += o.lateralVelocity * dt;
       if (o.lateral < -T.wallHalf + 1 || o.lateral > T.wallHalf - 1) {
@@ -502,8 +558,8 @@ export class Race {
         const a = wrap(oldS - wrap(oldProgress.get(r.id), L) + L / 2, L) - L / 2;
         const b = a + o.speed * dt - (r.progress - oldProgress.get(r.id));
         const along = Math.min(Math.abs(a), Math.abs(b)) < 2 || a * b <= 0;
-        if (along && Math.abs(o.lateral - r.lateral) < 2.3 && (!r.gliding || o.type === 'comet')) {
-          if (o.type === 'comet') { o.attack = 0; o.s = r.s; o.lateral = r.lateral; } else { this.hit(r, o.type, o.owner); o.life = 0; }
+        if (along && Math.abs(o.lateral - r.lateral) < 2.3 && (!r.gliding || o.type === 'comet') && (o.type === 'comet' || r.hop <= RULES.hopSafe)) {
+          if (o.type === 'comet') { o.attack = 0; o.s = r.s; o.lateral = r.lateral; this.emit('warning', r, { cause: 'comet' }); } else { this.hit(r, o.type, o.owner); o.life = 0; } // (a kart in the air from a drift-hop jumps over rockets and slicks)
           break;
         }
       }

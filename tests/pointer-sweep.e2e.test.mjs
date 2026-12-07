@@ -40,7 +40,7 @@ test('hover highlights and click works on every screen', { skip: !pw && 'Playwri
     // Home: hovering moves the focus, a click opens the tile
     const homeTiles = await hoverAll('.menu', 'home');
     const folders = homeTiles.filter((t) => t.sig.startsWith('folder:'));
-    assert.ok(folders.length >= 3);
+    assert.ok(folders.length >= 1);
     for (const f of folders) {
       await moveTo(f); await tv.mouse.click(f.x, f.y); await tv.waitForTimeout(900);
       assert.ok(await tv.evaluate(() => document.querySelector('.menu.in-folder') != null), `folder ${f.sig} did not open with a click`);
@@ -51,7 +51,7 @@ test('hover highlights and click works on every screen', { skip: !pw && 'Playwri
     // The apps that are plain screens: settings, photos, music, present, weather, timer
     const swept = [];
     for (const id of ['settings', 'photos', 'music', 'present', 'news', 'weather', 'timer']) {
-      // (weather and timer live in the Channels / Party folders; the others are on the home screen)
+      // (every app is in the home dock now; only the single games are in the Party folder)
       let tile = (await visible('.menu [data-focus]')).find((t) => t.sig === id);
       let folder = null;
       if (!tile) {

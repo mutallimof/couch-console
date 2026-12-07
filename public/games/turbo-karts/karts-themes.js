@@ -44,4 +44,15 @@ export const WORLD = {
   },
 };
 
+WORLD.hollow = {
+  sky: { zenith: '#070B26', mid: '#1B2A5C', horizon: '#3C4F86', cloud: '#5A6A9C', cloudShade: '#2B3868', cloudAmt: 0.3, sun: '#C9D6FF', night: true },
+  terrain: { apron: 2.5, blend: 22, profile: 'smooth', hillAmp: 26, hillFreq: 0.0058, hillStart: 60, hillEnd: 260, bump: 0.8,
+    colors: ['#1F4A35', '#265A40', '#1A3F2E'], low: '#16352A', slope: '#3A3550', patches: '#2E6A4A' },
+};
+WORLD.mill = {
+  sky: { zenith: '#5C9CE8', mid: '#A9D0F5', horizon: '#FFEBD0', cloud: '#FFFFFF', cloudShade: '#F1DDC4', cloudAmt: 0.35, sun: '#FFF1CE' },
+  terrain: { apron: 2.5, blend: 10, profile: 'smooth', hillAmp: 6, hillFreq: 0.008, hillStart: 60, hillEnd: 200, bump: 0.2,
+    colors: ['#E3B079', '#DCA66C', '#EBBA86'], low: '#D39A5E', slope: '#B98A5A', patches: '#F0C896' },
+};
+
 export const worldOf = (def) => WORLD[def.theme] || WORLD.park;

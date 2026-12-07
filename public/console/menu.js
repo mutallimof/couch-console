@@ -66,10 +66,10 @@ export function createMenu({ hero, games, appsRow, grid, clock, date, crumb, app
       t.querySelector('.plate').insertAdjacentHTML('beforeend', '<span class="badge">Continue</span>');
       row.push(t);
     }
+    // loose games that are neither the hero nor an app still come first (Game Night) in the games row
+    for (const a of apps) if (a.id !== HERO && !a.folder && !APP_ORDER.includes(a.id)) row.push(tile(a, a.id, 'wide'));
     const sorted = liveFolders().sort((a, b) => rank(FOLDER_ORDER, a) - rank(FOLDER_ORDER, b));
     for (const id of sorted) row.push(tile(folderEntry(id), `folder:${id}`, 'wide'));
-    // loose games that are neither the hero nor an app still get a place in the games row
-    for (const a of apps) if (a.id !== HERO && !a.folder && !APP_ORDER.includes(a.id)) row.push(tile(a, a.id, 'wide'));
     games.replaceChildren(...row);
     const small = apps.filter((a) => APP_ORDER.includes(a.id) && !a.folder).sort((a, b) => rank(APP_ORDER, a.id) - rank(APP_ORDER, b.id));
     appsRow.replaceChildren(...small.map((a) => tile(a, a.id, 'small')));

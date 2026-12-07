@@ -2,7 +2,7 @@
 // no avatar. It joins the room as a guest (unlimited at once, up to MAX_GUESTS), then only sends photos or a YouTube link,
 // through the same server routes (and so the same moderation and fair-queue rules) as every other phone.
 import { EV, ROOM_LETTERS, ROOM_CODE_LENGTH } from '../shared/protocol.js';
-import { applyTheme, systemPrefersDark } from '../shared/theme.js';
+import { applyTheme } from '../shared/theme.js';
 import { prepare } from './photos.js';
 import './no-zoom.js';
 
@@ -26,7 +26,7 @@ function getClientId() {
 const clientId = getClientId();
 const remembered = (() => { try { return localStorage.getItem('couch.guestName') || ''; } catch { return ''; } })();
 let joined = false, name = remembered;
-try { applyTheme(localStorage.getItem('couch.tvTheme') || (systemPrefersDark() ? 'dark' : 'light')); } catch { applyTheme('light'); }
+try { applyTheme(localStorage.getItem('couch.tvTheme') || 'light'); } catch { applyTheme('light'); }
 
 const headers = () => ({ 'x-couch-room': room, 'x-couch-client': clientId });
 const setConn = (state, text) => { $('dot').className = `dot ${state}`; $('conn-text').textContent = text; };

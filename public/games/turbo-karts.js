@@ -15,10 +15,11 @@ import { stadiumRoadTextures } from './turbo-karts/karts-polyhaven.js';
 import { buildSky } from './turbo-karts/karts-sky.js';
 import { setStadiumPavement } from './turbo-karts/ow-kart/stadium/materials.js';
 import { buildTrack, TRACKS, SUN_DIR } from './turbo-karts/kart-track.js';
+import { ROSTER } from './turbo-karts/kart-path.js';
 import { STADIUM } from './turbo-karts/ow-kart/stadium/stadium-def.js';
 import * as stadiumTrack from './turbo-karts/ow-kart/stadium/track.js';
 
-const ALL_TRACKS = [...TRACKS, STADIUM]; // our six courses plus the Grand Stadium
+const ALL_TRACKS = ROSTER.map((id) => [...TRACKS, STADIUM].find((t) => t.id === id)); // the six courses of the game (see ROSTER in kart-path.js)
 import { createLook } from './turbo-karts/karts-look.js';
 import { KARTS, ITEM_ICONS } from './turbo-karts/karts-data.js';
 import { GP_CHARACTERS as CHARACTERS, finishClip } from './turbo-karts/ow-kart/characters.js';
@@ -35,11 +36,12 @@ import { confetti } from '../console/results.js';
 import { createPodium } from './turbo-karts/karts-podium.js';
 import { CAR, loadAll } from './turbo-karts/karts-assets.js';
 import { THEME_MODELS } from './turbo-karts/karts-decor.js';
-import { Race, ITEMS, ordinal, formatTime } from './turbo-karts/ow-kart/rules.js';
+import { Race, ITEMS, ITEM_INFO, RULES, FEEL, ordinal, formatTime } from './turbo-karts/ow-kart/rules.js';
+import { createSynth } from '../shared/synth.js';
 import { createTrackModel } from './turbo-karts/ow-kart/track-model.js';
 import { renderPath } from './turbo-karts/ow-kart/render-path.js';
 import { chasePose } from './turbo-karts/ow-kart/frame.js';
-import { TUNE, toggleTuningPanel } from './turbo-karts/karts-tuning.js';
+import { TUNE, toggleTuningPanel, closeTuningPanel } from './turbo-karts/karts-tuning.js';
 import { createSkids } from './turbo-karts/karts-skids.js';
 import { makeGem } from './turbo-karts/karts-items.js';
 import { recordBest } from '../console/records.js';
@@ -124,13 +126,45 @@ function showSelect() {
 
 // ---------- Race setup ----------
 
-const ITEM_KINDS = ['slick', 'orb', 'seeker', 'comet'];
+const ITEM_KINDS = ['slick', 'seeker', 'comet']; // (things that exist on the road: Oil Slick, Spark Rocket (drawn with the 'seeker' rocket model), Comet; the Magnet Hook is a rope, the Bubble Shield a bubble)
 const takeItem = (kind) => itemPool.get(kind)?.pop() || makeItemMesh(kind);
 function giveItem(kind, m) { scene.remove(m); if (!itemPool.has(kind)) itemPool.set(kind, []); itemPool.get(kind).push(m); }
 
 
+// Sounds made by code (shared/synth.js): the engine of the first human's kart, a music loop for each track, drift tiers and whooshes
+const MUSIC = { park: 'meadow', pirate: 'bay', hollow: 'hollow', city: 'city', mill: 'mill', sky: 'clouds' };
+let synth = null, engineVoice = null, musicOn = false;
+function startMusic() {
+  if (musicOn || !synth?.available) return;
+  musicOn = true;
+  synth.setVolume(0.55);
+  synth.start(MUSIC[ALL_TRACKS[selection.track]?.id] || 'party');
+  engineVoice = synth.engine();
+}
+function stopMusic() { musicOn = false; synth?.stop(); engineVoice?.stop(); engineVoice = null; }
+
+// Magnet Hook ropes: one thin red cylinder per hooked kart, stretched between it and the kart it is pulled toward
+const ropes = new Map();
+const ROPE_UP = { x: 0, y: 1, z: 0 };
+function updateRopes() {
+  for (const r of race.racers) {
+    const tg = r.hook ? race.racers.find((k) => k.id === r.hook.target) : null;
+    let m = ropes.get(r.id);
+    if (!tg) { if (m) m.visible = false; continue; }
+    if (!m) { m = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1, 6), new THREE.MeshBasicMaterial({ color: '#F03E3E' })); scene.add(m); ropes.set(r.id, m); }
+    const a = new THREE.Vector3(r.x, r.y + 0.9, r.z), b = new THREE.Vector3(tg.x, tg.y + 0.9, tg.z);
+    m.visible = true;
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    m.scale.set(1, Math.max(0.01, a.distanceTo(b)), 1);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(ROPE_UP.x, ROPE_UP.y, ROPE_UP.z), b.sub(a).normalize());
+  }
+}
+
 function clearRace() {
+  stopMusic();
   podium?.dispose(); podium = null;
+  for (const m of ropes.values()) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
+  ropes.clear();
   for (const v of views) { scene.remove(v.mesh.root, v.mesh.shadow); if (v.mesh.q) qfx?.detach(v.mesh.q); }
   for (const m of objectMeshes.values()) giveItem(m.userData.kind, m);
   objectMeshes.clear();
@@ -343,17 +377,23 @@ function onRaceEvent(e) {
     case 'turbo': case 'boost': v.kick = 0; sfx('golden'); rumble(80, 'boost'); if (mine) shakeAt(v, TUNE.camera.shakeBoost + 0.2); break;
     case 'rocket': v.kick = 0; sfx('golden'); rumble(150); break;
     case 'burnout': sfx('bomb'); rumble(300); break;
-    case 'drift': if (mine && e.tier) { api.sound.play('tick'); rumble(30, `tier${Math.min(3, e.tier)}`); } break;
+    case 'drift': if (mine && e.tier) { api.sound.play('tick'); synth?.sfx(`tier${Math.min(3, e.tier)}`); rumble(30, `tier${Math.min(3, e.tier)}`); } break;
+    case 'hop': if (mine) synth?.sfx('screech'); break;
     case 'hit': v.mesh.anim?.play('HitReact'); sfx('bomb'); rumble(300, 'hit'); if (mine) shakeAt(v, TUNE.camera.shakeHit);
       fx.burst(v.racer.x, v.racer.y + 1.1, v.racer.z, ['#FFE066', '#FFD43B', '#FFF3BF', '#FFA94D']); break; // gold stars, like the upstream MIT project
     case 'wall': sfx('wall'); rumble(120, 'wall'); if (mine) shakeAt(v, TUNE.camera.shakeWall); if (v.mesh.q) qfx.puffDust(v.mesh.q, performance.now() / 1000, 0.2); break;
     case 'land': v.bounce = 0; sfx('wall'); rumble(60, 'land'); if (mine) shakeAt(v, TUNE.camera.shakeLand); if (v.mesh.q) qfx.puffDust(v.mesh.q, performance.now() / 1000, 0.4); break;
     case 'glider': sfx('clear'); rumble(60); break;
-    case 'go': views.forEach((k) => k.mesh.anim?.play('drive')); break; // (on the grid the pilots idle; now they lean in)
+    case 'go': views.forEach((k) => k.mesh.anim?.play('drive')); startMusic(); break; // (on the grid the pilots idle; now they lean in)
     case 'hazard': if (e.effect === 'bump') { v.mesh.anim?.play('hit'); sfx('wall'); rumble(140, 'wall'); if (mine) shakeAt(v, TUNE.camera.shakeWall + 0.15); if (v.mesh.q) qfx.puffDust(v.mesh.q, performance.now() / 1000, 0.3); } break; // (a spin comes with its own 'hit')
     case 'contact': rumble(40); break;
-    case 'useItem': sfx(e.item === 'turbo' || e.item === 'star' ? 'select' : 'shot'); rumble(30, 'item'); break;
+    case 'useItem': if (mine) synth?.sfx('whoosh'); sfx(e.item === 'turbo' || e.item === 'star' || e.item === 'seeker' ? 'select' : 'shot'); rumble(30, 'item'); break;
     case 'itemReady': break;
+    case 'warning': sfx('bomb'); if (mine) { rumble(200, 'hit'); shakeAt(v, 0.25); } break; // the comet found its target: 1.5 s to react
+    case 'shieldPop': sfx('clink'); rumble(60, 'wall'); if (v.mesh.q) qfx.puffDust(v.mesh.q, performance.now() / 1000, 0.5); break;
+    case 'dodge': sfx('golden'); rumble(60, 'boost'); break;
+    case 'hookBreak': sfx('wall'); break;
+    case 'slipstream': if (mine) { sfx('clear'); rumble(20, 'tier1'); } break;
     case 'finalLap': v.finalLapAt = race.raceTime; sfx('start'); break;
     case 'finish':
       v.mesh.anim?.play(finishClip(race.position(v.racer)));
@@ -448,7 +488,8 @@ function syncMeshes(t, dt) {
       else fx.drift(v.fxKart, r.drift ? r.tier : 0, dt);
     }
     updateExhaust(m.exhaust, r.boost, t / 1000);
-    m.shield.visible = r.star > 0;
+    m.shield.visible = !!r.shield;
+    if (r.shield) m.shield.scale.setScalar(1 + Math.sin(t * 0.008) * 0.04);
     // Tyre marks while drifting on the road
     if (skids) {
       const yaw = m.root.rotation.y, fx = Math.sin(yaw), fz = Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
@@ -460,6 +501,7 @@ function syncMeshes(t, dt) {
     m.shadow.material.opacity = 0.28 * clamp(1 - (r.gliding ? (r.flightY - T.surfaceAt(r.s, r.lateral).y) / 8 : 0), 0.2, 1);
   }
   hazardFx?.update(race, t / 1000);
+  updateRopes();
   // item boxes and coins: spin, and vanish while they're waiting to come back
   race.boxes.forEach((b, i) => { const m = boxMeshes[i]; m.visible = b.respawn <= 0; m.userData.spin?.(t / 1000); m.position.y = m.userData.y0 + Math.sin(t * 0.003 + i) * 0.18; });
   race.coins.forEach((c, i) => { const m = coinMeshes[i]; m.visible = c.respawn <= 0; m.rotation.y = t * 0.003; });
@@ -468,12 +510,11 @@ function syncMeshes(t, dt) {
   for (const o of race.objects) {
     live.add(o.id);
     let m = objectMeshes.get(o.id);
-    if (!m) { const kind = ITEM_KINDS.includes(o.type) ? o.type : 'orb'; m = takeItem(kind); m.userData.kind = kind; scene.add(m); objectMeshes.set(o.id, m); }
+    if (!m) { const kind = o.type === 'orb' ? 'seeker' : ITEM_KINDS.includes(o.type) ? o.type : 'seeker'; m = takeItem(kind); m.userData.kind = kind; scene.add(m); objectMeshes.set(o.id, m); }
     const p = T.surfaceAt(o.s, o.lateral);
     const striking = o.type === 'comet' && o.attack != null; // the meteor falls from the sky onto its target
-    m.position.set(p.x, p.y + (o.type === 'slick' ? 0.08 : striking ? 1.2 + 38 * (1 - Math.min(1, o.attack / 0.85)) ** 2 : 1), p.z);
+    m.position.set(p.x, p.y + (o.type === 'slick' ? 0.08 : striking ? 1.2 + 38 * (1 - Math.min(1, o.attack / RULES.cometWarning)) ** 2 : 1), p.z);
     if (m.userData.faces) { m.rotation.order = 'YXZ'; m.rotation.set(striking ? Math.PI / 2 : 0, yawOf(T.trackAt(o.s).heading), 0); }
-    else if (o.type === 'orb') m.rotation.y += dt * 4;
     m.userData.spin?.(t / 1000);
   }
   for (const [id, m] of objectMeshes) if (!live.has(id)) { giveItem(m.userData.kind, m); objectMeshes.delete(id); }
@@ -654,7 +695,7 @@ function buildHud() {
     el.style.setProperty('--player', h.color);
     el.style.setProperty('--hud-zoom', String(hudZoom(humans.length)));
     el.innerHTML = `<div class="kart-lap kh-pill"></div><div class="kart-time kh-pill"></div><div class="kart-cup kh-pill"></div>
-      <div class="kart-itembox"><div class="kart-item"></div></div><div class="kart-coins kh-pill"></div><div class="kart-speed kh-pill"></div>
+      <div class="kart-itembox"><div class="kart-item"></div><div class="kart-itemname"></div></div><div class="kart-coins kh-pill"></div><div class="kart-speed kh-pill"></div>
       <div class="kart-place-wrap"><img class="kart-face" src="${portraits[h.char.id]}" alt=""><div class="kart-place"></div></div>
       <div class="kart-drift"></div><div class="kart-msg"></div>${humans.length === 2 || humans.length === 4 ? '<canvas class="kart-minimap sm" width="112" height="112"></canvas>' : ''}`;
     root.append(el);
@@ -679,20 +720,23 @@ function updateHud() {
     set('.kart-coins', `<span class="coin"></span>${r.coins}`);
     const icon = r.roulette > 0 ? ITEM_ICONS[names[Math.floor(performance.now() / 90) % names.length]] : r.item ? ITEM_ICONS[r.item] : '';
     set('.kart-item', icon || '');
+    set('.kart-itemname', r.roulette > 0 ? '' : r.item ? ITEM_INFO[r.item].name : '');
     q('.kart-itembox').classList.toggle('ready', !!r.item && r.roulette <= 0);
     q('.kart-itembox').classList.toggle('rolling', r.roulette > 0);
     h.hud.classList.toggle('boosting', r.boost > 0);
-    set('.kart-drift', race.state === 'countdown' ? (race.count === 2 ? 'Press GAS now: rocket start!' : 'Get ready…') : r.spin > 0 ? 'Spin out!' : r.gliding ? 'Gliding!' : r.patch === 'ice' ? 'Ice! Steer early' : Math.abs(r.gust || 0) > 2.5 ? (r.gust > 0 ? 'Wind ›››' : '‹‹‹ Wind') : r.drift ? TIER_TEXT[r.tier] : r.star > 0 ? 'Star power!' : '');
+    set('.kart-drift', race.state === 'countdown' ? (race.count === 2 ? 'Press GAS now: rocket start!' : 'Get ready…') : r.spin > 0 ? 'Spin out!' : r.gliding ? 'Gliding!' : r.patch === 'ice' ? 'Ice! Steer early' : Math.abs(r.gust || 0) > 2.5 ? (r.gust > 0 ? 'Wind ›››' : '‹‹‹ Wind') : r.drift ? TIER_TEXT[r.tier] : r.hook ? 'Magnet! Brake to let go' : r.slipping ? 'Slipstream!' : r.shield ? 'Bubble shield!' : '');
     let msg = '';
     if (race.state === 'countdown') msg = race.count > 0 ? String(race.count) : '';
     else if (race.state === 'racing' && race.raceTime < 1) msg = 'GO!';
     else if (r.finishTime !== null) msg = `Finished ${ordinal(race.position(r))}!`;
     else if (h.finalLapAt != null && race.raceTime - h.finalLapAt < 2) msg = 'Final lap!';
+    else if (race.objects.some((o) => o.type === 'comet' && o.attack != null && o.target === r.id)) msg = 'Comet! Shield or boost!';
     set('.kart-msg', msg);
   }
 }
 
 function showResults() {
+  stopMusic(); // (the podium has its own fanfare)
   overAt = performance.now();
   humans.forEach((h) => h.engine?.set(0, 0));
   const order = race.standings.map((r) => views[r.id]);
@@ -777,6 +821,8 @@ function loop(t) {
   render();
   const p3 = PERF ? performance.now() : 0;
   if (state === 'race' || state === 'countdown') look.tick(dt);
+  if (engineVoice && humans[0] && !paused) { const r0 = humans[0].racer; engineVoice.set(Math.abs(r0.speed) / 48, r0.boost > 0, !r0.gliding && Math.abs(r0.lateral) > track.roadHalf + 0.2); } // (the engine follows the first player's kart)
+  else if (engineVoice && paused) engineVoice.set(0);
   updateHud();
   drawMinimap();
   if (PERF && (state === 'race' || state === 'countdown')) {
@@ -890,7 +936,7 @@ async function init(token) {
       get race() { return race; }, get views() { return views; }, get humans() { return humans; }, get track() { return track; }, get scene() { return scene; }, get fx() { return qfx; },
       // drive the human karts like computer drivers for a while (fixed steps, no rendering)
       freeCam: null, // (screenshots) a function racer -> { eye: [x, y, z], aim: [x, y, z] } that replaces the chase camera
-      get podium() { return podium; },
+      get podium() { return podium; }, get perView() { return perView; }, // (draw calls and triangles of the last frame)
       auto: false, // (perf test) the human karts drive themselves like computer drivers
       skip(seconds) { for (let t = 0; t < seconds; t += 1 / 60) race.update(1 / 60, humans.map((h) => race.cpuInput(h.racer))); },
     };
@@ -906,7 +952,11 @@ async function init(token) {
   frame = requestAnimationFrame(loop);
 }
 
-const onTuneKey = (e) => { if (e.key === 'F4') { e.preventDefault(); toggleTuningPanel((group) => { if (track?.roadMat && (group === 'road' || group === 'all')) track.roadMat.roughness = TUNE.road.gloss; }); } };
+// The tuning panel (F4, or open from the start with ?debug=1 on the console link): camera, body, effects and the handling feel
+// (grip, drift pull, boost length). Handling values go straight into the rules (rules.js FEEL), for every race from now on.
+const applyFeel = () => Object.assign(FEEL, TUNE.feel);
+const openTuning = () => toggleTuningPanel((group) => { if (track?.roadMat && (group === 'road' || group === 'all')) track.roadMat.roughness = TUNE.road.gloss; if (group === 'feel' || group === 'all') applyFeel(); });
+const onTuneKey = (e) => { if (e.key === 'F4') { e.preventDefault(); openTuning(); } };
 
 export default {
   id: 'turbo-karts',
@@ -925,6 +975,9 @@ export default {
     minimap = root.querySelector('.kart-minimap');
     mctx = minimap.getContext('2d');
     paused = false; state = 'loading'; selection = null; track = null; race = null;
+    synth = createSynth();
+    applyFeel();
+    if (new URLSearchParams(location.search).get('debug') === '1') openTuning();
     window.addEventListener('keydown', onTuneKey);
     init(++alive);
   },
@@ -932,6 +985,7 @@ export default {
   resume() { paused = false; lastT = null; },
   unmount() {
     alive++;
+    stopMusic(); synth?.destroy(); synth = null; closeTuningPanel();
     window.removeEventListener('keydown', onTuneKey);
     cancelAnimationFrame(frame);
     resizeObserver?.disconnect();

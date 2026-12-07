@@ -181,3 +181,7 @@
 .kart-hud .kart-minimap.sm { position: absolute; right: 1.25rem; top: 1rem; left: auto; bottom: auto; transform: none; width: 7.5rem; height: 7.5rem; border-radius: 1.25rem; opacity: 1; }
 .kart.views-2 .kart-minimap:not(.sm), .kart.views-4 .kart-minimap:not(.sm) { display: none; }
 .kart.views-3 { background: linear-gradient(135deg, #2B4378, #162447); }
+
+/* item name under the icon (Boost Berry, Spark Rocket, ...) */
+.kart-itemname { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 0.25rem; white-space: nowrap; font: 600 1.2rem var(--display); color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.kart-itemname:empty { display: none; }

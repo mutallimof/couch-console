@@ -17,6 +17,14 @@ Open one page on a laptop or TV, scan a QR code with your phone, and play: 3D ka
 
 ## Games
 
+- **Play (game night):** five to eight one-minute mini-games behind one lobby, one vote screen and one scoreboard. Vote for each game on your phone; the last player gets a one-round **Double Dip** comeback bonus; the end screen gives every player an award. Games: *Bumper Blobs*, *Paint Rush*, *Quick Draw*, *Hot Potato*, *Beat Tap*, *Air Hockey*, *Juicy Slash*, *Bowling*, *Odd One Out*, *Sketch & Bluff*, *Quiz Rush* (add your own questions in `public/games/party-mode/my-questions.json`), co-op *Kitchen Panic*, and two optional **camera rounds** (*Mirror Match*, *Party Workout*). Your phone becomes a stick, a tilt pad, a tap pad, a drawing canvas, answer buttons or a private word card, whatever the current game needs.
+- **Race:** *Turbo Karts*, six original tracks with one gimmick each (*Felt Meadow*, *Biscuit Bay*, *Lantern Hollow*, *Cardboard City*, *Marble Mill*, *Cloud Kitchen*), 8 helmeted pilots, toy karts, three-tier drift boosts, six items that each have a counter (*Boost Berry*, *Spark Rocket*, *Oil Slick*, *Bubble Shield*, *Magnet Hook*, *Comet Warning*), slipstreaming, cups and a split screen for up to 4 players. The look is **Toybox**: a handmade toy diorama made from code, with toon lighting, outlines, tilt-shift and film grain.
+- **Party (single games):** every game on its own, with the old Party Games (*Quick Draw*, *Hot Potato*), the arcade (*Air Hockey*, *Bowling*, *Juicy Slash* with Easy / Normal / Hard) and the camera games (*Mirror Match*, *Party Workout*).
+- **Apps in the dock:** Photos (a shared album; guests add photos by QR), Music (a fair YouTube queue), Present (slides from your phone), Photo Booth, News, Weather, Video and the Party Timer.
+- One look everywhere, in two moods: **Toybox Day** (warm light) and **Movie Night** (the same look, dimmed). 1 to 4 players plus unlimited guests. Every screen works with the phone's D-pad **and** with the pointer, and with a keyboard and mouse if you have no phone.
+
+**Try it in 60 seconds, no phone needed:** `npm install`, then `npm run demo`, open the link it prints, click **No phone? Use mouse & keyboard**, press Enter on the big **Play** card and Enter again. Three virtual phones join and play a game night by themselves.
+
 | Group | Games |
 |---|---|
 | Featured | **Turbo Karts**: 8 tracks, 8 pilots, drift boosts, items, cups, CPU drivers, split screen for up to 4 players |
@@ -80,6 +88,17 @@ flowchart LR
 
 The server only pairs phones with a console and relays input; every game runs in the browser on the TV page. A game is a `<name>.js` module plus a `<name>.game.json` in `public/games/` or `public/apps/`, and the menu finds it by itself. There is no framework and no build step: plain HTML, CSS and JavaScript ES modules, with the libraries served from `node_modules`.
 
+### Architecture notes
+
+- **Rooms.** `server/index.js` (Express + Socket.IO) keeps one *room* per console: the TV page creates it and gets a 4-letter code and a QR; phones join with `remote:join`. The server relays small messages (`input:*`, `pg:up`, `pg:down`); it keeps **no game state**, so any game can be added without touching it. Phones send inputs, never state, at a low rate (about 20 per second), which keeps Wi-Fi lag small. A phone that drops rejoins its seat on reconnect.
+- **The mini-game contract.** A Party Mode game is a small ES module (`public/games/party-mode/minis/<id>.js`): `meta`, `init(players, host)`, `update(dt)`, `render()`, `onInput(player, msg)`, `result()`, `isOver()`. `result()` returns a 0 to 100 score per player; `session.js` (a plain state machine) turns scores into points, comeback bonuses and awards. `tests/party-mode.test.mjs` runs **every** registered game with pretend phones until it ends and checks the contract, so adding a game is one file and one line in `registry.js`.
+- **One phone shell.** `public/phone/pm-pad.js` becomes whatever the TV's current game asks for (`stick`, `tilt`, `tap`, `pad`, `buttons`, `text`, `draw`, `card`...).
+- **Everything is made in code.** Toon materials, outlines, canvas-drawn felt, wood and cardboard textures, tilt-shift and grain (`public/shared/toybox.js`), the tracks (splines swept into road meshes, scenery scattered by biome rules), karts and pilots, the sound effects and the music loops (a Web Audio step sequencer, `public/shared/synth.js`). Nothing is downloaded except a few CC0 props, all listed in [CREDITS.md](CREDITS.md).
+- **Quality and speed.** The racer starts at High quality and steps down by itself (effects first, resolution last) when the laptop cannot hold 50 fps; press F3 on the TV for the live readout (the numbers from a headless browser are software-rendered and mean nothing: measure on your laptop).
+- **Tests.** `npm test` runs about 300 checks in a few minutes: physics and item rules, scoring and the whole mini-game contract, a static check that no file imports a name another file stopped exporting, and Playwright runs of the home screen, the phones, a whole game night (also with virtual phones) and the guest page.
+
+## Project structure
+
 **Tech stack:** Node.js 20, Express 5, Socket.IO 4 · three.js, postprocessing, three.quarks (3D) · GSAP, PixiJS (motion, 2D effects) · Howler (sound) · MediaPipe (camera games, runs in the browser) · pdf.js (slides) · `node:test` and Playwright (tests).
 
 ## Tests
@@ -98,8 +117,8 @@ public/
   console.html, remote.html   the laptop (TV) page and the phone page
   console/     laptop code: home menu and background, settings, pointer layer, sound, party, slides
   phone/       phone code: remote pad, kart pad, haptics, photo booth, party games
-  games/       one file per game (+ a .game.json); turbo-karts/ holds the big one
-  apps/        the apps: News, Photos, Music, Present, Weather, Video, Timer
+  games/       one file per game (+ a .game.json); turbo-karts/ is the racer, party-mode/ the game night and its mini-games
+  apps/        the apps in the dock: News, Photos, Music, Present, Weather, Video, Party Timer
   shared/      what both sides use: socket events, theme, the picture viewer, avatars
   css/         design tokens (theme.css), shared components, one file per area
   assets/      models, icons, sounds, and home/ (the home screen's background pictures)

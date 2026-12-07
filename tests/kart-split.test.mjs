@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { viewRects, fovFor, hudZoom } from '../public/games/turbo-karts/karts-layout.js';
 import { CUPS, CUP_POINTS, addRace } from '../public/games/turbo-karts/karts-cups.js';
+import { ROSTER } from '../public/games/turbo-karts/kart-path.js';
 import { TRACKS } from '../public/games/turbo-karts/kart-path.js';
 import { GP_CHARACTERS } from '../public/games/turbo-karts/ow-kart/characters.js';
 
@@ -30,8 +31,8 @@ test('narrow views get a wider field of view, the full screen keeps its own, and
 test('four phones can race: a fourth pilot exists for every seat and every cup track exists', () => {
   assert.ok(GP_CHARACTERS.length >= 8);
   const ids = new Set(TRACKS.map((t) => t.id).concat('stadium'));
-  for (const c of CUPS) { assert.equal(c.tracks.length, 4); for (const t of c.tracks) assert.ok(ids.has(t), `${c.id}: track ${t}`); }
-  assert.equal(new Set(CUPS.flatMap((c) => c.tracks)).size, 8, 'the two cups together cover all eight tracks once');
+  for (const c of CUPS) { assert.equal(c.tracks.length, 3); for (const t of c.tracks) assert.ok(ids.has(t), `${c.id}: track ${t}`); }
+  assert.deepEqual(CUPS.flatMap((c) => c.tracks).sort(), [...ROSTER].sort(), 'the two cups together cover the six tracks once');
 });
 
 test('a cup adds up points by place over the races, wins break ties', () => {

@@ -16,9 +16,9 @@ const add = (root, ...objs) => root.add(...objs);
 
 // The tiled base, the same for every icon: a cream slab with a colored top made of 4x4 little tiles
 const TOP = {
-  'turbo-karts': '#7ED957', 'table-tennis': '#FFD3D3', 'juicy-slash': '#FFE8B8', 'target-range': '#C7E8A0', 'air-hockey': '#BDE3FF', 'alien-strike': '#D9C8FF',
-  dungeon: '#CFC6EE', 'balloon-pop': '#FFD6EA', 'paddle-duel': '#BFEFCB', bowling: '#FFD9A8', photos: '#BFEBDD', music: '#FFD9B8', present: '#C9D6FF',
-  weather: '#CDEBFF', video: '#FFC9C9', timer: '#FFE0B0', news: '#FFD0D0', 'mirror-match': '#FFC9DC', 'party-workout': '#C9F0D2', 'folder-party': '#FFD9B8', 'folder-arcade': '#D9C8FF', 'folder-camera': '#FFC9DC', 'photo-booth': '#FFC9DC', 'quick-draw': '#FFD9B8', 'hot-potato': '#FFC9C9', 'steady-hands': '#C9F0D2', 'folder-channels': '#BDE6EE',
+  'turbo-karts': '#7ED957', 'juicy-slash': '#FFE8B8', 'air-hockey': '#BDE3FF',
+  bowling: '#FFD9A8', photos: '#BFEBDD', music: '#FFD9B8', present: '#C9D6FF',
+  weather: '#CDEBFF', video: '#FFC9C9', timer: '#FFE0B0', news: '#FFD0D0', 'mirror-match': '#FFC9DC', 'party-workout': '#C9F0D2', 'folder-party': '#FFD9B8', 'folder-arcade': '#D9C8FF', 'folder-camera': '#FFC9DC', 'photo-booth': '#FFC9DC', 'quick-draw': '#FFD9B8', 'hot-potato': '#FFC9C9', 'folder-channels': '#BDE6EE',
 };
 export function makeBase(T, id) {
   const g = new THREE.Group();
@@ -74,20 +74,6 @@ export const SCENES = {
     add(r, rot(cyl(0.06, 0.06, 0.9, '#C98A4B', 0.35, 3.0, 0), 0, 0, -0.7), ball(0.22, '#FFC93C', 0.78, 3.35, 0), ball(0.12, '#FF5C5C', 0.78, 3.45, 0));
     for (const [x, z] of [[-1.9, 1.3], [1.9, 1.2]]) add(r, ball(0.28, '#FF8A3D', x, 0.35, z));
   },
-  'steady-hands'(T, r) {
-    // an egg on a spoon
-    const spoon = group(cyl(0.8, 0.8, 0.14, '#E8EEF7', 0, 0, 0, 30), box(0.22, 0.1, 2.4, '#E8EEF7', 0, 0, -1.7));
-    spoon.position.set(0.3, 0.9, 0.2); spoon.rotation.set(0, 0.5, 0); add(r, spoon);
-    const egg = ball(0.75, '#FFF4E0', 0.3, 1.72, 0.2); egg.scale.set(0.86, 1.1, 0.86); add(r, egg);
-    add(r, ball(0.2, '#FFC93C', -1.6, 0.2, 1.4), ball(0.2, '#FF5C8A', 1.9, 0.2, -1.2));
-  },
-  'table-tennis'(T, r) {
-    add(r, box(3.6, 0.2, 2.4, '#2FB872', 0, 0.9, 0), box(3.6, 0.04, 0.07, '#fff', 0, 1.1, 0), box(0.1, 0.06, 2.4, '#fff', 0, 1.1, 0));
-    for (const [x, z] of [[-1.6, -1], [1.6, -1], [-1.6, 1], [1.6, 1]]) add(r, box(0.18, 0.9, 0.18, '#F3F6FB', x, 0, z));
-    add(r, box(0.06, 0.4, 2.5, '#fff', 0, 1.1, 0, 0.02));
-    const paddle = (x, z, rz, c) => { const p = group(cyl(0.5, 0.5, 0.08, c, 0, 0, 0), cyl(0.09, 0.09, 0.5, '#C98A4B', 0, -0.5, 0)); rot(p, Math.PI / 2 - 0.4, 0, rz); p.position.set(x, 1.65, z); return p; };
-    add(r, paddle(-1.9, 1.4, 0.3, '#FF5C5C'), paddle(1.9, -1.4, -0.3, '#3FA9FF'), ball(0.2, '#fff', 0.5, 1.5, 0.4));
-  },
   'juicy-slash'(T, r) {
     const half = (x, z, ry) => { const g = group(place(new THREE.Mesh(new THREE.SphereGeometry(0.95, 36, 20, 0, Math.PI * 2, 0, Math.PI / 2), mat('#2FB872')), 0, 0.5, 0),
       place(new THREE.Mesh(new THREE.CircleGeometry(0.95, 36), mat('#FF5C7A')), 0, 0.5, 0), place(new THREE.Mesh(new THREE.CircleGeometry(0.78, 36), mat('#FFE3E8')), 0, 0.51, 0)); g.children[1].rotation.x = -Math.PI / 2; g.children[2].rotation.x = -Math.PI / 2;
@@ -97,42 +83,11 @@ export const SCENES = {
     sword.position.set(0, 2.2, 0); sword.rotation.set(0.5, 0.7, 0.2); add(r, sword);
     for (const [x, y, z, c] of [[1.9, 1.1, 1.2, '#FF5C7A'], [-1.8, 1.6, -0.8, '#FF8FA3'], [0.3, 2.0, 1.6, '#FF5C7A'], [-0.4, 2.4, -1.2, '#FF8FA3']]) add(r, ball(0.16, c, x, y, z));
   },
-  'target-range'(T, r) {
-    const t = group(); [['#fff', 1.15], ['#FF5C5C', 0.92], ['#fff', 0.7], ['#FF5C5C', 0.48], ['#FFC93C', 0.24]].forEach(([c, R], i) => t.add(rot(cyl(R, R, 0.12 + i * 0.02, c, 0, 0, 0, 40), Math.PI / 2)));
-    t.position.set(0, 1.8, -0.6); t.rotation.y = 0.2; add(r, t, box(0.18, 1.2, 0.18, '#C98A4B', 0, 0, -0.7), box(1.7, 0.14, 0.7, '#C98A4B', 0, 0, -0.7));
-    for (const [x, y, ry] of [[0.5, 2.0, 0.1], [-0.4, 1.5, -0.1]]) { const a = group(rot(cyl(0.035, 0.035, 1.4, '#C98A4B', 0, 0, 0), Math.PI / 2), cone(0.08, 0.2, '#3FA9FF', 0, 0, 0.6)); a.children[1].rotation.x = Math.PI / 2; a.position.set(x, y, 0.1); a.rotation.y = ry; add(t.parent, a); }
-    add(r, cyl(0.3, 0.3, 0.4, '#3FA9FF', 1.6, 0, 1.6), cyl(0.3, 0.3, 0.4, '#FFC93C', -1.6, 0, 1.4));
-  },
   'air-hockey'(T, r) {
     add(r, box(3.8, 0.3, 2.6, '#3FA9FF', 0, 0.8, 0), box(3.4, 0.05, 2.2, '#EAF6FF', 0, 1.1, 0, 0.02), box(3.8, 0.28, 0.18, '#fff', 0, 1.1, 1.3), box(3.8, 0.28, 0.18, '#fff', 0, 1.1, -1.3));
     for (const [x, z] of [[-1.7, 1.1], [1.7, 1.1], [-1.7, -1.1], [1.7, -1.1]]) add(r, box(0.2, 0.8, 0.2, '#F3F6FB', x, 0, z));
     add(r, cyl(0.02, 0.02, 0.01, '#fff', 0, 1.15, 0), cyl(0.5, 0.5, 0.02, '#FF5C8A', 0, 1.14, 0, 40), ring(0.5, 0.03, '#FF5C8A', 0, 1.16, 0).rotateX(Math.PI / 2));
     add(r, cyl(0.28, 0.28, 0.07, '#222B3D', 0.2, 1.12, 0.1), cyl(0.3, 0.3, 0.12, '#FF5C5C', -1.2, 1.12, 0.3), ball(0.18, '#FF9A9A', -1.2, 1.2, 0.3), cyl(0.3, 0.3, 0.12, '#FFC93C', 1.3, 1.12, -0.2), ball(0.18, '#FFE08A', 1.3, 1.2, -0.2));
-  },
-  'alien-strike'(T, r) {
-    const ufo = group(place(new THREE.Mesh(new THREE.SphereGeometry(1.5, 40, 20), mat('#C9D2E6', 0.3, { metalness: 0.3 })), 0, 0, 0), ball(0.75, '#7FE3FF', 0, 0.2, 0, { transparent: true, opacity: 0.85 }), ball(0.2, '#fff', 0, 0, 0));
-    ufo.children[0].scale.y = 0.3; ufo.children[1].position.y = 0.45; ufo.position.set(0.2, 3.3, 0); ufo.rotation.z = 0.12;
-    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ufo.add(ball(0.12, i % 2 ? '#FF5C8A' : '#FFD93D', Math.cos(a) * 1.25, -0.15, Math.sin(a) * 1.25, { emissive: i % 2 ? '#FF5C8A' : '#FFD93D', emissiveIntensity: 0.4 })); }
-    add(r, ufo, place(new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.6, 32, 1, true), mat('#B7FFE0', 0.5, { transparent: true, opacity: 0.35, side: THREE.DoubleSide, emissive: '#7FFFD4', emissiveIntensity: 0.3 })), 0.2, 1.5, 0));
-    add(r, cyl(0.45, 0.6, 0.35, '#7B61FF', -1.6, 0, 1.3), rot(cyl(0.12, 0.12, 0.9, '#E8EEF7', -1.3, 0.35, 1.1), 0, 0, -1.0), ball(0.4, '#FFD93D', 1.6, 0, 1.4), ball(0.12, '#222B3D', 1.5, 0.45, 1.65), ball(0.12, '#222B3D', 1.75, 0.45, 1.5));
-  },
-  dungeon(T, r) {
-    const gem = place(new THREE.Mesh(new THREE.OctahedronGeometry(1.0), mat('#B38CFF', 0.2, { emissive: '#7B61FF', emissiveIntensity: 0.35 })), 0, 2.1, 0); gem.scale.y = 1.4; add(r, gem, cyl(1.3, 1.5, 0.5, '#8F88B8', 0, 0, 0, 8), cyl(0.9, 1.1, 0.35, '#A9A2D0', 0, 0.5, 0, 8));
-    for (const x of [-1.9, 1.9]) add(r, cyl(0.38, 0.45, 1.7, '#B7B2D6', x, 0, -1.2, 8), box(0.9, 0.2, 0.9, '#8F88B8', x, 1.7, -1.2), ball(0.2, '#FFB020', x, 1.9, -1.2, { emissive: '#FF8A3D', emissiveIntensity: 0.9 }));
-    add(r, box(0.6, 0.5, 0.5, '#C98A4B', 1.6, 0, 1.5), box(0.62, 0.12, 0.52, '#FFC93C', 1.6, 0.5, 1.5), ball(0.12, '#6EE7B7', -1.5, 0, 1.6), ball(0.1, '#FF8FB3', -1.2, 0, 1.9));
-  },
-  'balloon-pop'(T, r) {
-    for (const [x, z, c, h] of [[-1.2, 0.2, '#FF5C8A', 2.6], [0.1, -0.5, '#3FA9FF', 3.2], [1.3, 0.4, '#FFC93C', 2.4]]) {
-      const b = ball(0.78, c, x, h, z); b.scale.y = 1.18; add(r, b, cone(0.14, 0.2, c, x, h - 0.12, z).rotateX(Math.PI), place(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, h, 6), mat('#8E99B3')), x, h / 2, z));
-      add(r, ball(0.14, '#fff', x - 0.3, h + 0.9, z + 0.3, { transparent: true, opacity: 0.5 }));
-    }
-    add(r, cyl(0.45, 0.55, 0.3, '#fff', 0, 0, 0.2), rot(cyl(0.03, 0.03, 1.5, '#C98A4B', 1.9, 0.5, 1.4), 0, 0, 0.5), cone(0.1, 0.3, '#FF5C5C', 2.3, 1.1, 1.4).rotateZ(-1.05));
-  },
-  'paddle-duel'(T, r) {
-    add(r, box(3.6, 0.1, 2.8, '#2B8F5A', 0, 0.1, 0, 0.04));
-    for (let i = -2; i <= 2; i++) add(r, box(0.08, 0.04, 0.3, '#fff', 0, 0.22, i * 0.5));
-    add(r, box(0.3, 0.45, 1.0, '#FF5C8A', -1.6, 0.2, 0.3), box(0.3, 0.45, 1.0, '#3FA9FF', 1.6, 0.2, -0.4), ball(0.28, '#FFD93D', 0.4, 0.2, 0.2));
-    add(r, ball(0.14, '#FFE9A3', -0.4, 0.4, 0.2, { transparent: true, opacity: 0.5 }), ball(0.1, '#FFE9A3', -0.9, 0.35, 0.2, { transparent: true, opacity: 0.35 }));
   },
   bowling(T, r) {
     add(r, box(2.4, 0.18, 5.0, '#E9B877', 0, 0.0, 0), box(0.28, 0.2, 5.0, '#7A5230', -1.34, 0, 0), box(0.28, 0.2, 5.0, '#7A5230', 1.34, 0, 0));

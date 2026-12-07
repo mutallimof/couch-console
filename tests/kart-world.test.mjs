@@ -33,7 +33,7 @@ test('terrain lies under the road on every track (no floating road, no hill thro
   for (const def of TRACKS) {
     const path = renderPath(THREE, createTrackModel(def));
     const t = buildTerrain(THREE, def, path, { fogFar: 300 });
-    const pos = t.mesh.geometry.attributes.position;
+    const pos = t.mesh.children[0].geometry.attributes.position; // (the ground is 8 x 8 chunks sharing one set of vertices)
     assert.ok(pos.count > 5000, `${def.id} has a real mesh`);
     for (let i = 0; i < pos.count; i += 97) assert.ok(Number.isFinite(pos.getY(i)), `${def.id} finite height`);
     let worst = -Infinity;

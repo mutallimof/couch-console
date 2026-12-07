@@ -90,7 +90,7 @@ app.use('/vendor/three-addons', express.static(file('./node_modules/three/exampl
 
 // Which isometric icons exist (public/assets/icons/<id>.png, made by scripts/render-icons.mjs)
 app.get('/api/icons', (req, res) => {
-  try { res.json(readdirSync(file('./public/assets/icons')).filter((f) => f.endsWith('.png')).map((f) => f.replace(/\.png$/, ''))); } catch { res.json([]); }
+  try { res.json(readdirSync(file('./public/assets/icons')).filter((f) => f.endsWith('.png') || f.endsWith('.svg')).map((f) => f.replace(/\.png$/, ''))); } catch { res.json([]); } // (a drawn icon keeps its .svg in the list: 'party-mode.svg')
 });
 // Libraries for the visual upgrade (Phase 55): effects, tweening, 2D engine, sound, animations.
 // Imported by name through the importmap in console.html / remote.html.

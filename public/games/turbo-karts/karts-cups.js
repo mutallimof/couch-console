@@ -1,7 +1,7 @@
 // Turbo Karts cups: a short championship of four races, points for every place (the same table for everyone).
 export const CUPS = [
-  { id: 'sun', name: 'Sun Cup', tracks: ['park', 'desert', 'snow', 'pirate'], color: '#FFB020', blurb: 'Four sunny races: park, canyon, mountain and cove.' },
-  { id: 'star', name: 'Star Cup', tracks: ['city', 'avenue', 'sky', 'stadium'], color: '#7C5CFA', blurb: 'Four big races: the city, the avenue, the clouds and the stadium.' },
+  { id: 'toy', name: 'Toy Cup', tracks: ['park', 'pirate', 'hollow'], color: '#FFB020', blurb: 'Three races: the meadow, the bay and the lantern forest.' },
+  { id: 'play', name: 'Playroom Cup', tracks: ['city', 'mill', 'sky'], color: '#7C5CFA', blurb: 'Three races: the cardboard city, the marble mill and the cloud kitchen.' },
 ];
 export const CUP_POINTS = [15, 12, 10, 8, 6, 4, 2, 1]; // by finishing place
 

@@ -30,13 +30,13 @@ test('theme: Settings -> Theme restyles the TV and the phones, and is remembered
     const themeOf = (page) => page.evaluate(() => document.documentElement.dataset.theme);
     const bg = (page, sel) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).backgroundImage, sel);
 
-    // The laptop prefers dark, so Auto must give dark
+    // The laptop prefers dark, but the console ignores that: it starts in Toybox Day
     const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, colorScheme: 'dark' });
     const tv = await ctx.newPage();
     await tv.goto(`${B}/console.html?noboot=1&fx=off`);
     await tv.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('room-code').textContent));
-    assert.equal(await themeOf(tv), 'dark', 'Auto follows the laptop');
-    await shot(tv, 'theme-pairing-dark');
+    assert.equal(await themeOf(tv), 'light', 'the laptop setting is ignored: Toybox Day is the default');
+    await shot(tv, 'theme-pairing-light');
     const room = await tv.textContent('#room-code');
 
     // A phone joins and follows the TV
@@ -45,10 +45,9 @@ test('theme: Settings -> Theme restyles the TV and the phones, and is remembered
     const ph = await pctx.newPage();
     await ph.goto(`${B}/remote.html?room=${room}`);
     await ph.waitForFunction(() => document.getElementById('badge').textContent.startsWith('P'));
-    await ph.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
-    await shot(ph, 'theme-phone-dark');
-    const darkPhoneBg = await bg(ph, 'html');
-    assert.notEqual(await ph.evaluate(() => getComputedStyle(document.querySelector('.btn')).backgroundColor), 'rgb(255, 255, 255)');
+    await ph.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    await shot(ph, 'theme-phone-day');
+    const dayPhoneBg = await bg(ph, 'html');
 
     await ph.locator('#start-btn').tap();
     await ph.evaluate(() => { document.getElementById('motion-msg').hidden = true; });
@@ -59,33 +58,29 @@ test('theme: Settings -> Theme restyles the TV and the phones, and is remembered
     }, bt).then(() => tv.waitForTimeout(300));
     await tv.waitForSelector('.menu .tile');
     await tv.waitForTimeout(600);
-    await shot(tv, 'theme-home-dark');
+    await shot(tv, 'theme-home-day');
 
-    // Settings: the Theme row is first; pressing it goes Auto -> Light
+    // Settings: the Theme row is first; pressing it goes Toybox Day -> Movie Night -> Day
     await focusOn(tv, press, 'settings');
     await press('A');
     await tv.waitForSelector('.settings');
-    await shot(tv, 'theme-settings-dark');
-    assert.match(await tv.textContent('.set-row[data-row="0"]'), /Theme\s*Auto/);
-    await press('A');
-    assert.equal(await themeOf(tv), 'light');
-    await ph.waitForFunction(() => document.documentElement.dataset.theme === 'light');
-    assert.notEqual(await bg(ph, 'html'), darkPhoneBg);
-    await shot(tv, 'theme-settings-light');
-    await shot(ph, 'theme-phone-light');
+    assert.match(await tv.textContent('.set-row[data-row="0"]'), /Theme\s*Toybox Day/);
     await press('A');
     assert.equal(await themeOf(tv), 'dark');
+    assert.match(await tv.textContent('.set-row[data-row="0"]'), /Theme\s*Movie Night/);
     await ph.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
-    await press('A'); // -> Auto
-    assert.equal(await themeOf(tv), 'dark');
-    await press('A'); // -> Light
-    assert.equal(await themeOf(tv), 'light');
+    assert.notEqual(await bg(ph, 'html'), dayPhoneBg);
+    await shot(tv, 'theme-settings-movie');
+    await shot(ph, 'theme-phone-movie');
 
-    // Remembered: reload keeps Light even though the laptop prefers dark
+    // Remembered: reload keeps Movie Night
+    await tv.reload();
+    await tv.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('room-code').textContent));
+    assert.equal(await themeOf(tv), 'dark');
+    await tv.evaluate(() => localStorage.setItem('couch.theme', 'light'));
     await tv.reload();
     await tv.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('room-code').textContent));
     assert.equal(await themeOf(tv), 'light');
-    await shot(tv, 'theme-pairing-light');
 
     // A phone that joins later gets the theme with its join answer
     const late = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: 'dark' })).newPage();

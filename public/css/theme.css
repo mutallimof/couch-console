@@ -1,14 +1,14 @@
-/* Couch Console design tokens: ONE set of colors, type, spacing, radius, shadows and motion for the TV and the phone.
-   Light is the default; html[data-theme="dark"] swaps the colors (set by shared/theme.js; "Auto" follows the device).
+/* Couch Console design tokens ("Toybox"): ONE set of colors, type, spacing, radius, shadows and motion for the TV and the phone.
+   Toybox Day (warm light) is the look; html[data-theme="dark"] is "Movie Night": the same warm palette, dimmed (see shared/theme.js).
    Components that use these tokens live in components.css. Old names (--ink, --glass, ...) stay as aliases at the bottom. */
 :root {
   color-scheme: light;
 
   /* Color: surfaces, text, lines */
-  --c-bg: #F3F4F8; --c-bg-2: #E8EBF2;
-  --c-surface: #FFFFFF; --c-surface-2: #EEF0F6; --c-surface-3: #E1E5EE;
-  --c-line: #D8DDE8;
-  --c-text: #1C2333; --c-muted: #566075;
+  --c-bg: #FFF6E9; --c-bg-2: #FBE8CC;
+  --c-surface: #FFFDF8; --c-surface-2: #FBEFDB; --c-surface-3: #F3E1C4;
+  --c-line: #EAD7B8;
+  --c-text: #2A2437; --c-muted: #5C5670;
   --c-accent: #F2701F; --c-on-accent: #FFFFFF;
   --c-focus: #2B6BFF;
   --c-ok: #1E9E6A; --c-warn-bg: #FFF1C2; --c-warn: #7A4D00; --c-danger: #C23B2E; --c-danger-bg: #FDECEA; --c-link: #1A5CC8;
@@ -29,10 +29,10 @@
   /* Radius */
   --r-sm: 0.625rem; --r-md: 1rem; --r-lg: 1.5rem; --r-pill: 999px;
 
-  /* Shadows: soft, blue-grey, never black */
-  --sh-1: 0 1px 2px rgba(40, 55, 90, 0.08), 0 2px 8px rgba(40, 55, 90, 0.06);
-  --sh-2: 0 2px 4px rgba(40, 55, 90, 0.08), 0 10px 28px rgba(40, 55, 90, 0.12);
-  --sh-3: 0 4px 8px rgba(40, 55, 90, 0.1), 0 18px 44px rgba(40, 55, 90, 0.18);
+  /* Shadows: soft, warm brown-grey, never black */
+  --sh-1: 0 1px 2px rgba(90, 60, 30, 0.10), 0 2px 8px rgba(90, 60, 30, 0.07);
+  --sh-2: 0 2px 4px rgba(90, 60, 30, 0.10), 0 10px 28px rgba(90, 60, 30, 0.14);
+  --sh-3: 0 4px 8px rgba(90, 60, 30, 0.12), 0 18px 44px rgba(90, 60, 30, 0.2);
 
   /* Motion: three durations, two easings. Only transform and opacity animate. */
   --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms;
@@ -50,24 +50,31 @@
   --warn-bg: var(--c-warn-bg); --warn-text: var(--c-warn);
   --cushion: var(--c-accent); --sky: var(--p1); --pop: var(--p2); --mint: var(--p3); --butter: var(--p4);
   --glass: var(--c-surface); --glass-edge: var(--c-line); --shadow: var(--sh-2); --spring: var(--ease-out);
-  --pad-bg: #DCE4F2; --pad-ink: #1C2333; --pad-chip: rgba(28, 35, 51, 0.1); --pad-chip-down: rgba(28, 35, 51, 0.3);
+  --pad-bg: #F6E5C8; --pad-ink: #2A2437; --pad-chip: rgba(42, 36, 55, 0.1); --pad-chip-down: rgba(42, 36, 55, 0.3);
+
+  /* Toybox materials (flat colors here; the 3D kit in shared/toybox.js uses the same hues) */
+  --toy-felt: #7DBE5A; --toy-wood: #D9A066; --toy-card: #C9A57A; --toy-paper: #FFF9EE; --toy-stitch: rgba(42, 36, 55, 0.28);
+  /* Springs: 200 to 350 ms, one slight overshoot (used by buttons, cards and panels) */
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 
+/* Movie Night: the same warm toybox with the lights turned down. Hues stay, lightness drops (no blue-black, no second design). */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --c-bg: #101319; --c-bg-2: #0B0D12;
-  --c-surface: #1A1E28; --c-surface-2: #232837; --c-surface-3: #2E3446;
-  --c-line: #2F3547;
-  --c-text: #F1F3F9; --c-muted: #A3ACBF;
-  --c-accent: #FF8A3D; --c-on-accent: #1A1208;
-  --c-focus: #7FB0FF;
-  --c-ok: #4AD6A0; --c-warn-bg: #3F3411; --c-warn: #FFD98A; --c-danger: #FF8A80; --c-danger-bg: #43212A; --c-link: #8FC2FF;
-  --t-orange: #E8681C; --t-violet: #8363F0; --t-teal: #14A0B3; --t-green: #24B37A; --t-blue: #4D83FF; --t-slate: #7C8699; --t-pink: #E04A86;
+  --c-bg: #2B2118; --c-bg-2: #1F1812;
+  --c-surface: #3A2D22; --c-surface-2: #46372A; --c-surface-3: #55432F;
+  --c-line: #5E4A36;
+  --c-text: #FFEFD8; --c-muted: #D3C0A3;
+  --c-accent: #FF9A4A; --c-on-accent: #2A1608;
+  --c-focus: #8DB8FF;
+  --c-ok: #5BDBA6; --c-warn-bg: #4A3A12; --c-warn: #FFD98A; --c-danger: #FF8F84; --c-danger-bg: #4A2626; --c-link: #9CC8FF;
+  --t-orange: #E8681C; --t-violet: #8363F0; --t-teal: #14A0B3; --t-green: #24B37A; --t-blue: #4D83FF; --t-slate: #8A8274; --t-pink: #E04A86;
   --sh-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
   --sh-2: 0 2px 4px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.4);
   --sh-3: 0 4px 8px rgba(0, 0, 0, 0.4), 0 18px 44px rgba(0, 0, 0, 0.55);
   --err-text: #FFB3B3;
-  --pad-bg: #151A26; --pad-ink: #F1F3F9; --pad-chip: rgba(255, 255, 255, 0.12); --pad-chip-down: rgba(255, 255, 255, 0.3);
+  --pad-bg: #2B2118; --pad-ink: #FFEFD8; --pad-chip: rgba(255, 239, 216, 0.12); --pad-chip-down: rgba(255, 239, 216, 0.3);
+  --toy-felt: #4F7A38; --toy-wood: #8A6339; --toy-card: #7E6347; --toy-paper: #D9CBB2; --toy-stitch: rgba(255, 239, 216, 0.3);
 }
 
 /* The room behind everything: flat color with one very soft accent glow (no blobs, no gradients to look at) */
