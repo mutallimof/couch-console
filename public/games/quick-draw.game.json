@@ -3,6 +3,5 @@
   "color": "#E8590C",
   "order": 1,
   "players": 4,
-  "hidden": false,
-  "folder": "party"
+  "hidden": true
 }

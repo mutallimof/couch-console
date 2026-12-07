@@ -1,18 +1,16 @@
 {
   "turbo-karts": "Race your friends, up to four on one screen",
-  "folder:party": "Pick any single game",
+  "party-mode": "Game night: five short games, one winner",
+  "bowling": "Swing your phone to roll",
+  "juicy-slash": "Slice the fruit, dodge the bombs",
+  "air-hockey": "Fast, fierce, two players",
+  "tank-combat": "Outgun the other tanks, wave after wave",
+  "pool": "Sink them all, line up the perfect shot",
+  "mini-golf": "Nine holes, one steady drag",
+  "blastman": "Bomb the blocks, blast the baddies",
   "photos": "Everyone's photos, live on the big screen",
   "music": "A party queue, songs from every phone",
   "present": "Slides from a phone, on the TV",
-  "settings": "Theme, sound, pointer and party",
-  "air-hockey": "Fast, fierce, two players",
-  "bowling": "Swing your phone to roll",
-  "juicy-slash": "Slice the fruit, dodge the bombs",
-  "weather": "Today and the days ahead",
   "video": "Pick a video for the big screen",
-  "quick-draw": "Fastest on the draw wins",
-  "hot-potato": "Pass it before it pops",
-  "photo-booth": "Frames, hats and a countdown",
-  "party-mode": "Game night: five short games, one winner",
-  "mirror-match": "Copy the pose"
+  "settings": "Theme, sound, pointer and party"
 }

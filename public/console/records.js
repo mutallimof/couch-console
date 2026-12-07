@@ -12,3 +12,6 @@ export function recordBest(id, value, text, lowerIsBetter = false, force = false
   write(`couch.best.${id}`, { value, text });
   return true;
 }
+// Numbers for the home screen's side panel: games opened and the minutes spent in them
+export const playStats = () => read('couch.stats') || { played: 0, seconds: 0 };
+export function addPlay(seconds = 0) { const s = playStats(); write('couch.stats', { played: s.played + 1, seconds: s.seconds + Math.max(0, Math.round(seconds)) }); }

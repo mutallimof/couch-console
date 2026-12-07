@@ -10,9 +10,7 @@ import { createPointers } from './pointer.js';
 import { createUiPointer, actionBar } from './ui-pointer.js';
 import { createGyroPointers } from './pointer/engine.js';
 import { createMenu } from './menu.js';
-import { createHomeBg } from './home-bg.js';
-import { startHomeWeather } from './home-weather.js';
-import { lastPlayed, setLastPlayed, bestOf } from './records.js';
+import { lastPlayed, setLastPlayed, bestOf, playStats, addPlay } from './records.js';
 import { createSettings } from './settings.js';
 import { sound } from './sound.js';
 import { playBoot } from './boot.js';
@@ -37,7 +35,7 @@ const gameApps = await loadApps();
 const viewerHub = createViewerHub({ socket, notify: (t) => party.toast(t) });
 const slides = createSlides({ socket, party, hub: viewerHub });
 viewerHub.add(() => (slides.active && !slides.el.hidden ? slides.viewer : null));
-const folders = await fetch('/console/folders.json').then((r) => r.json()).catch(() => ({}));
+const art = await fetch('/assets/home/index.json').then((r) => r.json()).catch(() => []); // (ids with a picture: the cards)
 const icons = await fetch('/api/icons').then((r) => r.json()).catch(() => []);
 const pointers = createPointers($('cursors'));
 const gyro = createGyroPointers(); // phones' raw sensors -> cursor positions
@@ -111,25 +109,11 @@ const prefs = {
 
 const apps = [...gameApps, createSettings(prefs)]; // Settings is built in, always last
 const taglines = await fetch('/console/taglines.json').then((r) => r.json()).catch(() => ({}));
-const homeBg = createHomeBg(document.querySelector('.bg'));
-// Folders have no picture of their own: they borrow one game's scene
-const FOLDER_ART = { arcade: 'alien-strike', party: 'quick-draw', camera: 'photo-booth' };
 const menu = createMenu({
-  hero: $('hero'), games: $('row-games'), appsRow: $('row-apps'), grid: $('tiles'), clock: $('clock'), date: $('date'), crumb: $('crumb'),
-  apps, folders, icons, taglines, bestOf, lastPlayed,
-  onFocusChange: (column, entry, el, silent) => {
-    if (!silent) sound.play('hover', { step: column });
-    if (!entry) return;
-    // The picture behind everything follows the focus; the caption says what it is
-    homeBg.show(entry.isFolder ? FOLDER_ART[entry.id] : entry.id, entry.color);
-    const isHero = el.classList.contains('hero-card');
-    document.querySelector('.menu').classList.toggle('hero-focus', isHero);
-    $('caption-title').textContent = entry.title;
-    $('caption-tag').textContent = taglines[entry.isFolder ? `folder:${entry.id}` : entry.id] || '';
-  },
+  hero: $('hero'), games: $('row-games'), appsRow: $('row-apps'), clock: $('clock'), date: $('date'),
+  apps, icons, art, taglines, bestOf, lastPlayed, stats: playStats,
+  onFocusChange: (column, entry, el, silent) => { if (!silent) sound.play('hover', { step: column }); },
 });
-homeBg.preload(['turbo-karts', ...Object.values(FOLDER_ART), ...apps.map((a) => a.id)]);
-startHomeWeather($('weather-chip'));
 
 // ---------- Pairing / lobby ----------
 // The big pairing screen shows when no phone is connected (or from Settings -> Show QR).
@@ -284,6 +268,7 @@ function openApp(app) {
   stage.style.setProperty('--tile', app.color);
   // Games (not the hubs and channels) pause the party music, unless Settings -> Party says otherwise
   if (app.id !== 'settings') setLastPlayed(app.id);
+  startedAt = Date.now();
   musicPlayer.setGameActive(!['music', 'photos', 'present', 'settings', 'weather', 'video'].includes(app.id));
   queueMicrotask(() => slides.refresh()); // (a running game covers the slides)
   menu.press();
@@ -317,9 +302,12 @@ function startApp(mode) {
   app.mount($('stage-content'), makeApi(current, mode));
 }
 
+let startedAt = 0; // when the open app was opened (the home's "time" number)
 function closeApp() {
   if (busy || !current) return;
   busy = true;
+  if (current.app.id !== 'settings' && startedAt) addPlay((Date.now() - startedAt) / 1000);
+  startedAt = 0;
   sound.play('back');
   if (current.mounted) current.app.unmount();
   if (controllerMode !== 'pointer') setController('pointer');
@@ -537,7 +525,6 @@ function onInputButton(e) {
 function pressTile() {
   const tile = menu.focusedApp();
   if (!tile) return;
-  if (tile.isFolder) { menu.press(); menu.openFolder(tile.id); sound.play('select'); return; }
   openApp(tile);
 }
 socket.on(EV.INPUT_BUTTON, onInputButton);

@@ -97,10 +97,10 @@ Only one model is left from the KayKit "Adventurers Character Pack 1.0" by Kay L
 The eight helmeted pilots and the four toy karts are original: modelled in code (`public/games/turbo-karts/karts-pilot.js`, `karts-toykart.js`), no outside assets.
 
 ## Home screen pictures
-`public/assets/home/*.jpg` are screenshots of this project's own games and apps (made by `scripts/home-art.mjs`), so they carry the licenses of the assets in them (listed above).
+`public/assets/home/*.jpg` are screenshots of this project's games and apps (and 3D icon compositions), so they carry the licenses of the assets in them (listed above). `public/assets/brand/logo.png` is rendered from this project's own three.js scene (`logo` in `public/tools/icon-scenes.js`).
 
-## News channel (online feeds, nothing bundled)
-Headlines, short summaries, links and photos come from the free public feeds of BBC News (feeds.bbci.co.uk), Deutsche Welle (rss.dw.com) and Tagesschau (tagesschau.de/api2u). The server fetches and keeps them for 10 minutes; only the headline, a short teaser, the photo and the link are shown (never the full article), and every story names its source and links to it. "Today in History" uses Wikipedia's "On this day" feed (CC BY-SA 4.0).
+## LittleJS Arcade games (MIT)
+Tank Combat, Pool, Mini Golf and Blastman come from Frank Force's LittleJS Arcade (https://github.com/KilledByAPixel/LittleJSArcade, MIT, Copyright (c) 2025 Frank Force). They are bundled unchanged in `public/ext/littlejs/` (licence file included) and run in a frame, driven by the phone controller through `public/games/lj-frame.js`. Blastman is kept but hidden from the menu.
 
 ## Developer tools (npm devDependencies, not shipped to players)
 playwright (Apache-2.0: headless screenshots and the end-to-end tests). lil-gui.module.min.js`) and powers the F4 tuning panel.

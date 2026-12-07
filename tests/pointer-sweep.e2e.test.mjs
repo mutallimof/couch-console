@@ -39,24 +39,12 @@ test('hover highlights and click works on every screen', { skip: !pw && 'Playwri
 
     // Home: hovering moves the focus, a click opens the tile
     const homeTiles = await hoverAll('.menu', 'home');
-    const folders = homeTiles.filter((t) => t.sig.startsWith('folder:'));
-    assert.ok(folders.length >= 1);
-    for (const f of folders) {
-      await moveTo(f); await tv.mouse.click(f.x, f.y); await tv.waitForTimeout(900);
-      assert.ok(await tv.evaluate(() => document.querySelector('.menu.in-folder') != null), `folder ${f.sig} did not open with a click`);
-      await hoverAll('.menu', `folder ${f.sig}`);
-      await tv.mouse.click(640, 700, { button: 'right' }); await tv.waitForTimeout(700);
-    }
+    assert.ok(homeTiles.length >= 10, 'the home has a hero, game cards and app pills');
 
     // The apps that are plain screens: settings, photos, music, present, weather, timer
     const swept = [];
-    for (const id of ['settings', 'photos', 'music', 'present', 'weather']) {
-      // (every app is in the home dock now; only the single games are in the Party folder)
-      let tile = (await visible('.menu [data-focus]')).find((t) => t.sig === id);
-      let folder = null;
-      if (!tile) {
-        for (const f of folders) { await moveTo(f); await tv.mouse.click(f.x, f.y); await tv.waitForTimeout(800); tile = (await visible('.menu [data-focus]')).find((t) => t.sig.endsWith(`:${id}`)); if (tile) { folder = f; break; } await tv.mouse.click(640, 700, { button: 'right' }); await tv.waitForTimeout(600); }
-      }
+    for (const id of ['settings', 'photos', 'music', 'present']) {
+      const tile = (await visible('.menu [data-focus]')).find((t) => t.sig === id);
       if (!tile) continue; // (an app that is not installed in this build)
       await moveTo(tile); await tv.mouse.click(tile.x, tile.y); await tv.waitForTimeout(2200);
       if (await tv.$('.picker:not([hidden])')) { await hoverAll('.picker', `${id} picker`); await tv.mouse.click(640, 360); await tv.waitForTimeout(1200); }
@@ -70,7 +58,6 @@ test('hover highlights and click works on every screen', { skip: !pw && 'Playwri
       const bk = list.find((p) => p.sig === 'B');
       if (bk) { await moveTo(bk); await tv.mouse.click(bk.x, bk.y); await tv.waitForTimeout(1200); assert.ok(await tv.evaluate(() => document.getElementById('stage').hidden), `${id}: Back did not close it`); }
       else await back();
-      if (folder) { await tv.waitForTimeout(500); await tv.mouse.click(640, 700, { button: 'right' }); await tv.waitForTimeout(700); }
     }
     // Turbo Karts: mode picker, then the racer / kart / track screens
     {

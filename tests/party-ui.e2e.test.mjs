@@ -1,5 +1,5 @@
 // The party in real (headless) browsers (Phase 43): the welcome card, players and guests with their
-// tabs, "Ana joined" on the TV, and the home folders opening and closing. Skipped without Playwright. npm test
+// tabs, "Ana joined" on the TV, and the home reaching Game Night. Skipped without Playwright. npm test
 import test from 'node:test';
 import { focusOn } from './helpers-home.mjs';
 import assert from 'node:assert/strict';
@@ -76,18 +76,14 @@ test('welcome card, player and guest tabs, joined notes, folders', { skip: !pw &
     assert.equal(await ben.textContent('#badge'), 'P2');
     assert.ok((await tabs(ben)).includes('remote'));
 
-    // The TV's home: the D-pad on phone 1 walks to the Party tile, A opens it as its own screen, B comes back
-    await tv.waitForSelector('.tile:not(.empty)');
-    const titles = () => tv.$$eval('.menu [data-focus] .name, .menu .hero-title', (t) => t.map((x) => x.textContent));
-    assert.ok((await titles()).includes('Arcade') && (await titles()).includes('Turbo Karts'));
+    // The TV's home: the D-pad on phone 1 reaches Game Night
+    await tv.waitForSelector('.menu [data-focus]');
+    const titles = () => tv.$$eval('.menu .meta b, .menu .hero-title', (t) => t.map((x) => x.textContent));
+    assert.ok((await titles()).includes('Bowling') && (await titles()).includes('Turbo Karts'));
     await ana.tap('#start-btn');
     const press = (btn) => ana.evaluate((b) => { const el = document.querySelector(`#controller [data-button="${b}"]`); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); }, btn).then(() => tv.waitForTimeout(350));
-    await focusOn(tv, press, 'folder:party');
-    await press('A');
-    assert.equal(await tv.textContent('#crumb'), 'Party Games', 'A on a folder opens it as its own screen');
-    assert.ok((await titles()).includes('Hot Potato') && !(await titles()).includes('Turbo Karts'), 'only the folder\'s games show');
-    await press('B');
-    assert.ok((await titles()).includes('Turbo Karts') && (await tv.isHidden('#crumb')), 'B goes back to the home grid');
+    await focusOn(tv, press, 'party-mode');
+    assert.equal(await tv.textContent('.menu .focused .meta b'), 'Game Night');
     assert.deepEqual(errors, [], 'no page errors');
   } finally {
     await browser.close();

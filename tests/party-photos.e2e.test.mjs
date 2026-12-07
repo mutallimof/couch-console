@@ -93,7 +93,7 @@ test('guest uploads 3 photos; phones and the TV show them live; save and delete 
     await cem.waitForFunction(() => document.querySelectorAll('#ph-grid .ph').length === 2, null, { timeout: 10000 });
 
     // The TV: open Photos (tile 3: Turbo Karts, Arcade, Photos) with Ana's D-pad; the wall shows a picture with Ben's name on it
-    await tv.waitForSelector('.tile:not(.empty)');
+    await tv.waitForSelector('.menu [data-focus]');
     const press = (btn) => ana.evaluate((b) => { const el = document.querySelector(`#controller [data-button="${b}"]`); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); }, btn).then(() => tv.waitForTimeout(350));
     await focusOn(tv, press, 'photos');
     await press('A');
