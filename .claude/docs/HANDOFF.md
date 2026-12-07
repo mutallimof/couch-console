@@ -1,4 +1,4 @@
-# HANDOFF (read this first; keep under 60 lines, edit lines, don't rewrite)
+# HANDOFF (read this first; keep under 80 lines, edit lines, don't rewrite)
 
 ## What it is
 A phone-controlled couch console in the browser. The laptop/TV shows a home screen with
@@ -18,7 +18,7 @@ phone. Local https setup: `npm run certs`. Remote link: `cloudflared tunnel --ur
 Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does not turn it on; phone: `&debug=1`, not remembered). Full guide: `docs/GUIDE.md` (README is the short version).
 
 ## Current state (fix-and-finish run done; waiting for the owner's real phone/TV test)
-- Home screen (cleanup pass): full-bleed picture of the focused item (`public/assets/home/`, made by `scripts/home-art.mjs`), hero (Turbo Karts + best race), games row (Continue + folders), apps row. Profiles, party hub, 11 arcade/camera games, theme switch. TV text floor is 24 px (`--fs-hint` is 1.5rem).
+- Home screen (cleanup pass): full-bleed picture of the focused item (`public/assets/home/`, made by `scripts/home-art.mjs`; Photos/Music/Present/Settings use real screens with demo data from `scripts/home-art-demo.mjs`), hero (Turbo Karts + best race), games row (Continue + folders), apps row. Profiles, party hub, 11 arcade/camera games, theme switch. TV text floor is 24 px (`--fs-hint` is 1.5rem).
 - Turbo Karts: 8 tracks (Sunny Park, Dune Canyon, Frosty Peaks, Block City, Sunset Avenue, Pirate Cove, Cloud Gardens,
   Grand Stadium), 8 code-built pilots, 6 items, 3-tier drift turbo, CPU drivers, 1-4 players. Rules: `ow-kart/rules.js`.
 - **Karts v2** (design: `docs/dev/KARTS-V2.md`, four stages). **Stage A (Look) is done, waiting for the owner's test:**
@@ -66,6 +66,6 @@ Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does 
 | 9 | 4-player split screen | todo |
 
 ## Where things are
-- Plans: `docs/dev/PLAN.md`, `docs/dev/PLAN-PARTY.md`, `docs/dev/REBUILD-PLAN.md`; decisions: `.claude/docs/DECISIONS.md`; style: `docs/dev/STYLE.md`.
+- Plans (local only, git-ignored): `docs/dev/` (PLAN, PLAN-PARTY, REBUILD-PLAN, STYLE); decisions: `.claude/docs/DECISIONS.md`. Polish pass log: `.claude/docs/CLEANUP-LOG.md`.
 - README pictures: `docs/screenshots/`. Files waiting for the owner to delete: `_to_delete/` (git-ignored).
 - Workflow: phases in test groups; commit `Phase N: <name>`; docs updated once per phase (this file only by default).
