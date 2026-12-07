@@ -1,5 +1,9 @@
 # Cleanup log
 
+## Polish pass, Step 3: home backgrounds
+- New `scripts/home-art-demo.mjs`: renders the real Photos, Music, Present and Settings screens with demo data only (canvas-drawn pictures, fake decks and tracks) at 1920x1080 into `public/assets/home/`.
+- Regenerated `photos.jpg`, `music.jpg`, `present.jpg`, `settings.jpg` and `index.json`. Draw has no tile or art (removed in Step 1). Nothing else removed.
+
 ## Polish pass, Step 1: removed with `git rm` (recoverable from history)
 - Draw game: `public/games/draw.js`, `draw.game.json`, `public/assets/icons/draw.png`, its icon scene (`public/tools/icon-scenes.js`) and id, its CSS block, tagline, and README / GUIDE lines.
 - `public/assets/icons/folder-channels.png` and its icon scene and id (the Channels folder is gone).

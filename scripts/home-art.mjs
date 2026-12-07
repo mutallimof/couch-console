@@ -1,7 +1,7 @@
 // Makes the home screen's background pictures from the REAL apps: opens each game and app in a headless browser and saves a
 // 1920x1080 screenshot to public/assets/home/<id>.jpg (and lists them in index.json). Turbo Karts is made by `scripts/kart-shots.mjs`:
 //   KS_SIZE=1920x1080 KS_NOHUD=1 node scripts/kart-shots.mjs out/kart pirate   (then save the picture as turbo-karts.jpg)
-// Pictures that are only text on a white page (Photos, Music, Present, Settings) are left out on purpose.
+// Photos, Music, Present and Settings are empty on a fresh install: `scripts/home-art-demo.mjs` fills them with demo data.
 // Weather and News are fed with sample data so the shots look right without internet.
 //   node scripts/home-art.mjs [outDir=public/assets/home] [only=id,id]
 import { spawn } from 'node:child_process';
