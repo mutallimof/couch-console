@@ -21,13 +21,14 @@ html { background: linear-gradient(170deg, var(--c-bg), var(--c-bg-2)); }
 body { display: flex; flex-direction: column; background: transparent; padding: env(safe-area-inset-top) var(--sp-4) calc(env(safe-area-inset-bottom) + var(--sp-3)); }
 
 /* ---------- Top bar ---------- */
-.top { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; }
-.badge { min-width: 3rem; height: 3rem; padding: 0 var(--sp-3); border-radius: var(--r-pill); display: grid; place-items: center; font: 600 1.25rem var(--display); color: #fff; background: var(--player); }
-.conn { flex: 1; display: flex; align-items: center; gap: var(--sp-2); color: var(--c-muted); font-weight: 700; font-size: var(--fs-hint); }
-.dot { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--c-danger); flex: none; } /* red = connection lost */
+.top { min-width: 0; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; }
+.badge { flex: none; min-width: 3rem; height: 3rem; padding: 0 var(--sp-3); border-radius: var(--r-pill); display: grid; place-items: center; font: 600 1.25rem var(--display); color: #fff; background: var(--player); }
+.conn { flex: 1 1 0; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: var(--sp-2); color: var(--c-muted); font-weight: 700; font-size: var(--fs-hint); }
+.conn > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { flex: none; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--c-danger); flex: none; } /* red = connection lost */
 .dot.wait { background: #F2A100; } /* amber = not joined yet */
 .dot.on { background: var(--c-ok); } /* green = joined */
-.recenter { padding: var(--sp-2) var(--sp-4); border: 0; border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text); box-shadow: var(--sh-1); font: 600 var(--fs-hint) var(--display); }
+.recenter { flex: none; white-space: nowrap; padding: var(--sp-2) var(--sp-4); border: 0; border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text); box-shadow: var(--sh-1); font: 600 var(--fs-hint) var(--display); }
 body:not(.is-joined) .recenter { display: none; }
 .recenter:active { background: var(--c-surface-3); transform: scale(0.97); }
 
@@ -148,7 +149,7 @@ body.kart-mode .top { display: none; }
 
 
 /* ---------- Party (Phase 43): welcome card, tabs, "me" sheet ---------- */
-.me-btn { display: flex; align-items: center; gap: 6px; max-width: 42vw; padding: 6px 12px; border: 0; border-radius: 22px; background: var(--surface);
+.me-btn { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; max-width: 34vw; padding: 6px 12px; border: 0; border-radius: 22px; background: var(--surface);
   font: 800 15px/1 'Nunito', system-ui, sans-serif; color: var(--text); box-shadow: 0 1px 4px rgba(20, 30, 50, 0.15); touch-action: manipulation; }
 .me-btn span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #me-emoji { font-size: 22px; }

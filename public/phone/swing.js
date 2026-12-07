@@ -1,9 +1,9 @@
 // Swing detection from the devicemotion event (see the local PLAN notes, section 6).
-// A swing starts when the acceleration goes above 18, we follow it to its peak,
-// and it ends when it drops below 8. Then we report power (0..1) and tilt (-1..1).
+// A swing starts when the acceleration goes above 11, we follow it to its peak,
+// and it ends when it drops below 6. Then we report power (0..1) and tilt (-1..1).
 
-const START = 18;
-const END = 8;
+const START = 11;
+const END = 6;
 const COOLDOWN_MS = 500;
 const GRAVITY = 9.81;
 
@@ -38,7 +38,7 @@ export function createSwing({ onSwing, getGamma }) {
     if (mag < END) {
       inSwing = false;
       lastSwing = now;
-      const power = clamp((peak - START) / 22, 0, 1);
+      const power = clamp((peak - START) / 18, 0, 1);
       const tilt = clamp((getGamma() || 0) / 45, -1, 1);
       stats.swings++;
       stats.lastPower = power;

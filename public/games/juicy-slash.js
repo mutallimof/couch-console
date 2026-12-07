@@ -11,7 +11,7 @@ import { AudioEngine } from './ow-audio.js';
 const DIFF_KEY = 'couch.juicyDifficulty';
 const LEVELS = ['easy', 'normal', 'hard'];
 const LEVEL_NAMES = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
-const LEVEL_HINTS = { easy: 'lots of hearts, a gentle start', normal: 'the comfortable one', hard: '3 hearts, a bomb ends the run' };
+const LEVEL_HINTS = { easy: '8 hearts · 4 dropped fruit = −1 heart', normal: '6 hearts · 3 dropped fruit = −1 heart', hard: '3 hearts · every dropped fruit = −1 · a bomb ends the run' };
 let level = 'normal';
 try { const v = localStorage.getItem(DIFF_KEY); if (LEVELS.includes(v)) level = v; } catch { /* ignore */ }
 // Best scores are kept per difficulty ("normal" keeps the old key, so nobody loses their record)
@@ -960,8 +960,8 @@ function handleEvent(e) {
     for (const p of api.players) api.rumble(p.playerId, 300);
   } else if (e.type === 'miss') {
     audio.play('fn-miss');
-    if (e.lost || game.infiniteLives || game.cfg.missesPerHeart === 1) missFlash(e.x ?? 0);
-    else splash(e.x ?? 0, -FIELD_H * 0.32, e.hurt ? 'oops' : 'safe', 'penalty'); // (a quiet drop: nothing lost yet)
+    missFlash(e.x ?? 0); // (every dropped fruit shows a red ✗, so you see why hearts go)
+    if (!game.infiniteLives && game.cfg.missesPerHeart > 1) splash(e.x ?? 0, -FIELD_H * 0.32, e.lost ? '♥ −1' : `dropped ${game.state.missCount}/${game.cfg.missesPerHeart}`, 'penalty');
     for (const p of api.players) api.rumble(p.playerId, 60);
   } else if (e.type === 'gameover') {
     audio.play('fn-gameover');
@@ -1011,6 +1011,9 @@ function syncHud() {
   box.classList.toggle('grace', now < game.state.graceUntil);
   box.querySelectorAll('.hurt').forEach((x) => x.classList.remove('hurt'));
   if (game.state.missCount > 0) box.children[game.state.lives - 1]?.classList.add('hurt'); // (a dropped fruit or two: the last heart looks tired)
+  // Dropped-fruit meter under the hearts: ● = dropped since the last lost heart, ○ = still safe (all filled = a heart goes)
+  const per = game.cfg.missesPerHeart;
+  $('pips').textContent = game.infiniteLives || per < 2 ? '' : `dropped fruit  ${'●'.repeat(game.state.missCount)}${'○'.repeat(Math.max(0, per - game.state.missCount))}`;
   $('practice').style.display = game.infiniteLives ? '' : 'none';
 
   // Multiplayer scoreboard: everyone's individual score, on the shared
@@ -1109,7 +1112,7 @@ function syncScene(now = performance.now()) {
   syncHud();
   audio.unlock();
   game.state.phase = 'idle';
-  showChooser('<h1>Juicy Slash</h1><div class="jz-final">swing to slice · save the hearts</div>', 'Start');
+  showChooser('<h1>Juicy Slash</h1><div class="jz-final">swing to slice · dropped fruit and bombs cost hearts</div>', 'Start');
   frame = requestAnimationFrame(loop);
 
   session.stop = () => {
@@ -1126,7 +1129,7 @@ function syncScene(now = performance.now()) {
 const MARKUP = `<canvas class="jz-canvas"></canvas>
   <div class="jz-hud">
     <div class="jz-score-wrap"><div class="jz-score-row"><span class="jz-score-ico">🍉</span><span class="jz-score-v">0</span></div><div class="jz-best">BEST: 0</div></div>
-    <div class="jz-lives"><div class="jz-hearts"></div><div class="jz-practice">PRACTICE · ∞ LIVES</div></div>
+    <div class="jz-lives"><div class="jz-hearts"></div><div class="jz-pips"></div><div class="jz-practice">PRACTICE · ∞ LIVES</div></div>
     <div class="jz-players"></div>
     <div class="jz-fx"></div>
     <div class="jz-miss-x">✗</div>

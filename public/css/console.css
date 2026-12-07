@@ -429,6 +429,7 @@ img.qr-img:not([src]) { visibility: hidden; }
 .channel.present.drop { outline: 6px dashed var(--c-accent); outline-offset: -12px; }
 
 .juicy .jz-lives .jz-hearts { display: flex; justify-content: flex-end; gap: 4px; }
+.juicy .jz-pips { text-align: right; font-size: 1.5rem; font-weight: 800; color: #fff; letter-spacing: 3px; text-shadow: 0 2px 6px #000b; margin-top: 4px; }
 .juicy .jz-lives .x { margin-left: 0; font-size: 38px; color: #ff4d79; text-shadow: 0 0 2px #000, 2px 3px 0 #3a1020, 0 5px 14px #000b; }
 .juicy .jz-lives .x.lost { color: #3c3446; transform: scale(0.88); text-shadow: 0 0 2px #000; }
 .juicy .jz-lives .x.spare.lost { opacity: 0.45; }

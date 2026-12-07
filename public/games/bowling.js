@@ -22,7 +22,9 @@ let state;         // 'aim' | 'rolling' | 'result' | 'turn' | 'over'
 let players;       // [{ playerId, color, frames: [[rolls...] x10] }]
 let turn;          // { p: index into players, f: frame 0..9 }
 let standingBefore, message, timer, overAt;
-const bHeld = new Map(); // playerId -> B is held down
+const bHeld = new Map(); // playerId -> when B was last held or released (ms); 0 = never
+const B_GRACE = 900;     // a swing counts if B is held, or was let go less than this long ago (the swing ends after the hand stops)
+const bDown = new Set();
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const getBest = () => { try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } };
@@ -426,7 +428,7 @@ function loop(t) {
 // ---------- Input ----------
 
 function onButton({ playerId, button, state: s }) {
-  if (button === 'B') bHeld.set(playerId, s === 'down');
+  if (button === 'B') { if (s === 'down') bDown.add(playerId); else bDown.delete(playerId); bHeld.set(playerId, performance.now()); }
   if (s !== 'down') return;
   if (state === 'over') {
     if (button === 'A' && performance.now() - overAt > 1500) { newGame(); api.sound.play('start'); }
@@ -438,7 +440,7 @@ function onButton({ playerId, button, state: s }) {
 }
 
 function onSwing({ playerId, power, tilt }) {
-  if (state === 'aim' && playerId === active().playerId && bHeld.get(playerId)) throwBall(power, tilt);
+  if (state === 'aim' && playerId === active().playerId && (bDown.has(playerId) || performance.now() - (bHeld.get(playerId) || -1e9) < B_GRACE)) throwBall(power, tilt);
 }
 
 export default {
@@ -458,7 +460,7 @@ export default {
     resizeObserver = new ResizeObserver(() => { resize(); });
     resizeObserver.observe(canvas);
     resize();
-    bHeld.clear();
+    bHeld.clear(); bDown.clear();
     newGame();
     lastT = null;
     api.onButton(onButton);
