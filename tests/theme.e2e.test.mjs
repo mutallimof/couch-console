@@ -65,8 +65,10 @@ test('theme: Settings -> Theme restyles the TV and the phones, and is remembered
     await press('A');
     await tv.waitForSelector('.settings');
     assert.match(await tv.textContent('.set-row[data-row="0"]'), /Theme\s*Toybox Day/);
+    await tv.mouse.move(2, 2); // (A acts on what the pointer is over, and a leftover pointer can sit on another row: step the D-pad up to the Theme row)
+    for (let i = 0; i < 12 && (await tv.evaluate(() => document.querySelector('.set-row.focused')?.dataset.row)) !== '0'; i++) await press('UP');
     await press('A');
-    await tv.waitForTimeout(500);
+    await tv.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, { timeout: 10000 });
     assert.equal(await themeOf(tv), 'dark');
     assert.match(await tv.textContent('.set-row[data-row="0"]'), /Theme\s*Movie Night/);
     await ph.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
