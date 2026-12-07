@@ -2,5 +2,5 @@
 export const SCENES_IDS = [
   'turbo-karts', 'juicy-slash', 'air-hockey', 'bowling',
   'photos', 'photo-booth', 'quick-draw', 'hot-potato', 'music', 'present', 'weather', 'video', 'mirror-match', 'party-workout',
-  'folder-party', 'folder-arcade', 'folder-camera',
+  'party-mode', 'settings', 'folder-party', 'folder-arcade', 'folder-camera',
 ];

@@ -18,7 +18,7 @@ const add = (root, ...objs) => root.add(...objs);
 const TOP = {
   'turbo-karts': '#7ED957', 'juicy-slash': '#FFE8B8', 'air-hockey': '#BDE3FF',
   bowling: '#FFD9A8', photos: '#BFEBDD', music: '#FFD9B8', present: '#C9D6FF',
-  weather: '#CDEBFF', video: '#FFC9C9', timer: '#FFE0B0', news: '#FFD0D0', 'mirror-match': '#FFC9DC', 'party-workout': '#C9F0D2', 'folder-party': '#FFD9B8', 'folder-arcade': '#D9C8FF', 'folder-camera': '#FFC9DC', 'photo-booth': '#FFC9DC', 'quick-draw': '#FFD9B8', 'hot-potato': '#FFC9C9', 'folder-channels': '#BDE6EE',
+  weather: '#CDEBFF', video: '#FFC9C9', timer: '#FFE0B0', news: '#FFD0D0', 'mirror-match': '#FFC9DC', 'party-workout': '#C9F0D2', 'folder-party': '#FFD9B8', 'party-mode': '#FFC9A0', settings: '#D5DCE8', 'folder-arcade': '#D9C8FF', 'folder-camera': '#FFC9DC', 'photo-booth': '#FFC9DC', 'quick-draw': '#FFD9B8', 'hot-potato': '#FFC9C9', 'folder-channels': '#BDE6EE',
 };
 export function makeBase(T, id) {
   const g = new THREE.Group();
@@ -163,5 +163,21 @@ export const SCENES = {
     add(r, box(3.0, 1.8, 1.3, '#FF5C8A', 0, 0.2, 0, 0.2), box(3.0, 0.5, 1.34, '#F3F6FB', 0, 1.1, 0, 0.18), cyl(0.85, 0.85, 0.6, '#25304A', 0, 0.55, 0.9).rotateX(Math.PI / 2), cyl(0.6, 0.6, 0.1, '#7FC8FF', 0, 0.55, 1.22).rotateX(Math.PI / 2), box(0.7, 0.4, 0.5, '#FF8FB3', -0.9, 2.0, 0), cyl(0.2, 0.2, 0.1, '#FFC93C', 1.0, 1.6, 0.2));
     r.children.slice(-5).forEach((o, i) => { if (i === 2 || i === 3) o.position.y += 0.9; });
     add(r, ball(0.25, '#fff', 1.9, 1.7, 1.2, { emissive: '#fff', emissiveIntensity: 0.6 }), box(0.9, 0.06, 0.7, '#fff', -1.6, 0.0, 1.5), box(0.9, 0.06, 0.7, '#9ED8FF', 1.5, 0.0, 1.6));
+  },
+  // Game Night: a podium with a trophy, balloons and confetti
+  'party-mode'(T, r) {
+    add(r, box(1.1, 1.1, 1.1, '#3FA9FF', -1.15, 0, 0.1, 0.1), box(1.1, 1.8, 1.1, '#FFC93C', 0, 0, 0.1, 0.1), box(1.1, 0.75, 1.1, '#FF5C8A', 1.15, 0, 0.1, 0.1));
+    add(r, cyl(0.28, 0.2, 0.55, '#FFB020', 0, 1.8, 0.1), cyl(0.07, 0.07, 0.3, '#FFB020', 0, 2.3, 0.1), cyl(0.4, 0.07, 0.5, '#FFD43B', 0, 2.55, 0.1), ball(0.16, '#FFF3BF', 0, 3.0, 0.1));
+    for (const [x, z, c, h] of [[-1.9, -1.1, '#FF5C8A', 2.1], [1.9, -1.3, '#2FD6A4', 2.5], [-0.5, -1.7, '#7B61FF', 2.9]]) {
+      const b = ball(0.5, c, x, h, z); b.scale.y = 1.18; add(r, b, place(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, h, 6), mat('#8E99B3')), x, h / 2, z));
+    }
+    for (const [x, z, c] of [[-1.7, 1.5, '#3FA9FF'], [1.6, 1.6, '#FFC93C'], [0.2, 1.9, '#FF5C8A'], [-0.7, 1.2, '#2FD6A4'], [1.2, 1.1, '#7B61FF']]) add(r, rot(box(0.36, 0.06, 0.18, c, x, 0.05, z), 0, x * 2, 0));
+  },
+  // Settings: three big sliders with round knobs
+  settings(T, r) {
+    for (const [z, c, k, kc] of [[-1.3, '#8FA0BF', -0.7, '#FF5C8A'], [0, '#8FA0BF', 0.9, '#3FA9FF'], [1.3, '#8FA0BF', -0.2, '#FFC93C']]) {
+      add(r, box(3.6, 0.28, 0.5, c, 0, 0.05, z, 0.12), ball(0.46, kc, k, 0.05, z), cyl(0.2, 0.2, 0.06, '#fff', k, 0.95, z));
+    }
+    add(r, box(0.6, 0.4, 0.6, '#5B6577', -2.3, 0, -1.3), box(0.6, 0.4, 0.6, '#5B6577', 2.3, 0, 1.3));
   },
 };
