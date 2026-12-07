@@ -3,10 +3,11 @@
 **A game console that runs in your web browser, and your phone is the controller.**
 Open one page on a laptop or TV, scan a QR code with your phone, and play: 3D kart racing, party games, camera games, a shared photo album, a music queue and more. No app to install, no account, no cloud; everything stays on your own Wi-Fi.
 
-| Home | Home (dark theme, a different focus) |
-|---|---|
-| ![Home screen, light theme](docs/screenshots/home-light.jpg) | ![Home screen, dark theme](docs/screenshots/home-dark.jpg) |
-| ![Turbo Karts race](docs/screenshots/kart-race.jpg) | ![The phone as a remote](docs/screenshots/phone-remote.jpg) |
+| Home |
+|---|
+| ![Home screen, light theme](docs/screenshots/home-light.jpg) |
+| ![Turbo Karts race](docs/screenshots/kart-race.jpg) | 
+| ![The phone as a remote](docs/screenshots/phone-remote.jpg) |
 
 ## Features
 
