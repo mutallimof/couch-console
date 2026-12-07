@@ -1,4 +1,4 @@
-// Ported from OpenWii (https://github.com/pattssun/OpenWii), core/orientation.js.
+// Ported from the upstream MIT project (https://github.com/pattssun/the upstream MIT project), core/orientation.js.
 // Copyright (c) 2026 Patrick Sun. MIT License: see THIRD_PARTY_NOTICES.md.
 // Changes for Couch Console: none (only this header).
 

@@ -1,5 +1,5 @@
 // The ported kart rules, tested without a browser: npm test
-// Adapted from OpenWii's kart game, logic.test.mjs (MIT, Copyright (c) 2026 Patrick Sun; see
+// Adapted from the upstream project's kart game, logic.test.mjs (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md): the same checks, run on one of our tracks with our item names.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -542,7 +542,7 @@ test("holding DRIFT or ITEM keeps accelerating; BRAKE wins over everything", () 
   assert.equal(kartInput({ steer: -1 }).steer, -1);
   assert.equal(kartInput({ tapped: true }).tapped, true);
 });
-test("kart stats nudge top speed, acceleration and turning (a 5-5-5 kart beats a 1-1-1 kart, 3-3-3 is OpenWii exactly)", () => {
+test("kart stats nudge top speed, acceleration and turning (a 5-5-5 kart beats a 1-1-1 kart, 3-3-3 is the upstream MIT project exactly)", () => {
   const run = (kart) => {
     const race = new BaseRace({ track: T, characters: CHARACTERS.slice(0, 8), karts: [kart], humans: 1, seed: 3 });
     race.start();

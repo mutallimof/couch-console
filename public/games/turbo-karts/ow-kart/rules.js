@@ -1,7 +1,7 @@
 // The kart race rules: handling, drifting with three turbo levels, boosts, coins, item boxes and
 // the items themselves, glide ramps, kart-to-kart bumping, the computer drivers and laps.
 // No graphics or DOM: fixed 120 Hz steps, seeded, tested in Node (tests/ow-kart-*.test.mjs).
-// Ported from OpenWii's kart game, logic.js (MIT, Copyright (c) 2026 Patrick Sun; see
+// Ported from the upstream project's kart game, logic.js (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md). Physics numbers and formulas are unchanged. Changes:
 //   - the track is an object passed in (this.track), not module globals;
 //   - several human players (split screen), not exactly one;
@@ -46,7 +46,7 @@ export function rollItem(position, rng = Math.random) {
   return 'turbo';
 }
 
-// A kart's 1..5 stats nudge the handling a little (3 = exactly OpenWii's numbers)
+// A kart's 1..5 stats nudge the handling a little (3 = exactly the upstream project's numbers)
 const kitOf = (kart) => kart ? { top: 1 + (kart.speed - 3) * 0.015, accel: 1 + (kart.accel - 3) * 0.06, turn: 1 + (kart.handling - 3) * 0.04 } : { top: 1, accel: 1, turn: 1 };
 
 function makeRacer(T, character, i, humans, kart) {
@@ -72,7 +72,7 @@ export class Race {
    */
   constructor({ track, characters, karts = [], humans = 1, seed = 381, laps = 3, burnout = true, onEvent = () => {} }) {
     this.track = track;
-    this.burnout = burnout; // holding GAS far too early at the start spins you out (OpenWii). Off in our game: Auto-gas holds GAS.
+    this.burnout = burnout; // holding GAS far too early at the start spins you out (the upstream MIT project). Off in our game: Auto-gas holds GAS.
     this.laps = laps === 1 ? 1 : 3;
     this.finishedAt = null;
     this.seed = seed;

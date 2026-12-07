@@ -32,7 +32,7 @@ Debug readout on the TV: F3 or Settings → Debug readout (a `?debug` link does 
 - Reference audit done: `docs/dev/REFERENCE-AUDIT.md` (licenses, comparison, top-10, risks).
 
 ## Known issues
-- Grand Stadium keeps its original dark tower skyline (OpenWii world code). News feeds were only tested with fixtures (no internet in the build sandbox).
+- Grand Stadium keeps its original dark tower skyline (the upstream MIT project world code). News feeds were only tested with fixtures (no internet in the build sandbox).
 - The 2-player kart select layout was not visually reviewed. Haptics are Android-only (iOS skips them).
 - Software-GL (headless) numbers are not real fps: check on the real laptop (F3). Grand Stadium is the heaviest scene.
 - Tests that run a kart race need a long socket timeout on software GL (`PING_TIMEOUT_MS`, set by the test).

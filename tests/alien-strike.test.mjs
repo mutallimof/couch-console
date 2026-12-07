@@ -1,5 +1,5 @@
 // Alien Strike rules, tested without a browser: npm test
-// (adapted from OpenWii's games/alien-attack/logic.test.mjs, MIT)
+// (adapted from the upstream project's games/alien-attack/logic.test.mjs, MIT)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {

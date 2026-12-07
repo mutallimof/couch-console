@@ -83,3 +83,9 @@ Deleted (the racers and karts are modelled in code now; each name was searched i
 
 ## Part 6 of the fix-and-finish run (News replaces On This Day)
 Deleted: `public/apps/on-this-day.game.json` (the old tile; the code lives on as the "Today in History" tab inside News) and `public/assets/icons/on-this-day.png` (the old tile icon, replaced by `news.png`). Nothing else referenced either.
+
+## Polish pass, Step 4: public-repo hygiene
+- Untracked with `git rm --cached` (still on disk, now in .gitignore): `.claude/skills/`, `skills-lock.json`, `docs/dev/`.
+- Brand and product names replaced by generic wording in CLAUDE.md, DECISIONS.md, HANDOFF.md, README, GUIDE, code comments and one test title. The OpenWii credit stays in THIRD_PARTY_NOTICES.md (MIT).
+- Leftover grep hits in tracked files: only 3D model files under `public/assets/pirate-kit/` (random letters inside base64 data, not names).
+- Old commits still contain the old text (history is not rewritten).

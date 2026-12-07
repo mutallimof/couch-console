@@ -1,7 +1,7 @@
 // Turbo Karts road surface: asphalt made of little stones (a cellular pattern, so it reads as
 // real aggregate instead of TV-static noise) with matching bump (normal) and shininess
 // (roughness) maps, plus darker tyre-worn lanes painted in by the shader. Made once in code,
-// no image files. Adapted from OpenWii's kart game, materials.js (MIT, see
+// no image files. Adapted from the upstream project's kart game, materials.js (MIT, see
 // THIRD_PARTY_NOTICES.md).
 
 let cached = null;

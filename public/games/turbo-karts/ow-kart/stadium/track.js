@@ -1,4 +1,4 @@
-// The stadium scenery files were written against a module-level track (OpenWii's track.js).
+// The stadium scenery files were written against a module-level track (the upstream project's track.js).
 // This gives them the same names, bound to our track model of the Grand Stadium course.
 import { createTrackModel, wrap, clamp, angle } from '../track-model.js';
 import { STADIUM } from './stadium-def.js';

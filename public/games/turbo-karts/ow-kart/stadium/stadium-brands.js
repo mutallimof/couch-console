@@ -1,4 +1,4 @@
-// Ported from OpenWii's kart game, stadium-brands.js (MIT, Copyright (c) 2026 Patrick Sun; see
+// Ported from the upstream project's kart game, stadium-brands.js (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md). Changes for Couch Console: import paths, and the brand names / signs
 // are our own (the original drew third-party sponsor brands and lettering).
 /** Locally drawn sign artwork, based on the visual identities visible in race

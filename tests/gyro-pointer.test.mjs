@@ -1,4 +1,4 @@
-// Ported from OpenWii (https://github.com/pattssun/OpenWii), core/core.test.mjs.
+// Ported from the upstream MIT project (https://github.com/pattssun/the upstream MIT project), core/core.test.mjs.
 // Copyright (c) 2026 Patrick Sun. MIT License: see THIRD_PARTY_NOTICES.md.
 // Changes for Couch Console: import paths only.
 

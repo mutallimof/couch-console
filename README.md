@@ -118,5 +118,5 @@ docs/          GUIDE.md (every game and setting), screenshots/, dev/ (design not
 
 ## Credits and license
 
-Code: MIT, see [LICENSE](LICENSE). Free assets and libraries: Kenney (car and racing kits, sounds), Quaternius (pirate kit), KayKit (one model), Poly Haven (a road texture), Google MediaPipe, three.js, GSAP, PixiJS, Howler, pdf.js, Socket.IO and Express. The kart rules are a port of [OpenWii](https://github.com/pattssun/OpenWii) (MIT). News headlines come from the free public feeds of BBC News, DW and Tagesschau (headline, summary and link only); Today in History is from Wikipedia (CC BY-SA). All names, pilots, karts and art are original or CC0.
+Code: MIT, see [LICENSE](LICENSE). Free assets and libraries: Kenney (car and racing kits, sounds), Quaternius (pirate kit), KayKit (one model), Poly Haven (a road texture), Google MediaPipe, three.js, GSAP, PixiJS, Howler, pdf.js, Socket.IO and Express. The kart rules are a port of [the upstream MIT project](https://github.com/pattssun/the upstream MIT project) (MIT). News headlines come from the free public feeds of BBC News, DW and Tagesschau (headline, summary and link only); Today in History is from Wikipedia (CC BY-SA). All names, pilots, karts and art are original or CC0.
 Full list with licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

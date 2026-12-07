@@ -31,3 +31,8 @@ Desktop.ini
 
 # Files waiting for the owner to delete them by hand
 _to_delete/
+
+# Local-only notes and agent skills (kept on disk, not published)
+.claude/skills/
+skills-lock.json
+docs/dev/

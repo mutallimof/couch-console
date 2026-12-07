@@ -1,6 +1,6 @@
 // Juicy Slash rules: fruit flies up, blades (one per phone) slice it, bombs end the run.
 // Tested in Node (tests/juicy-slash.test.mjs). juicy-slash.js draws it.
-// Adapted from OpenWii's games/fruit-ninja/logic.js and core/trail.js (MIT, Copyright (c) 2026
+// Adapted from the upstream project's games/fruit-ninja/logic.js and core/trail.js (MIT, Copyright (c) 2026
 // Patrick Sun; see THIRD_PARTY_NOTICES.md). Renamed; the rules are unchanged.
 
 /**

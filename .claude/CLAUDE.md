@@ -1,7 +1,7 @@
 # CLAUDE.md: Working rules for this project
 
-This project is a phone-controlled, Wii-style console that runs in the browser.
-**The full spec is in `docs/dev/PLAN.md` (and `docs/dev/PLAN-PARTY.md` for the party features). Decisions are written in `.claude/docs/DECISIONS.md`. Read the plan before doing anything.**
+This project is a phone-controlled, couch console that runs in the browser.
+**(`docs/dev/` is local only: kept on disk, git-ignored, not in the public repo.) The full spec is in `docs/dev/PLAN.md` (and `docs/dev/PLAN-PARTY.md` for the party features). Decisions are written in `.claude/docs/DECISIONS.md`. Read the plan before doing anything.**
 
 ## How we work
 1. **Phases in test groups.** Build only the current test group from `docs/dev/PLAN.md`. Do not start the next group until I confirm the current one works on my real phone. Groups: Phase 0 · Phase 1 · Phases 2+3 · Phases 4+5 · Phase 6 · Phase 7 · Phase 8 · Phase 9. Commit each phase separately (`Phase N: <name>`).
@@ -20,7 +20,7 @@ This project is a phone-controlled, Wii-style console that runs in the browser.
    ```
 4. **End of each phase:** print a short **"How to test"** checklist (in the YOUR TURN format), wait for my feedback, fix any issues, then `git add -A && git commit -m "Phase N: <name>"` and ask me whether to push.
 5. **Keep it simple:** plain HTML, CSS and JavaScript ES modules, with no frameworks and no build step. Keep files small and readable, and add short comments where the logic isn't obvious.
-6. **No Nintendo assets:** no logos, sounds, fonts, characters, channel art or the "Wii" name in the UI. Everything must be original.
+6. **No third-party brand names:** no logos, sounds, fonts, characters, channel art or third-party product names in the UI. Everything must be original.
 7. **When something doesn't work on my phone,** ask me for the specific symptom, and add a debug readout (`?debug=1`) rather than guessing.
 8. **`README.md` explains how to run the project,** written for a beginner. Update it only when the run steps change, at the end of a phase.
 

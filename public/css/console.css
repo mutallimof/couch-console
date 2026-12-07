@@ -308,7 +308,7 @@ img.qr-img:not([src]) { visibility: hidden; }
 
 /* (the HUD stays above the flash) */
 
-/* ---------- Juicy Slash (ported from OpenWii's fruit game, MIT; see THIRD_PARTY_NOTICES.md) ---------- */
+/* ---------- Juicy Slash (ported from the upstream project's fruit game, MIT; see THIRD_PARTY_NOTICES.md) ---------- */
 .juicy { position: absolute; inset: 0; overflow: hidden; background: #2b1a0c; color: #f5ead6; user-select: none; }
 .juicy canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .juicy .jz-hud { position: absolute; inset: 0; pointer-events: none; }
@@ -371,7 +371,7 @@ img.qr-img:not([src]) { visibility: hidden; }
 .juicy .jz-final b { color: #ffcf4d; }
 @media (prefers-reduced-motion: reduce) { .juicy .jz-splash, .juicy .jz-miss-x.on, .juicy .jz-flash.on { animation-duration: .2s; } }
 
-/* ---------- Alien Strike (ported from OpenWii's alien-attack, MIT; see THIRD_PARTY_NOTICES.md) ---------- */
+/* ---------- Alien Strike (ported from the upstream project's alien-attack, MIT; see THIRD_PARTY_NOTICES.md) ---------- */
 .alien { position: absolute; inset: 0; overflow: hidden; background: #070b1c; color: #fff; user-select: none; }
 .alien canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .alien .as-hud { position: absolute; inset: 0; pointer-events: none; }

@@ -1,7 +1,7 @@
 // Juicy Slash: fruit flies up a wooden wall; point your phone and swing to slice it. Up to 4
 // blades at once (one per phone, each in its own color), one shared board. Three missed fruit
 // or one bomb and it's over. A = start / play again · B = back to the menu.
-// Ported from OpenWii's games/fruit-ninja (MIT, Copyright (c) 2026 Patrick Sun; see
+// Ported from the upstream project's games/fruit-ninja (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md): its 3D scene, painted fruit, juice splats, blade ribbons and sounds
 // are kept as they were; the input, HUD and lifecycle are rewired to this console's game API.
 // Rules: juicy-slash-rules.js.

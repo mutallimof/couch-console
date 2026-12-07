@@ -1,5 +1,5 @@
-// Synthesized sound effects engine, copied from OpenWii's core/audio.js (MIT, Copyright (c) 2026
-// Patrick Sun; see THIRD_PARTY_NOTICES.md). Used by the games ported from OpenWii.
+// Synthesized sound effects engine, copied from the upstream project's core/audio.js (MIT, Copyright (c) 2026
+// Patrick Sun; see THIRD_PARTY_NOTICES.md). Used by the games ported from the upstream MIT project.
 // Change: looking for sound files on the server is off unless `overrides: true`.
 /**
  * Audio — synthesized cues with a file-override hook.

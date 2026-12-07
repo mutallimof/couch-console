@@ -1,5 +1,5 @@
 // Kart-to-kart contact: body rectangles, separating axes, and the momentum exchange.
-// Adapted from OpenWii's kart game, kart-contact.js and contact-response.js (MIT,
+// Adapted from the upstream project's kart game, kart-contact.js and contact-response.js (MIT,
 // Copyright (c) 2026 Patrick Sun; see THIRD_PARTY_NOTICES.md): the track is passed in, and the
 // imported-course branches are removed.
 import { roadFrame } from './frame.js';

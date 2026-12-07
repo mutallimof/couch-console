@@ -330,7 +330,7 @@ function closeApp() {
   anim.onfinish = () => { stage.hidden = true; busy = false; setPairing(); menu.refresh(); };
 }
 
-// The `api` object every game gets in mount(). See docs/dev/PLAN.md, Phase 4.
+// The `api` object every game gets in mount(). See the local PLAN notes, Phase 4.
 function makeApi(cur, mode) {
   const { handlers, allowed } = cur;
   return {

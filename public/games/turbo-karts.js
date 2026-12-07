@@ -1,11 +1,11 @@
-// Turbo Karts: the kart race on the ported OpenWii engine (ow-kart/rules.js: handling, three
+// Turbo Karts: the kart race on the ported the upstream MIT project engine (ow-kart/rules.js: handling, three
 // drift turbo levels, items, bumping, computer drivers) with its chase camera (ow-kart/frame.js).
 // What you see is ours: the select screen, models, tracks, effects, HUD and results.
 // Phones become the kart pad (remote/kart-pad.js, held sideways): ◀ LEFT / ▶ RIGHT (or tilt),
 //   GAS (A) · DRIFT (R) · ITEM (UP) · BRAKE (B). DRIFT and ITEM keep accelerating.
 // Flow: pick characters & karts → P1 picks a track → 3 laps with items and coins → results.
 // Modes: solo (you + 7 CPU) · versus (2-4 players, split screen) · co-op (team points vs the best 2 CPUs)
-// Race rules adapted from OpenWii's games/mario-kart (MIT, Copyright (c) 2026 Patrick Sun; see
+// Race rules adapted from the upstream project's its kart game (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md).
 import { colorFor } from '../shared/protocol.js';
 import { party } from '../console/party.js';
@@ -185,7 +185,7 @@ async function startRace() {
     if (!(await loadModels([...THEME_MODELS.common, ...(THEME_MODELS[def.theme] || [])]))) return;
     setStadiumPavement(await stadiumRoadTextures(THREE)); // (the stadium's concrete; every other road is generated)
     if (def.stadium) {
-      // The Grand Stadium: OpenWii's procedural world, collected in one group so it can be removed again
+      // The Grand Stadium: the upstream project's procedural world, collected in one group so it can be removed again
       const model = stadiumTrack.model, before = new Set(scene.children);
       const [{ buildWorld }, { addAtmosphere }] = await Promise.all([import('./turbo-karts/ow-kart/stadium/world.js'), import('./turbo-karts/ow-kart/stadium/atmosphere.js')]);
       const world = buildWorld(scene);
@@ -345,7 +345,7 @@ function onRaceEvent(e) {
     case 'burnout': sfx('bomb'); rumble(300); break;
     case 'drift': if (mine && e.tier) { api.sound.play('tick'); rumble(30, `tier${Math.min(3, e.tier)}`); } break;
     case 'hit': v.mesh.anim?.play('HitReact'); sfx('bomb'); rumble(300, 'hit'); if (mine) shakeAt(v, TUNE.camera.shakeHit);
-      fx.burst(v.racer.x, v.racer.y + 1.1, v.racer.z, ['#FFE066', '#FFD43B', '#FFF3BF', '#FFA94D']); break; // gold stars, like OpenWii
+      fx.burst(v.racer.x, v.racer.y + 1.1, v.racer.z, ['#FFE066', '#FFD43B', '#FFF3BF', '#FFA94D']); break; // gold stars, like the upstream MIT project
     case 'wall': sfx('wall'); rumble(120, 'wall'); if (mine) shakeAt(v, TUNE.camera.shakeWall); if (v.mesh.q) qfx.puffDust(v.mesh.q, performance.now() / 1000, 0.2); break;
     case 'land': v.bounce = 0; sfx('wall'); rumble(60, 'land'); if (mine) shakeAt(v, TUNE.camera.shakeLand); if (v.mesh.q) qfx.puffDust(v.mesh.q, performance.now() / 1000, 0.4); break;
     case 'glider': sfx('clear'); rumble(60); break;
@@ -486,7 +486,7 @@ function spring(o, key, target, k, c, dt) {
   o[key] += o[vk] * dt;
 }
 
-// OpenWii's camera smoothing (eye and aim follow quickly, the "up" direction a little slower), plus camera juice:
+// the upstream project's camera smoothing (eye and aim follow quickly, the "up" direction a little slower), plus camera juice:
 // the field of view widens with speed and boosts, the camera slides sideways in a drift and drops back on a boost,
 // and it shakes a little on hits, landings and wall bumps. Every number is in TUNE.camera (F4 panel).
 const tmpEye = [], tmpAim = [], tmpUp = [], tmpRight = [];

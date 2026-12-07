@@ -2,7 +2,7 @@
 // sparks, neon) and a gentle vignette. Each split-screen view gets its own effect chain.
 // Colors go through "PBR Neutral" tone mapping (Khronos), which keeps bright cartoon colors
 // saturated instead of washing them out like the ACES curve did; the effect chain renders
-// with 4x multisampling so edges stay smooth. (Techniques as in OpenWii's kart game, MIT.)
+// with 4x multisampling so edges stay smooth. (Techniques as in the upstream project's kart game, MIT.)
 // Three quality levels (karts-quality.js): High (everything), Medium (outlines and glow, no soft shadows, no
 // multisampling), Low (the plain picture). On Auto the level steps down by itself when the laptop can't hold 50
 // frames per second; the picture is never made smaller (effects go before resolution).
@@ -102,7 +102,7 @@ export async function createLook(THREE, renderer, scene, force = null) {
       import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),
       import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/ShaderPass.js')]);
     addons = { EffectComposer: c.EffectComposer, RenderPass: r.RenderPass, UnrealBloomPass: b.UnrealBloomPass, ShaderPass: s.ShaderPass };
-    // Ambient occlusion (soft contact shadows in corners and under karts), as in OpenWii. Optional.
+    // Ambient occlusion (soft contact shadows in corners and under karts), as in the upstream MIT project. Optional.
     try { addons.GTAOPass = (await import('three/addons/postprocessing/GTAOPass.js')).GTAOPass; } catch (err) { console.warn('No ambient occlusion:', err.message); }
   } catch (err) { console.warn('No screen effects:', err.message); }
 

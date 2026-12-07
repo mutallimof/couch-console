@@ -1,4 +1,4 @@
-// Ported from OpenWii (https://github.com/pattssun/OpenWii), core/pointer.js.
+// Ported from the upstream MIT project (https://github.com/pattssun/the upstream MIT project), core/pointer.js.
 // Copyright (c) 2026 Patrick Sun. MIT License: see THIRD_PARTY_NOTICES.md.
 // Changes for Couch Console: renamed to gyro-pointer.js; default speed set by our Settings.
 
@@ -202,7 +202,7 @@ export class Pointer {
    * Forget the learned gyro axis map and start learning again. Used when the phone's frame may
    * have changed under us (its screen turned, or a game switched the remote's layout): until
    * the gyro earns trust again (about a second of real motion) the cursor follows the fused
-   * orientation, which is always right. (Couch Console addition, not in OpenWii.)
+   * orientation, which is always right. (Couch Console addition, not in the upstream MIT project.)
    */
   relearn() {
     this.ring = [];

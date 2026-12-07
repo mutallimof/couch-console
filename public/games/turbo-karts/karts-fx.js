@@ -1,7 +1,7 @@
 // Turbo Karts effects: drift sparks that streak away from the rear wheels (blue, then orange,
 // then purple as the drift charges), tyre smoke, a sparkle burst when an item box breaks, and a
 // flickering exhaust flame while boosting. One shared pool of particles, drawn in a single call.
-// Adapted from OpenWii's kart game, race-effects.js and boost-effect.js (MIT, see
+// Adapted from the upstream project's kart game, race-effects.js and boost-effect.js (MIT, see
 // THIRD_PARTY_NOTICES.md): same techniques, rewritten for our karts and coordinates.
 
 export const TIER_COLORS = ['#FFF0C0', '#22CAFF', '#FF941F', '#E451FF']; // none · blue · orange · purple

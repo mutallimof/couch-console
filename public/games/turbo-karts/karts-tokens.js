@@ -1,4 +1,4 @@
-// Turbo Karts art tokens: the one place for the "toys on the playroom floor" look (docs/dev/KARTS-V2.md, section 1).
+// Turbo Karts art tokens: the one place for the "toys on the playroom floor" look (the local KARTS-V2 notes, section 1).
 // Palette, the three material roles and the light presets. Data only (no three.js import), so tests can read it.
 
 // The style-guide colors. Tracks, karts and items pick from these; shadows and outlines are Ink, never black.

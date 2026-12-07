@@ -1,7 +1,7 @@
 // Alien Strike: an endless space shooter. Your ship flies forward on its own; point left or
 // right (or hold the D-pad ◀ ▶) to strafe, press A to fire. Saucers shoot back and ram: three
 // hits and the run is over. Score = kills + distance.
-// Ported from OpenWii's games/alien-attack (MIT, Copyright (c) 2026 Patrick Sun; see
+// Ported from the upstream project's games/alien-attack (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md): its toy-box 3D scene, saucers, explosions and sounds are kept; the
 // steering (it read the phone held flat like a tray), HUD and lifecycle are rewired to this
 // console's game API. Rules: alien-strike-rules.js.

@@ -1,7 +1,7 @@
 // Track geometry for the ported kart rules: a closed spline through control points, with
 // surfaceAt / trackAt / project (where am I on the road?), boost pads, item-box rows, coin spots
 // and glide sections. No graphics, so it can be tested in Node.
-// Adapted from OpenWii's kart game, track.js (MIT, Copyright (c) 2026 Patrick Sun; see
+// Adapted from the upstream project's kart game, track.js (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md). Changes: a factory (any of our track definitions, not one hard-coded
 // course); the course-specific pieces (imported-course surface mesh, anti-gravity) are removed.
 
@@ -14,7 +14,7 @@ function cat(a, b, c, d, t) {
   return 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
 }
 
-// Our tracks were drawn for slower karts: stretched by this much, laps take about as long as in OpenWii's course (1400 m)
+// Our tracks were drawn for slower karts: stretched by this much, laps take about as long as in the upstream project's course (1400 m)
 export const STRETCH = 1.3;
 export const GLIDE_LENGTH = 34; // metres of road a glide ramp's flight covers
 
@@ -55,7 +55,7 @@ export function createTrackModel(def, { roadHalf = 10, wallHalf = 14.5, SUB = 32
     return lo;
   }
 
-  // def.stadium (the Grand Stadium course): OpenWii's exact layout, given in control-point numbers
+  // def.stadium (the Grand Stadium course): the upstream project's exact layout, given in control-point numbers
   const ST = def.stadium;
   const sAtControl = (c) => raw[Math.floor(c * SUB)].s;
   // Glide ramps: a kart crossing `start` (going forward) takes off; the flight covers the road up to `end`
@@ -121,7 +121,7 @@ export function createTrackModel(def, { roadHalf = 10, wallHalf = 14.5, SUB = 32
     ? ST.coins.flatMap((c, i) => [-3, 0, 3].map((d) => ({ s: sAtControl(c) + d, lateral: i % 2 ? 6 : -3 })))
     : (def.coins || []).flatMap((f, i) => [-3, 0, 3].map((d) => ({ s: at(f) + d, lateral: i % 2 ? 6 : -3 })));
 
-  // Hazards (ours, not from OpenWii): def.hazards with `at` as a fraction of the lap. Three kinds, see rules.js:
+  // Hazards (ours, not from the upstream MIT project): def.hazards with `at` as a fraction of the lap. Three kinds, see rules.js:
   //   patch: a zone on the road that changes grip or top speed (ice) · mover: something that crosses the road on a
   //   timer (or stands still) · gust: a stretch where the wind pushes karts sideways
   const hazards = (def.hazards || []).map((h, id) => ({

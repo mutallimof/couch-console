@@ -1,6 +1,6 @@
 // Alien Strike rules: an endless rail-shooter. The ship flies on its own, you strafe and fire.
 // Tested in Node (tests/alien-strike.test.mjs). alien-strike.js draws it.
-// Adapted from OpenWii's games/alien-attack/logic.js (MIT, Copyright (c) 2026 Patrick Sun; see
+// Adapted from the upstream project's games/alien-attack/logic.js (MIT, Copyright (c) 2026 Patrick Sun; see
 // THIRD_PARTY_NOTICES.md). Renamed; the rules are unchanged (the phone-tray helpers stay, unused).
 
 /**
