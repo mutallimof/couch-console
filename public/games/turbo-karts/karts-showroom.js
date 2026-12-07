@@ -18,18 +18,21 @@ export function createShowroom(assets) {
   rim.position.set(-3, 3, -5);
   scene.add(key, fill, rim);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0.3, 2.5, 10.2);
-  camera.lookAt(0, 1.45, 0);
+  camera.position.set(0.3, 2.4, 9.8);
+  camera.lookAt(0, 1.25, 0);
 
   // One podium with the player's colored ring
-  const podiumMat = new THREE.MeshStandardMaterial({ color: '#5b6785', roughness: 0.5, metalness: 0.1 });
+  const podiumMat = new THREE.MeshStandardMaterial({ color: '#2f3652', roughness: 0.35, metalness: 0.25 });
   const ringMat = new THREE.MeshBasicMaterial({ color: '#ffffff' }); // the player's color (see set)
   const podium = new THREE.Group();
   const top = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.1, 0.24, 56), podiumMat);
   top.position.y = -0.12;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.04, 8, 72), ringMat);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.07, 10, 72), ringMat);
   ring.rotation.x = Math.PI / 2;
-  podium.add(top, ring);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(3.1, 56), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.3, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = -0.26;
+  podium.add(glow, top, ring);
+  ringMat.userData.glow = glow;
   scene.add(podium);
 
   let ride = null, key2 = '';
@@ -40,18 +43,18 @@ export function createShowroom(assets) {
   return {
     scene, camera,
     // Tall, narrow preview boxes need the camera further back to keep the kart in the picture
-    fit(aspect) { camera.aspect = aspect; camera.position.z = 10.2 * Math.min(2.4, Math.max(1, 0.85 / aspect)); camera.lookAt(0, 1.45, 0); camera.updateProjectionMatrix(); },
+    fit(aspect) { camera.aspect = aspect; camera.position.z = 9.8 * Math.min(2.4, Math.max(1, 0.85 / aspect)); camera.lookAt(0, 1.25, 0); camera.updateProjectionMatrix(); },
     // Show this character in this kart (rebuilt only when they change)
     set(character, kart, color) {
       const k = `${character.id}/${kart.id}/${color}`;
       if (k === key2) return;
       key2 = k;
-      ringMat.color.set(color);
+      ringMat.color.set(color); ringMat.userData.glow?.material.color.set(color);
       const angle = ride?.root.rotation.y ?? 0.7;
       clear(ride?.root);
       ride = makeRacer(character, kart, color, assets);
       ride.root.rotation.y = angle;
-      ride.root.scale.setScalar(0.82);
+      ride.root.scale.setScalar(0.88);
       ride.seatY = ride.driver.position.y;
       ride.anim.play('idle');
       // only the kart and driver here: no shield bubble, boost flame or drift sparks

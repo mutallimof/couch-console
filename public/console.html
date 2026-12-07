@@ -15,26 +15,17 @@
   <link rel="stylesheet" href="/css/viewer.css">
   <link rel="stylesheet" href="/css/camera-games.css">
   <link rel="stylesheet" href="/css/karts.css">
-  <link rel="stylesheet" href="/css/booth.css">
   <link rel="stylesheet" href="/css/party-games.css">
   <link rel="stylesheet" href="/css/party-mode.css">
 </head>
 <body>
-  <!-- Home menu: the focused item's picture fills the screen (two layers that crossfade) under a dark scrim. On top: a strip with the
-       clock, weather, players and the join QR; the featured game as a hero; one row of games and one smaller row of apps.
-       A folder opens as its own screen (#tiles). -->
-  <main class="menu theme-bg">
-    <div class="bg" aria-hidden="true"><div class="bg-layer"></div><div class="bg-layer"></div></div>
-    <div class="scrim" aria-hidden="true"></div>
+  <!-- Home menu: a dashboard on a deep wine background. Top: logo, greeting, the join QR. Left: the featured game (hero), a row of
+       game cards and a row of apps. Right: a panel with who is playing and a few numbers. Everything focusable has data-focus. -->
+  <main class="menu">
     <header class="home-top">
-      <span class="brand">
-        <svg viewBox="0 0 170 150" width="40" height="36" aria-hidden="true" fill="currentColor"><path d="M72 14 104 31 72 48z" transform="translate(4 -1)" fill="var(--c-focus)"/><rect x="12" y="62" width="146" height="62" rx="26"/><rect x="0" y="82" width="38" height="60" rx="18"/><rect x="132" y="82" width="38" height="60" rx="18"/></svg>
-        <b>couch console</b>
-      </span>
-      <div class="when"><b id="clock" class="clock"></b><span id="date" class="date"></span></div>
-      <span id="weather-chip" class="weather-chip" hidden></span>
+      <span class="brand"><img class="brand-logo" src="/assets/brand/logo.png" alt="" width="64" height="64"><b>couch console</b></span>
+      <h2 id="greeting" class="greeting">Good evening</h2>
       <span class="status-right">
-        <span id="bar-players" class="bar-players"></span>
         <!-- Small QR so another phone can join while you're in the menu -->
         <span id="mini-join" class="mini-join" hidden>
           <img class="qr-img" alt="QR code to join">
@@ -42,16 +33,25 @@
         </span>
       </span>
     </header>
-    <h2 id="crumb" class="crumb" hidden></h2>
-    <section id="hero" class="hero"></section>
-    <p class="caption" aria-live="polite"><b id="caption-title"></b><span id="caption-tag"></span></p>
-    <section class="rows">
-      <div class="row-games"><h3 class="row-label">Games</h3><div id="row-games" class="row"></div></div>
-      <div class="row-apps"><h3 class="row-label">Apps</h3><div id="row-apps" class="row"></div></div>
+    <section class="dash">
+      <div class="dash-main">
+        <section id="hero" class="hero"></section>
+        <div class="row-games"><h3 class="row-label">Games</h3><div id="row-games" class="row"></div></div>
+        <div class="row-apps"><h3 class="row-label">Apps</h3><div id="row-apps" class="row"></div></div>
+      </div>
+      <aside class="side">
+        <section class="panel panel-who"><h3 class="row-label">Tonight</h3><div id="bar-players" class="bar-players"></div></section>
+        <section class="panel panel-stats">
+          <h3 class="row-label">Your numbers</h3>
+          <div class="stat"><b id="stat-time">0:00</b><span>time</span></div>
+          <div class="stat"><b id="stat-played">0</b><span>games played</span></div>
+          <div class="stat"><b id="stat-best">—</b><span>best kart race</span></div>
+          <p class="clockline"><b id="clock"></b> <span id="date"></span></p>
+        </section>
+      </aside>
     </section>
-    <div id="tiles" class="tiles"></div>
     <footer class="home-hints">
-      <p class="ui-hints"><span><kbd>A</kbd> Open</span><span class="back-hint"><kbd>B</kbd> Back</span><span><kbd>Home</kbd> Menu</span></p>
+      <p class="ui-hints"><span><kbd>A</kbd> Open</span><span><kbd>B</kbd> Back</span><span><kbd>Home</kbd> Menu</span></p>
       <span id="sound-hint" class="sound-hint">Click this page once to turn on sound</span>
     </footer>
   </main>

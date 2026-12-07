@@ -56,7 +56,7 @@ test('theme: Settings -> Theme restyles the TV and the phones, and is remembered
       el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
     }, bt).then(() => tv.waitForTimeout(300));
-    await tv.waitForSelector('.menu .tile');
+    await tv.waitForSelector('.menu [data-focus]');
     await tv.waitForTimeout(600);
     await shot(tv, 'theme-home-day');
 
@@ -66,6 +66,7 @@ test('theme: Settings -> Theme restyles the TV and the phones, and is remembered
     await tv.waitForSelector('.settings');
     assert.match(await tv.textContent('.set-row[data-row="0"]'), /Theme\s*Toybox Day/);
     await press('A');
+    await tv.waitForTimeout(500);
     assert.equal(await themeOf(tv), 'dark');
     assert.match(await tv.textContent('.set-row[data-row="0"]'), /Theme\s*Movie Night/);
     await ph.waitForFunction(() => document.documentElement.dataset.theme === 'dark');

@@ -22,6 +22,7 @@ const TOP = {
 };
 export function makeBase(T, id) {
   const g = new THREE.Group();
+  if (id === 'logo') return g; // the brand mark stands alone, without the tiled slab
   g.add(box(5.4, 0.55, 5.4, '#FFF4E0', 0, -0.55, 0, 0.18));
   const top = TOP[id] || '#DDE8F7', alt = new THREE.Color(top).offsetHSL(0, 0, -0.045);
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) g.add(box(1.22, 0.1, 1.22, (i + j) % 2 ? alt : top, -1.9 + i * 1.27, -0.04, -1.9 + j * 1.27, 0.04));
@@ -29,6 +30,22 @@ export function makeBase(T, id) {
 }
 
 export const SCENES = {
+  // The brand mark: a glossy game controller with a warm orange body, a cream d-pad and four colored buttons
+  async logo(T, r) {
+    const glossy = (c) => mat(c, 0.28, { metalness: 0.05 });
+    const body = group();
+    const core = new THREE.Mesh(new RoundedBoxGeometry(4.4, 0.95, 2.1, 6, 0.42), glossy('#FF6B3D')); core.position.y = 1.2; body.add(core);
+    for (const s of [-1, 1]) { const grip = new THREE.Mesh(new RoundedBoxGeometry(1.35, 1.0, 2.0, 6, 0.5), glossy('#FF6B3D')); grip.position.set(s * 1.75, 0.95, 0.7); grip.rotation.y = s * -0.22; body.add(grip); }
+    const plate = new THREE.Mesh(new RoundedBoxGeometry(3.1, 0.12, 1.2, 4, 0.05), glossy('#FFF1E4')); plate.position.set(0, 1.7, -0.1); body.add(plate);
+    // d-pad
+    body.add(box(0.75, 0.16, 0.24, '#33101d', -1.0, 1.72, -0.1, 0.06), box(0.24, 0.16, 0.75, '#33101d', -1.0, 1.72, -0.1, 0.06));
+    // buttons
+    for (const [x, z, c] of [[1.0, -0.38, '#4DABF7'], [1.38, -0.1, '#FFD43B'], [1.0, 0.18, '#69DB7C'], [0.62, -0.1, '#FF6B8B']]) body.add(cyl(0.2, 0.2, 0.2, c, x, 1.7, z, 32));
+    // two small sticks
+    for (const x of [-0.25, 0.25]) body.add(cyl(0.16, 0.16, 0.14, '#33101d', x, 1.72, 0.3, 24));
+    body.rotation.set(0.25, -0.5, 0);
+    add(r, body);
+  },
   async 'turbo-karts'(T, r) {
     add(r, place(rot(new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.42, 12, 48), mat('#5E6677')), Math.PI / 2), 0, 0.12, 0.2));
     add(r, ring(1.7, 0.05, '#fff', 0, 0.5, 0.2)).children.at(-1).rotation.x = Math.PI / 2;

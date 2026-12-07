@@ -44,7 +44,7 @@ test('party mode: join, lobby, start, vote, play a game on the phones, scoreboar
     // The home screen: Game Night is the first tile of the games row; walk the D-pad to it, A opens it
     await tv.waitForSelector('.menu .hero-card');
     await focusOn(tv, (b) => press(p1, b), 'party-mode');
-    assert.equal(await tv.textContent('.menu .focused .name'), 'Game Night');
+    assert.equal(await tv.textContent('.menu .focused .meta b'), 'Game Night');
     await tv.waitForTimeout(500);
     await press(p1, 'A');
 

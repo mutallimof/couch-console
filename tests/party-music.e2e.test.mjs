@@ -85,7 +85,7 @@ test('three phones queue songs; the TV plays them fairly; skip and blocked links
 
     // The Music screen on the TV (P1 = Cem's D-pad): the queue is listed and the card moves onto the screen
     await cem.tap('.tab[data-tab="remote"]');
-    await tv.waitForSelector('.tile:not(.empty)');
+    await tv.waitForSelector('.menu [data-focus]');
     const press = (b) => cem.evaluate((x) => { const el = document.querySelector(`#controller [data-button="${x}"]`); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); }, b).then(() => tv.waitForTimeout(350));
     await focusOn(tv, press, 'music');
     await press('A');

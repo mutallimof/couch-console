@@ -435,11 +435,17 @@ img.qr-img:not([src]) { visibility: hidden; }
 .juicy .jz-lives .x.spare.lost { opacity: 0.45; }
 .juicy .jz-hearts.grace { animation: jz-grace 300ms ease-in-out infinite alternate; }
 @keyframes jz-grace { from { opacity: 1; } to { opacity: 0.45; } }
-.juicy .jz-levels { display: flex; gap: 14px; justify-content: center; margin: 22px 0 0; }
-.juicy .jz-level { flex-direction: column; gap: 2px; min-width: 150px; min-height: 76px; padding: 10px 18px; background: #ffffff1c; color: #f5ead6; box-shadow: inset 0 0 0 2px #ffffff30; }
-.juicy .jz-level b { font-size: 26px; } .juicy .jz-level small { font-size: 24px; font-weight: 700; opacity: 0.85; }
-.juicy .jz-level.on { background: #ffcf4d; color: #3a220c; box-shadow: 0 6px 22px #ffcf4d55; }
-.juicy .jz-go { margin-top: 20px; min-width: 14rem; min-height: 3.25rem; font-size: 1.5rem; }
+.juicy .jz-panel { max-width: 900px; padding: 36px 48px 28px; border-radius: 32px; background: linear-gradient(160deg, #ffffff22, #ffffff0c); box-shadow: inset 0 0 0 2px #ffffff2e, 0 24px 60px #0008; backdrop-filter: blur(14px); }
+.juicy .jz-panel h1 { font-size: 88px; line-height: 1; letter-spacing: -0.02em; background: linear-gradient(180deg, #fff4c2, #ffb52e); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 4px 0 #3a220c); }
+.juicy .jz-label { margin: 26px 0 0; font-size: 24px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #c9a77a; }
+.juicy .jz-levels { display: flex; gap: 16px; justify-content: center; margin: 12px 0 0; }
+.juicy .jz-level { flex: 1; flex-direction: column; gap: 6px; min-width: 0; min-height: 150px; padding: 14px 16px; border-radius: 22px; background: #ffffff14; color: #f5ead6; box-shadow: inset 0 0 0 2px #ffffff26; transition: transform .15s, background .15s; }
+.juicy .jz-level b { font-size: 34px; }
+.juicy .jz-hrow { font-size: 24px; letter-spacing: 2px; color: #ff5a6e; text-shadow: 0 2px 0 #3a1210; }
+.juicy .jz-level small { font-size: 24px; font-weight: 700; line-height: 1.15; opacity: 0.85; }
+.juicy .jz-level.on { background: #ffcf4d; color: #3a220c; transform: translateY(-4px); box-shadow: 0 10px 28px #ffcf4d66; }
+.juicy .jz-level.on .jz-hrow { color: #d6243c; text-shadow: none; }
+.juicy .jz-go { margin-top: 24px; min-width: 18rem; min-height: 4rem; border-radius: 999px; font-size: 2rem; font-weight: 900; background: #ff6b3d; color: #2a0d05; box-shadow: 0 10px 30px #ff6b3d66; }
 .juicy .jz-lives .x.hurt { opacity: 0.6; transform: scale(0.94); }
 
 /* The small "Scan to add ..." QR for guests (Photos, Music): a corner badge that follows the theme and stays out of the pictures' way */

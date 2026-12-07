@@ -18,7 +18,7 @@ let api, canvas, ctx, frame, resizeObserver, lastT, paused = false;
 let W = 0, H = 0, scale = 1;
 let lane;          // { x, y, w, h } on screen
 let pins, ball;    // physics objects, in lane coordinates (0,0 = top-left of the lane)
-let state;         // 'aim' | 'rolling' | 'result' | 'turn' | 'over'
+let state;         // 'title' | 'aim' | 'rolling' | 'result' | 'turn' | 'over'
 let players;       // [{ playerId, color, frames: [[rolls...] x10] }]
 let turn;          // { p: index into players, f: frame 0..9 }
 let standingBefore, message, timer, overAt;
@@ -76,6 +76,13 @@ function newGame() {
   turn = { p: 0, f: 0 };
   rackPins();
   startAim();
+}
+
+// The start card shown when the game opens: what to do, who plays, and A to begin
+function beginFromTitle() {
+  if (state !== 'title') return;
+  startAim();
+  api.sound.play('start');
 }
 
 const active = () => players[turn.p];
@@ -399,6 +406,27 @@ function draw() {
     text(`P${active().playerId}'s turn`, W / 2, H / 2, 54, '#fff');
   }
   if (state === 'over') drawOver();
+  if (state === 'title') drawTitle();
+}
+
+function drawTitle() {
+  ctx.fillStyle = 'rgba(16,19,25,0.62)'; ctx.fillRect(0, 0, W, H);
+  const w = 760 * scale, h = 560 * scale, x = W / 2 - w / 2, y = H / 2 - h / 2;
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#F59A4B'); g.addColorStop(1, '#C8501F');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x, y, w, h, 36 * scale); ctx.fill();
+  text('Bowling', W / 2, y + 80 * scale, 84, '#fff');
+  text(api.players.length > 1 ? 'Two players, ten frames. Highest score wins.' : 'Ten frames. Beat your best score.', W / 2, y + 150 * scale, 28, '#FFE9D2');
+  const steps = [['1', 'Point left or right to aim'], ['2', 'Hold B and swing your phone'], ['3', 'Tilt as you swing to curve the ball']];
+  steps.forEach(([n, label], i) => {
+    const sy = y + 235 * scale + i * 72 * scale;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + 110 * scale, sy, 26 * scale, 0, Math.PI * 2); ctx.fill();
+    text(n, x + 110 * scale, sy + 1 * scale, 30, '#C8501F');
+    text(label, x + 160 * scale, sy, 32, '#fff', 'left');
+  });
+  const bw = 340 * scale, bh = 76 * scale, bx = W / 2 - bw / 2, by = y + h - 130 * scale;
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, bh / 2); ctx.fill();
+  text('▶  Press A to start', W / 2, by + bh / 2, 32, '#C8501F');
+  text('B = menu', W / 2, y + h - 30 * scale, 24, '#FFE9D2');
 }
 
 function drawOver() {
@@ -430,6 +458,11 @@ function loop(t) {
 function onButton({ playerId, button, state: s }) {
   if (button === 'B') { if (s === 'down') bDown.add(playerId); else bDown.delete(playerId); bHeld.set(playerId, performance.now()); }
   if (s !== 'down') return;
+  if (state === 'title') {
+    if (button === 'A') beginFromTitle();
+    else if (button === 'B' && playerId === players[0].playerId) api.exit();
+    return;
+  }
   if (state === 'over') {
     if (button === 'A' && performance.now() - overAt > 1500) { newGame(); api.sound.play('start'); }
     else if (button === 'B' && playerId === players[0].playerId) api.exit();
@@ -462,6 +495,7 @@ export default {
     resize();
     bHeld.clear(); bDown.clear();
     newGame();
+    state = 'title';
     lastT = null;
     api.onButton(onButton);
     api.onSwing(onSwing);

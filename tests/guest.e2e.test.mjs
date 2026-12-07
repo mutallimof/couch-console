@@ -85,7 +85,7 @@ test('a guest adds photos and a song while 4 players are connected, without taki
     assert.ok(album.photos.every((p) => p.byName === 'Grandma'));
 
     // The TV: Photos shows the small corner QR (not over the middle of the picture); Music shows its own
-    await tv.waitForSelector('.tile:not(.empty)');
+    await tv.waitForSelector('.menu [data-focus]');
     await focusOn(tv, press, 'photos');
     await press('A');
     await tv.waitForSelector('.guest-qr:not([hidden]) img[src^="data:image"]', { timeout: 15000 });
