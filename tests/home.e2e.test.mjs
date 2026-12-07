@@ -45,7 +45,7 @@ test('home: hero + games row + apps row, folders open as screens, nothing is rea
     assert.equal(await tv.isVisible('.hero-play'), true);
     assert.equal(await focused(), 'turbo-karts');
     assert.deepEqual(await titles('#row-games'), ['Game Night', 'Arcade', 'Party Games', 'Camera']);
-    assert.deepEqual(await titles('#row-apps'), ['Weather', 'Party Timer', 'News', 'Music', 'Photos', 'Present', 'Video', 'Settings']);
+    assert.deepEqual(await titles('#row-apps'), ['Weather', 'Music', 'Photos', 'Present', 'Video', 'Settings']);
     const [games, apps] = await tv.evaluate(() => ['#row-games', '#row-apps'].map((r) => document.querySelector(`${r} .tile`).getBoundingClientRect().width));
     assert.ok(games > apps, 'the games are larger than the apps');
 

@@ -2,7 +2,7 @@
 // 1920x1080 screenshot to public/assets/home/<id>.jpg (and lists them in index.json). Turbo Karts is made by `scripts/kart-shots.mjs`:
 //   KS_SIZE=1920x1080 KS_NOHUD=1 node scripts/kart-shots.mjs out/kart pirate   (then save the picture as turbo-karts.jpg)
 // Photos, Music, Present and Settings are empty on a fresh install: `scripts/home-art-demo.mjs` fills them with demo data.
-// Weather and News are fed with sample data so the shots look right without internet.
+// Weather is fed with sample data so the shots look right without internet.
 //   node scripts/home-art.mjs [outDir=public/assets/home] [only=id,id]
 import { spawn } from 'node:child_process';
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
@@ -32,14 +32,12 @@ const WEATHER = () => {
 };
 // Games that wait on a start card: press A once so the picture shows real play
 const START = new Set(['balloon-pop', 'juicy-slash', 'alien-strike', 'target-range', 'bowling', 'dungeon', 'paddle-duel', 'table-tennis']);
-const story = (n) => ({ id: `s${n}`, title: ['A new bridge opens for walkers and cyclists', 'Local team wins the city quiz night', 'Sunny weekend ahead for most regions'][n % 3], summary: 'A short summary of the story shown on the big screen.', source: 'Sample News', url: 'https://example.invalid', published: new Date().toISOString(), image: null });
 
 try {
   const B = `http://localhost:${PORT}`;
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, permissions: ['camera'], colorScheme: 'light' });
   await ctx.addInitScript(() => localStorage.setItem('couch.weather', JSON.stringify({ city: 2, unit: 'C' }))); // a named city: no location prompt
   await ctx.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: WEATHER() }));
-  await ctx.route('**/api/news?**', (r) => r.fulfill({ json: { items: [1, 2, 3, 4, 5, 6].map(story), errors: [], categories: ['top'], sources: ['sample'], lang: 'en' } }));
   const tv = await ctx.newPage();
   tv.on('pageerror', (e) => console.log('TV page error:', String(e).slice(0, 200)));
   await tv.goto(`${B}/console.html?noboot=1&fx=off&theme=light`);

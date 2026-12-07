@@ -50,7 +50,7 @@ test('hover highlights and click works on every screen', { skip: !pw && 'Playwri
 
     // The apps that are plain screens: settings, photos, music, present, weather, timer
     const swept = [];
-    for (const id of ['settings', 'photos', 'music', 'present', 'news', 'weather', 'timer']) {
+    for (const id of ['settings', 'photos', 'music', 'present', 'weather']) {
       // (every app is in the home dock now; only the single games are in the Party folder)
       let tile = (await visible('.menu [data-focus]')).find((t) => t.sig === id);
       let folder = null;

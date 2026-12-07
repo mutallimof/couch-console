@@ -23,12 +23,12 @@ Plan: `docs/dev/PLAN-V2.md` (V0 to V8). Decisions made without asking: `.claude/
 - **V0 + V1 done:** 8 games cut, one look (Toybox Day, Movie Night = same look dimmed), new home (Play card, Race and Party doors, app dock, pawns), `shared/toybox.js` (toon ramp, outline, canvas textures, tilt-shift, grain), `CREDITS.md`, `tests/imports.test.mjs`.
 - **V5 to V7 done (Party Mode):** `public/games/party-mode.js` (TV app), `party-mode/session.js` + `scoring.js` + `contract.js` + `registry.js`, 14 mini-games in `party-mode/minis/`, phone shell `phone/pm-pad.js`, `shared/synth.js` (Web Audio loops), `?demo=N` virtual phones (`console/demo.js`, `npm run demo`).
 - **V2 to V4 done (racer v2):** the plan's six items and counters, slipstream, off-road 40%, 6% catch-up (`ow-kart/rules.js`: ITEM_INFO, RULES, FEEL), six tracks (`ROSTER` in `kart-path.js`: park=Felt Meadow, pirate=Biscuit Bay, hollow, city=Cardboard City, mill, sky=Cloud Kitchen), synth engine and music per track, Toybox tilt-shift + grain at High quality, `?debug=1` tuning panel.
-- **V8 partly:** README (architecture, 60-second demo), GUIDE, Party Timer. Not done: hosted demo, 30-second video (need a host and a real GPU), real-device numbers (fps, latency): run with F3 on the laptop.
+- **V8 partly:** README (architecture, 60-second demo), GUIDE. Not done: hosted demo, 30-second video (need a host and a real GPU), real-device numbers (fps, latency): run with F3 on the laptop.
 - three 0.186.1 (exact pin) + postprocessing 6.39.5 + three.quarks 0.17.1. Don't bump three without checking postprocessing's peer range (< 0.187).
 - Retired but still in the code: tracks desert, snow, avenue, stadium (see DECISIONS).
 
 ## Known issues
-- Grand Stadium keeps its original dark tower skyline (the upstream MIT project world code). News feeds were only tested with fixtures (no internet in the build sandbox).
+- Grand Stadium keeps its original dark tower skyline (the upstream MIT project world code).
 - The 2-player kart select layout was not visually reviewed. Haptics are Android-only (iOS skips them).
 - Software-GL (headless) numbers are not real fps: check on the real laptop (F3). Grand Stadium is the heaviest scene.
 - Tests that run a kart race need a long socket timeout on software GL (`PING_TIMEOUT_MS`, set by the test).
@@ -40,7 +40,7 @@ Plan: `docs/dev/PLAN-V2.md` (V0 to V8). Decisions made without asking: `.claude/
 - Part 3 shared viewer (shared/viewer.js, viewer-hub, phone zoom keys, smart-crop, viewer.e2e test): done
 - Part 4 Juicy Slash Easy/Normal/Hard, hearts, grace; Alien Strike softer: done
 - Part 5 Turbo Karts (warm-up before the countdown, lighter split screen, bright toy tracks, helmeted pilots + toy karts, cups, 2-4 players): done
-- Part 6 News channel (server/news.js feeds + cache, apps/news.js, Settings -> News, Today in History tab): done
+- Part 6 News channel: removed later (News and Timer apps were cut)
 - Part 7 runs anywhere (.env, npm run tunnel, engines, run-tests.mjs, README, fresh-clone check): done
 - Part 8 camera games (Mirror Match + Party Workout, MediaPipe pose, up to 4 people, ?posetest=1): done
 - Part 9 final QA (60 screens x light/dark, no page errors), secret check (clean), docs, TEST-TOMORROW: done

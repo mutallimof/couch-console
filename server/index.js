@@ -14,7 +14,6 @@ import { createActivity } from './activity.js';
 import { createPhotos } from './photos.js';
 import { createMusic } from './music.js';
 import { createPresent } from './present.js';
-import { createNews, SOURCES as NEWS_SOURCES, CATEGORIES as NEWS_CATEGORIES } from './news.js';
 import { randomBytes } from 'node:crypto';
 import { upsertPerson, colorOf, freeSlot, roster, canAddGuest, cleanName } from './people.js';
 import {
@@ -228,32 +227,6 @@ function deleteRoom(code) {
   io.to(remotesChannel(code)).emit(EV.CONSOLE_DISCONNECTED);
   rooms.delete(code);
 }
-
-// ---------- News (the News channel) ----------
-// GET /api/news?sources=bbc,dw&lang=en&category=world -> { items, errors, categories }; headlines come from free public feeds, fetched and kept
-// by this server (see server/news.js). GET /api/news/image?u=<https url> -> a photo from one of those sources (kept, so it works offline too).
-const news = createNews();
-app.get('/api/news', async (req, res) => {
-  const sources = String(req.query.sources || Object.keys(NEWS_SOURCES).join(',')).split(',').map((s) => s.trim()).filter((s) => NEWS_SOURCES[s]);
-  const lang = req.query.lang === 'de' ? 'de' : 'en';
-  const category = NEWS_CATEGORIES.some(([c]) => c === req.query.category) ? req.query.category : 'top';
-  res.set('Cache-Control', 'no-store').json(await news.headlines({ sources, lang, category }));
-});
-app.get('/api/news/image', async (req, res) => {
-  try {
-    const hit = await news.image(String(req.query.u || ''));
-    if (!hit) return res.status(404).end();
-    res.set({ 'Content-Type': hit.type, 'Cache-Control': 'public, max-age=3600' }).send(hit.buf);
-  } catch { res.status(502).end(); }
-});
-
-// ---------- QR code ----------
-// GET /api/qr.svg?text=<http(s) link> -> a QR code picture (the News channel shows one per story, to read it on the phone).
-app.get('/api/qr.svg', async (req, res) => {
-  const text = String(req.query.text || '');
-  if (!/^https?:\/\//i.test(text) || text.length > 600) return res.status(400).end();
-  res.set({ 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' }).send(await QRCode.toString(text, { type: 'svg', margin: 1, width: 240 }));
-});
 
 // ---------- QR code for joining ----------
 // GET /qr?room=ABCD[&for=photos|music] -> { url, dataUrl }. url is the phone's join link, or (with `for`) the upload-only guest page

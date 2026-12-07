@@ -5,7 +5,7 @@
 // focuses what it hovers, A opens the focused tile (main.js decides what A does).
 
 const HERO = 'turbo-karts';
-const APP_ORDER = ['weather', 'timer', 'news', 'music', 'photos', 'present', 'video', 'settings'];
+const APP_ORDER = ['weather', 'music', 'photos', 'present', 'video', 'settings'];
 const FOLDER_ORDER = ['arcade', 'party', 'camera'];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gsap = null; // loaded on the side: the menu must work even if the animation library doesn't

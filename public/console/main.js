@@ -284,7 +284,7 @@ function openApp(app) {
   stage.style.setProperty('--tile', app.color);
   // Games (not the hubs and channels) pause the party music, unless Settings -> Party says otherwise
   if (app.id !== 'settings') setLastPlayed(app.id);
-  musicPlayer.setGameActive(!['music', 'photos', 'present', 'settings', 'weather', 'timer', 'news', 'video'].includes(app.id));
+  musicPlayer.setGameActive(!['music', 'photos', 'present', 'settings', 'weather', 'video'].includes(app.id));
   queueMicrotask(() => slides.refresh()); // (a running game covers the slides)
   menu.press();
   stage.hidden = false;

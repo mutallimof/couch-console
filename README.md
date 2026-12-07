@@ -12,7 +12,7 @@ Open one page on a laptop or TV, scan a QR code with your phone, and play: 3D ka
 
 - **Phones as controllers.** Scan the QR code: your phone becomes a D-pad, a pointer (tilt it to aim), a kart pad with a tilt wheel and haptics, a camera or a keyboard, depending on the game. 1 to 4 players plus unlimited guests.
 - **Home screen.** The picture behind everything follows the focused item; a featured game, a row of games, a row of apps, a Continue tile. Light, Dark or Auto theme (the phones follow). Everything also works with a keyboard and mouse.
-- **Party tools.** A shared photo album (guests add photos by QR code), a fair music queue, slides from your phone (PDF or pictures), news headlines, weather, timer.
+- **Party tools.** A shared photo album (guests add photos by QR code), a fair music queue, slides from your phone (PDF or pictures), weather.
 - **Runs anywhere.** One `npm start`. An optional free tunnel gives phones the secure `https` link they need for motion sensors and the camera.
 
 ## Games
@@ -20,7 +20,7 @@ Open one page on a laptop or TV, scan a QR code with your phone, and play: 3D ka
 - **Play (game night):** five to eight one-minute mini-games behind one lobby, one vote screen and one scoreboard. Vote for each game on your phone; the last player gets a one-round **Double Dip** comeback bonus; the end screen gives every player an award. Games: *Bumper Blobs*, *Paint Rush*, *Quick Draw*, *Hot Potato*, *Beat Tap*, *Air Hockey*, *Juicy Slash*, *Bowling*, *Odd One Out*, *Sketch & Bluff*, *Quiz Rush* (add your own questions in `public/games/party-mode/my-questions.json`), co-op *Kitchen Panic*, and two optional **camera rounds** (*Mirror Match*, *Party Workout*). Your phone becomes a stick, a tilt pad, a tap pad, a drawing canvas, answer buttons or a private word card, whatever the current game needs.
 - **Race:** *Turbo Karts*, six original tracks with one gimmick each (*Felt Meadow*, *Biscuit Bay*, *Lantern Hollow*, *Cardboard City*, *Marble Mill*, *Cloud Kitchen*), 8 helmeted pilots, toy karts, three-tier drift boosts, six items that each have a counter (*Boost Berry*, *Spark Rocket*, *Oil Slick*, *Bubble Shield*, *Magnet Hook*, *Comet Warning*), slipstreaming, cups and a split screen for up to 4 players. The look is **Toybox**: a handmade toy diorama made from code, with toon lighting, outlines, tilt-shift and film grain.
 - **Party (single games):** every game on its own, with the old Party Games (*Quick Draw*, *Hot Potato*), the arcade (*Air Hockey*, *Bowling*, *Juicy Slash* with Easy / Normal / Hard) and the camera games (*Mirror Match*, *Party Workout*).
-- **Apps in the dock:** Photos (a shared album; guests add photos by QR), Music (a fair YouTube queue), Present (slides from your phone), Photo Booth, News, Weather, Video and the Party Timer.
+- **Apps in the dock:** Photos (a shared album; guests add photos by QR), Music (a fair YouTube queue), Present (slides from your phone), Weather and Video.
 - One look everywhere, in two moods: **Toybox Day** (warm light) and **Movie Night** (the same look, dimmed). 1 to 4 players plus unlimited guests. Every screen works with the phone's D-pad **and** with the pointer, and with a keyboard and mouse if you have no phone.
 
 **Try it in 60 seconds, no phone needed:** `npm install`, then `npm run demo`, open the link it prints, click **No phone? Use mouse & keyboard**, press Enter on the big **Play** card and Enter again. Three virtual phones join and play a game night by themselves.
@@ -31,7 +31,7 @@ Open one page on a laptop or TV, scan a QR code with your phone, and play: 3D ka
 | Party Games | Quick Draw, Hot Potato, Steady Hands (every phone is a controller) |
 | Camera | Photo Booth (frames and face stickers), Mirror Match and Party Workout (body tracking, up to 4 people) |
 | Arcade | Table Tennis, Air Hockey, Bowling, Target Range, Paddle Duel, Balloon Pop, Juicy Slash, Alien Strike, Gem Dungeon |
-| Apps | Weather, Timer, News, Music, Photos, Present, Video, Settings |
+| Apps | Weather, Music, Photos, Present, Video, Settings |
 
 Controls for every game, settings, debug tools and troubleshooting: [docs/GUIDE.md](docs/GUIDE.md).
 
@@ -73,7 +73,7 @@ flowchart LR
   end
   subgraph Server["Node server (Express + Socket.IO)"]
     R["Rooms and players<br/>relays input, no game logic"]
-    F["Photos · music · slides · news · QR codes"]
+    F["Photos · music · slides · QR codes"]
   end
   subgraph TV["Laptop / TV (console.html)"]
     M["Home menu and pointer layer"]
@@ -112,13 +112,13 @@ Runs about 250 tests: rules and logic as unit tests, plus end-to-end tests that 
 ## Project layout
 
 ```
-server/        the Node server (index.js) and its features: people, photos, music, slides, news, saved data, .env reading
+server/        the Node server (index.js) and its features: people, photos, music, slides, saved data, .env reading
 public/
   console.html, remote.html   the laptop (TV) page and the phone page
   console/     laptop code: home menu and background, settings, pointer layer, sound, party, slides
   phone/       phone code: remote pad, kart pad, haptics, photo booth, party games
   games/       one file per game (+ a .game.json); turbo-karts/ is the racer, party-mode/ the game night and its mini-games
-  apps/        the apps in the dock: News, Photos, Music, Present, Weather, Video, Party Timer
+  apps/        the apps in the dock: Photos, Music, Present, Weather, Video
   shared/      what both sides use: socket events, theme, the picture viewer, avatars
   css/         design tokens (theme.css), shared components, one file per area
   assets/      models, icons, sounds, and home/ (the home screen's background pictures)
@@ -132,7 +132,7 @@ docs/          GUIDE.md (every game and setting), screenshots/, dev/ (design not
 - It is a home project, not a product: no accounts, no internet play, and the server trusts everyone on the same Wi-Fi.
 - Phone motion, haptics and the camera need an `https` link (tunnel or local certificate). Haptics work on Android only.
 - 3D speed depends on the laptop's graphics card. Turbo Karts lowers its own picture quality when it cannot keep up (F3 shows the numbers); split screen with 4 players is the heaviest.
-- News and weather need internet. They were tested with sample data; the live feeds may change.
+- Weather needs internet. It was tested with sample data; the live feed may change.
 - The camera games and Photo Booth run entirely in the browser; nothing is recorded or sent.
 
 ## Credits and license

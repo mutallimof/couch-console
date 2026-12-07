@@ -94,3 +94,6 @@ Deleted: `public/apps/on-this-day.game.json` (the old tile; the code lives on as
 - Merged `claude/elegant-franklin-f3en8l` into `main`. Home screen = my polish version; games, racer v2, Party Mode and their docs = that branch.
 - That branch had cut 8 games; their files stay deleted (Alien Strike, Balloon Pop, Gem Dungeon, Paddle Duel, Steady Hands, Table Tennis, Target Range). Their home pictures were removed with `git rm` (`public/assets/home/*.jpg`).
 - `PLAN-V2.md` moved to `docs/dev/` (local only). Party Mode appears as the "Game Night" tile first in the games row.
+
+## Polish round 2: News and Timer removed (owner's request)
+`git rm`: `public/apps/news*`, `timer*`, `server/news.js`, `public/console/news-prefs.js`, `public/css/news.css`, their icons and home pictures, `tests/news*.mjs`, `tests/channels.test.mjs`. Removed the News page from Settings and the `/api/news*` and `/api/qr.svg` routes.
