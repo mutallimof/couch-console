@@ -11,7 +11,8 @@ import { AudioEngine } from './ow-audio.js';
 const DIFF_KEY = 'couch.juicyDifficulty';
 const LEVELS = ['easy', 'normal', 'hard'];
 const LEVEL_NAMES = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
-const LEVEL_HINTS = { easy: '8 hearts · 4 dropped fruit = −1 heart', normal: '6 hearts · 3 dropped fruit = −1 heart', hard: '3 hearts · every dropped fruit = −1 · a bomb ends the run' };
+const LEVEL_HEARTS = { easy: 8, normal: 6, hard: 3 };
+const LEVEL_HINTS = { easy: 'Every 4th dropped fruit costs a heart', normal: 'Every 3rd dropped fruit costs a heart', hard: 'Every dropped fruit costs one · a bomb ends it' };
 let level = 'normal';
 try { const v = localStorage.getItem(DIFF_KEY); if (LEVELS.includes(v)) level = v; } catch { /* ignore */ }
 // Best scores are kept per difficulty ("normal" keeps the old key, so nobody loses their record)
@@ -984,9 +985,10 @@ function flash(text) {
 let chooser = false;
 function showChooser(head, cta) {
   chooser = true;
-  const row = LEVELS.map((l) => `<button type="button" class="ui-btn jz-level ${l === level ? 'on' : ''}" data-ui data-level="${l}"><b>${LEVEL_NAMES[l]}</b><small>${LEVEL_HINTS[l]}</small></button>`).join('');
-  showOverlay(`${head}<div class="jz-levels">${row}</div><div class="cta"><strong>A</strong> = ${cta.toLowerCase()} · <strong>◀ ▶</strong> difficulty · <strong>B</strong> = menu</div>
-    <button type="button" class="ui-btn primary jz-go" data-act="go">${cta}</button>`);
+  const row = LEVELS.map((l) => `<button type="button" class="ui-btn jz-level ${l === level ? 'on' : ''}" data-ui data-level="${l}"><b>${LEVEL_NAMES[l]}</b><span class="jz-hrow" aria-label="${LEVEL_HEARTS[l]} hearts">${'♥'.repeat(LEVEL_HEARTS[l])}</span><small>${LEVEL_HINTS[l]}</small></button>`).join('');
+  showOverlay(`${head}<p class="jz-label">Difficulty</p><div class="jz-levels">${row}</div>
+    <button type="button" class="ui-btn primary jz-go" data-act="go">▶ ${cta}</button>
+    <div class="cta"><strong>A</strong> ${cta.toLowerCase()} · <strong>◀ ▶</strong> difficulty · <strong>B</strong> menu</div>`);
 }
 function pickLevel(l) {
   if (!LEVELS.includes(l)) return;
@@ -1112,7 +1114,7 @@ function syncScene(now = performance.now()) {
   syncHud();
   audio.unlock();
   game.state.phase = 'idle';
-  showChooser('<h1>Juicy Slash</h1><div class="jz-final">swing to slice · dropped fruit and bombs cost hearts</div>', 'Start');
+  showChooser('<h1>Juicy Slash</h1><div class="jz-final">Slice the fruit. Misses and bombs cost hearts.</div>', 'Start');
   frame = requestAnimationFrame(loop);
 
   session.stop = () => {
