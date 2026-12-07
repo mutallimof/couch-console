@@ -7,7 +7,7 @@ Open one page on a laptop or TV, scan a QR code with your phone, and play: 3D ka
 |---|
 | ![Home screen, light theme](docs/screenshots/home-light.jpg) |
 | ![Turbo Karts race](docs/screenshots/kart-race.jpg) | 
-| ![The phone as a remote](docs/screenshots/phone-remote.jpg) |
+
 
 ## Features
 
